@@ -1,0 +1,51 @@
+title: "Germline Variant Calling Pipeline (Nextflow DSL2)"
+subtitle: "Báo cáo tổng hợp Kiểm soát chất lượng (QC), Gióng hàng (BAM), Biến thể (VCF), Chú giải (SnpEff) và Phiên bản phần mềm"
+intro_text: >
+  Báo cáo này được sinh tự động bằng MultiQC từ pipeline Nextflow DSL2 cho học phần Nhập môn Tin sinh học.
+  Lưu ý khoa học: Kết quả này dùng để kiểm chứng tính đúng đắn kỹ thuật và khả năng tái lập trên bộ mẫu kiểm thử;
+  không phải là đánh giá độ chính xác sinh học trên tập chuẩn vàng (truth set).
+
+report_comment: "Generated automatically by bioinfo-germline-nf v1.0.0"
+
+show_analysis_paths: false
+show_analysis_time: true
+
+module_order:
+  - fastqc:
+      name: "FastQC (Trước lọc - Raw)"
+      anchor: "fastqc_raw"
+      info: "Đánh giá chất lượng đọc thô trước khi cắt adapter và lọc chất lượng."
+      path_filters:
+        - "*_raw_*_fastqc.zip"
+  - fastp:
+      name: "fastp (Tiền xử lý & Lọc chất lượng)"
+      anchor: "fastp"
+      info: "Cắt adapter tự động, lọc độ dài và chất lượng Phred Q20."
+  - fastqc:
+      name: "FastQC (Sau lọc - Trimmed)"
+      anchor: "fastqc_trimmed"
+      info: "Đánh giá chất lượng đọc sau khi xử lý bằng fastp."
+      path_filters:
+        - "*_trimmed_*_fastqc.zip"
+  - picard:
+      name: "GATK MarkDuplicates"
+      anchor: "gatk_markduplicates"
+      info: "Tỉ lệ đọc trùng lặp PCR/optical sau gióng hàng BWA-MEM."
+  - samtools:
+      name: "Samtools (Thống kê BAM)"
+      anchor: "samtools"
+      info: "Tỉ lệ ánh xạ, cặp đọc ghép đúng (properly paired) và chỉ số BAM."
+  - bcftools:
+      name: "BCFtools (Thống kê VCF)"
+      anchor: "bcftools"
+      info: "Thống kê SNP, Indel, tỉ số Ts/Tv trước và sau lọc PASS."
+  - snpeff:
+      name: "SnpEff (Chú giải chức năng biến thể)"
+      anchor: "snpeff"
+      info: "Phân bố biến thể theo vùng gen và mức độ tác động (HIGH/MODERATE/LOW/MODIFIER)."
+
+custom_data:
+  software_versions:
+    section_name: "Phiên bản phần mềm (Software Versions)"
+    description: "Danh sách phiên bản chính xác của toàn bộ công cụ tin sinh học đã chạy trong pipeline."
+    plot_type: "html"

@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "bioinfo-germline-nf pipeline parameters",
+  "description": "Parameter schema for the Nextflow DSL2 Germline Variant Calling & Annotation Pipeline.",
+  "type": "object",
+  "definitions": {
+    "input_output_options": {
+      "title": "Input/output options",
+      "type": "object",
+      "required": ["input", "fasta"],
+      "properties": {
+        "input": {
+          "type": "string",
+          "description": "Path to CSV samplesheet containing columns: sample, fastq_1, fastq_2, library, platform."
+        },
+        "fasta": {
+          "type": "string",
+          "description": "Path or URL to reference genome FASTA file (.fa/.fasta/.fa.gz)."
+        },
+        "gtf": {
+          "type": "string",
+          "description": "Path or URL to gene annotation GTF file (required when snpeff_mode='build')."
+        },
+        "intervals": {
+          "type": "string",
+          "description": "Optional BED or interval_list file restricting GATK HaplotypeCaller."
+        },
+        "outdir": {
+          "type": "string",
+          "default": "./results",
+          "description": "Directory where published pipeline results will be written."
+        }
+      }
+    },
+    "qc_alignment_options": {
+      "title": "QC & Alignment options",
+      "type": "object",
+      "properties": {
+        "fastp_qualified_quality": {
+          "type": "integer",
+          "default": 20,
+          "description": "Minimum Phred quality score for qualified bases in fastp."
+        },
+        "fastp_min_length": {
+          "type": "integer",
+          "default": 30,
+          "description": "Minimum read length retained after trimming in fastp."
+        },
+        "skip_markduplicates": {
+          "type": "boolean",
+          "default": false,
+          "description": "Skip GATK MarkDuplicates step if set to true."
+        }
+      }
+    },
+    "variant_calling_annotation_options": {
+      "title": "Variant calling, filtering & annotation options",
+      "type": "object",
+      "properties": {
+        "ploidy": {
+          "type": "integer",
+          "default": 2,
+          "description": "Sample ploidy for GATK HaplotypeCaller (2 for diploid germline)."
+        },
+        "min_dp": {
+          "type": "integer",
+          "default": 5,
+          "description": "Minimum site depth (DP) for hard filtering."
+        },
+        "min_qual": {
+          "type": "number",
+          "default": 30.0,
+          "description": "Minimum QUAL score for hard filtering."
+        },
+        "snpeff_mode": {
+          "type": "string",
+          "enum": ["build", "download", "cache"],
+          "default": "build",
+          "description": "SnpEff database mode: build from FASTA+GTF, download official DB, or use prebuilt cache."
+        },
+        "snpeff_db": {
+          "type": "string",
+          "default": "GRCh38_chr22_subset",
+          "description": "SnpEff genome database identifier."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,4 @@
+sample,fastq_1,fastq_2,library,platform
+SAMPLE_A,/path/to/SAMPLE_A_R1.fastq.gz,/path/to/SAMPLE_A_R2.fastq.gz,LIB_A,ILLUMINA
+SAMPLE_B,/path/to/SAMPLE_B_R1.fastq.gz,/path/to/SAMPLE_B_R2.fastq.gz,LIB_B,ILLUMINA
+SAMPLE_C,https://example.org/data/SAMPLE_C_R1.fastq.gz,https://example.org/data/SAMPLE_C_R2.fastq.gz,LIB_C,ILLUMINA
