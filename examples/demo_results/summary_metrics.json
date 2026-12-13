@@ -1,0 +1,340 @@
+{
+  "samples": {
+    "SAMPLE_01": {
+      "fastp": {
+        "raw_reads": 533472,
+        "raw_bases": 53374665,
+        "raw_q30_pct": 0.0,
+        "raw_gc_pct": 49.23,
+        "trimmed_reads": 533472,
+        "trimmed_bases": 53255262,
+        "trimmed_q30_pct": 0.0,
+        "reads_retained_pct": 100.0
+      },
+      "flagstat": {
+        "total_alignments": 533555,
+        "mapped_reads": 10148,
+        "mapped_pct": 1.9,
+        "properly_paired_pct": 0.17,
+        "duplicates": 3871
+      },
+      "coverage": {
+        "contig": "chr22",
+        "length_bp": 40001,
+        "numreads": 6277,
+        "coverage_pct": 20.04,
+        "mean_depth": 9.61,
+        "mean_baseq": 17.3,
+        "mean_mapq": 17.4
+      },
+      "markdup": {
+        "dup_pct": 38.46
+      },
+      "vcf_all": {
+        "records": 71,
+        "snps": 67,
+        "indels": 4,
+        "tstv": "3.47"
+      },
+      "vcf_pass": {
+        "records": 15,
+        "snps": 15,
+        "indels": 0,
+        "tstv": "14.00"
+      },
+      "snpeff": {
+        "annotated_variants": 15,
+        "impacts": {
+          "HIGH": 0,
+          "MODERATE": 0,
+          "LOW": 0,
+          "MODIFIER": 15
+        },
+        "effects": {
+          "upstream_gene_variant": 15
+        },
+        "genes": [
+          "AP000547.3",
+          "AP000547.4",
+          "CCT8L2",
+          "KCNMB3P1"
+        ]
+      }
+    },
+    "SAMPLE_02": {
+      "fastp": {
+        "raw_reads": 535442,
+        "raw_bases": 53571425,
+        "raw_q30_pct": 0.0,
+        "raw_gc_pct": 49.32,
+        "trimmed_reads": 535442,
+        "trimmed_bases": 53452052,
+        "trimmed_q30_pct": 0.0,
+        "reads_retained_pct": 100.0
+      },
+      "flagstat": {
+        "total_alignments": 535533,
+        "mapped_reads": 9879,
+        "mapped_pct": 1.84,
+        "properly_paired_pct": 0.24,
+        "duplicates": 3607
+      },
+      "coverage": {
+        "contig": "chr22",
+        "length_bp": 40001,
+        "numreads": 6272,
+        "coverage_pct": 19.9,
+        "mean_depth": 9.56,
+        "mean_baseq": 17.3,
+        "mean_mapq": 18.0
+      },
+      "markdup": {
+        "dup_pct": 36.85
+      },
+      "vcf_all": {
+        "records": 62,
+        "snps": 60,
+        "indels": 1,
+        "tstv": "3.62"
+      },
+      "vcf_pass": {
+        "records": 13,
+        "snps": 12,
+        "indels": 1,
+        "tstv": "5.00"
+      },
+      "snpeff": {
+        "annotated_variants": 13,
+        "impacts": {
+          "HIGH": 1,
+          "MODERATE": 0,
+          "LOW": 0,
+          "MODIFIER": 12
+        },
+        "effects": {
+          "intergenic_region": 7,
+          "upstream_gene_variant": 5,
+          "frameshift_variant": 1
+        },
+        "genes": [
+          "AP000547.4",
+          "CCT8L2",
+          "KCNMB3P1",
+          "TPTEP1-CHR_END"
+        ]
+      }
+    },
+    "SAMPLE_03": {
+      "fastp": {
+        "raw_reads": 374690,
+        "raw_bases": 46086870,
+        "raw_q30_pct": 91.1,
+        "raw_gc_pct": 52.58,
+        "trimmed_reads": 373760,
+        "trimmed_bases": 45157041,
+        "trimmed_q30_pct": 92.03,
+        "reads_retained_pct": 99.75
+      },
+      "flagstat": {
+        "total_alignments": 381226,
+        "mapped_reads": 367806,
+        "mapped_pct": 96.48,
+        "properly_paired_pct": 83.77,
+        "duplicates": 116884
+      },
+      "coverage": {
+        "contig": "chr22",
+        "length_bp": 40001,
+        "numreads": 250922,
+        "coverage_pct": 30.71,
+        "mean_depth": 489.17,
+        "mean_baseq": 34.7,
+        "mean_mapq": 31.1
+      },
+      "markdup": {
+        "dup_pct": 32.44
+      },
+      "vcf_all": {
+        "records": 530,
+        "snps": 468,
+        "indels": 53,
+        "tstv": "2.87"
+      },
+      "vcf_pass": {
+        "records": 365,
+        "snps": 328,
+        "indels": 33,
+        "tstv": "3.21"
+      },
+      "snpeff": {
+        "annotated_variants": 365,
+        "impacts": {
+          "HIGH": 3,
+          "MODERATE": 13,
+          "LOW": 6,
+          "MODIFIER": 339
+        },
+        "effects": {
+          "upstream_gene_variant": 216,
+          "intergenic_region": 58,
+          "downstream_gene_variant": 26,
+          "5_prime_UTR_variant": 19,
+          "intron_variant": 17,
+          "missense_variant": 13,
+          "synonymous_variant": 5,
+          "3_prime_UTR_variant": 3,
+          "frameshift_variant": 3,
+          "5_prime_UTR_premature_start_codon_gain_variant": 1
+        },
+        "genes": [
+          "AP000547.3",
+          "AP000547.4",
+          "CCT8L2",
+          "KCNMB3P1",
+          "TPTEP1-CHR_END"
+        ]
+      }
+    }
+  },
+  "versions": {
+    "BCFTOOLS_NORM": {
+      "bcftools": "1.20"
+    },
+    "BCFTOOLS_POSTFILTER": {
+      "bcftools": "1.20"
+    },
+    "BWA_INDEX": {
+      "bwa": "0.7.18-r1243-dirty"
+    },
+    "BWA_MEM": {
+      "bwa": "0.7.18-r1243-dirty",
+      "samtools": "1.20"
+    },
+    "FASTP": {
+      "fastp": "0.23.4"
+    },
+    "FASTQC_RAW": {
+      "fastqc": "0.12.1"
+    },
+    "FASTQC_TRIM": {
+      "fastqc": "0.12.1"
+    },
+    "FETCH_FASTQ": {
+      "curl": "8.24.0"
+    },
+    "FETCH_REFERENCE": {
+      "curl": "8.24.0"
+    },
+    "GATK_HAPLOTYPECALLER": {
+      "gatk4": "4.5.0.0"
+    },
+    "GATK_MARKDUPLICATES": {
+      "gatk4": "4.5.0.0"
+    },
+    "GATK_VARIANTFILTRATION": {
+      "gatk4": "4.5.0.0"
+    },
+    "REFERENCE_PREP": {
+      "gatk4": "4.5.0.0",
+      "samtools": "1.20"
+    },
+    "SAMTOOLS_STATS": {
+      "samtools": "1.20"
+    },
+    "SNPEFF_ANN": {
+      "snpeff": "5.2"
+    },
+    "SNPEFF_BUILD": {
+      "snpeff": "5.2"
+    },
+    "Workflow": {
+      "Nextflow": "24.10.4",
+      "bioinfo-germline-nf": "1.0.0"
+    }
+  },
+  "provenance": {
+    "pipeline": "bioinfo-germline-nf",
+    "pipeline_version": "1.0.0",
+    "nextflow_version": "24.10.4",
+    "run_name": "tiny_wilson",
+    "generated_utc": "2026-12-13T12:07:02.029328+00:00",
+    "software_versions": {
+      "bcftools": "1.20",
+      "bwa": "0.7.18-r1243-dirty",
+      "samtools": "1.20",
+      "fastp": "0.23.4",
+      "fastqc": "0.12.1",
+      "curl": "8.24.0",
+      "gatk4": "4.5.0.0",
+      "snpeff": "5.2",
+      "Nextflow": "24.10.4",
+      "bioinfo-germline-nf": "1.0.0"
+    },
+    "process_versions": {
+      "FETCH_FASTQ": {
+        "curl": "8.24.0"
+      },
+      "GATK_MARKDUPLICATES": {
+        "gatk4": "4.5.0.0"
+      },
+      "SAMTOOLS_STATS": {
+        "samtools": "1.20"
+      },
+      "GATK_HAPLOTYPECALLER": {
+        "gatk4": "4.5.0.0"
+      },
+      "BCFTOOLS_NORM": {
+        "bcftools": "1.20"
+      },
+      "GATK_VARIANTFILTRATION": {
+        "gatk4": "4.5.0.0"
+      },
+      "BCFTOOLS_POSTFILTER": {
+        "bcftools": "1.20"
+      },
+      "SNPEFF_ANN": {
+        "snpeff": "5.2"
+      },
+      "FETCH_REFERENCE": {
+        "curl": "8.24.0"
+      },
+      "BWA_INDEX": {
+        "bwa": "0.7.18-r1243-dirty"
+      },
+      "FASTP": {
+        "fastp": "0.23.4"
+      },
+      "FASTQC_RAW": {
+        "fastqc": "0.12.1"
+      },
+      "FASTQC_TRIM": {
+        "fastqc": "0.12.1"
+      },
+      "SNPEFF_BUILD": {
+        "snpeff": "5.2"
+      },
+      "REFERENCE_PREP": {
+        "samtools": "1.20",
+        "gatk4": "4.5.0.0"
+      },
+      "BWA_MEM": {
+        "bwa": "0.7.18-r1243-dirty",
+        "samtools": "1.20"
+      },
+      "Workflow": {
+        "bioinfo-germline-nf": "1.0.0",
+        "Nextflow": "24.10.4"
+      }
+    },
+    "input_sha256": {
+      "SAMPLE_03_raw_R1.fastq.gz": "f4ef5e9ed12736214ea319876b4a958721d5ab451c80685004f85656541fe071",
+      "SAMPLE_03_raw_R2.fastq.gz": "96df5c95153426fe88bd74c4b6a4468f3eb00b8805f2662961a0e8d117b0190f",
+      "reference.fasta": "48d0bbb875d37e529640d43f2751ec2a25e0ba1144f1994773e9c643d3cf9d05",
+      "reference.gtf": "82f312b8b13e98199f530ca611b5e9162a9142cc3484017d476de953ba509447",
+      "SAMPLE_01_raw_R1.fastq.gz": "bae22d1ab233d9a746d7f6413dbc99f3c4a24b278eba97286940b3460f4dac97",
+      "SAMPLE_01_raw_R2.fastq.gz": "d89ff7b7009e29c31f7722646dfec7fe6dd1ac90c2a82e631e59685065c9dddf",
+      "SAMPLE_02_raw_R1.fastq.gz": "93b4d38834f6cd6c045f89a88a674618aa33c9ca52da1360bdea17c6f971cf8a",
+      "SAMPLE_02_raw_R2.fastq.gz": "4c20267ace1585db77984a98308361a0565916444867ab8ab5e9956d3e09df49"
+    }
+  }
+}
