@@ -1,0 +1,47 @@
+name: Pipeline CI & Reproducibility Check
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  nextflow-test:
+    name: End-to-End Test (3 Samples)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build reproducible pipeline Docker runner
+        run: |
+          docker build -t germline-nf-runner:1.0.0 -f docker/Dockerfile docker
+
+      - name: Run Nextflow pipeline on 3 Human chr22 test samples
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}:/workspace" \
+            -w /workspace \
+            germline-nf-runner:1.0.0 \
+            bash -c "nextflow run /workspace/main.nf -profile test,local --outdir /workspace/results -work-dir /workspace/work"
+
+      - name: Verify pipeline outputs
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}:/workspace" \
+            -w /workspace \
+            germline-nf-runner:1.0.0 \
+            python3 /workspace/tests/verify_outputs.py \
+              --outdir /workspace/results \
+              --samplesheet /workspace/assets/samplesheet_test.csv
+
+      - name: Upload MultiQC & Nextflow execution reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pipeline-reports
+          path: |
+            results/multiqc/multiqc_report.html
+            results/pipeline_info/
