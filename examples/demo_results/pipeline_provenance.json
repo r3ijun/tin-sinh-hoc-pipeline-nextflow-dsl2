@@ -1,0 +1,85 @@
+{
+  "pipeline": "bioinfo-germline-nf",
+  "pipeline_version": "1.0.0",
+  "nextflow_version": "24.10.4",
+  "run_name": "tiny_wilson",
+  "generated_utc": "2026-12-13T12:07:02.029328+00:00",
+  "software_versions": {
+    "bcftools": "1.20",
+    "bwa": "0.7.18-r1243-dirty",
+    "samtools": "1.20",
+    "fastp": "0.23.4",
+    "fastqc": "0.12.1",
+    "curl": "8.24.0",
+    "gatk4": "4.5.0.0",
+    "snpeff": "5.2",
+    "Nextflow": "24.10.4",
+    "bioinfo-germline-nf": "1.0.0"
+  },
+  "process_versions": {
+    "FETCH_FASTQ": {
+      "curl": "8.24.0"
+    },
+    "GATK_MARKDUPLICATES": {
+      "gatk4": "4.5.0.0"
+    },
+    "SAMTOOLS_STATS": {
+      "samtools": "1.20"
+    },
+    "GATK_HAPLOTYPECALLER": {
+      "gatk4": "4.5.0.0"
+    },
+    "BCFTOOLS_NORM": {
+      "bcftools": "1.20"
+    },
+    "GATK_VARIANTFILTRATION": {
+      "gatk4": "4.5.0.0"
+    },
+    "BCFTOOLS_POSTFILTER": {
+      "bcftools": "1.20"
+    },
+    "SNPEFF_ANN": {
+      "snpeff": "5.2"
+    },
+    "FETCH_REFERENCE": {
+      "curl": "8.24.0"
+    },
+    "BWA_INDEX": {
+      "bwa": "0.7.18-r1243-dirty"
+    },
+    "FASTP": {
+      "fastp": "0.23.4"
+    },
+    "FASTQC_RAW": {
+      "fastqc": "0.12.1"
+    },
+    "FASTQC_TRIM": {
+      "fastqc": "0.12.1"
+    },
+    "SNPEFF_BUILD": {
+      "snpeff": "5.2"
+    },
+    "REFERENCE_PREP": {
+      "samtools": "1.20",
+      "gatk4": "4.5.0.0"
+    },
+    "BWA_MEM": {
+      "bwa": "0.7.18-r1243-dirty",
+      "samtools": "1.20"
+    },
+    "Workflow": {
+      "bioinfo-germline-nf": "1.0.0",
+      "Nextflow": "24.10.4"
+    }
+  },
+  "input_sha256": {
+    "SAMPLE_03_raw_R1.fastq.gz": "f4ef5e9ed12736214ea319876b4a958721d5ab451c80685004f85656541fe071",
+    "SAMPLE_03_raw_R2.fastq.gz": "96df5c95153426fe88bd74c4b6a4468f3eb00b8805f2662961a0e8d117b0190f",
+    "reference.fasta": "48d0bbb875d37e529640d43f2751ec2a25e0ba1144f1994773e9c643d3cf9d05",
+    "reference.gtf": "82f312b8b13e98199f530ca611b5e9162a9142cc3484017d476de953ba509447",
+    "SAMPLE_01_raw_R1.fastq.gz": "bae22d1ab233d9a746d7f6413dbc99f3c4a24b278eba97286940b3460f4dac97",
+    "SAMPLE_01_raw_R2.fastq.gz": "d89ff7b7009e29c31f7722646dfec7fe6dd1ac90c2a82e631e59685065c9dddf",
+    "SAMPLE_02_raw_R1.fastq.gz": "93b4d38834f6cd6c045f89a88a674618aa33c9ca52da1360bdea17c6f971cf8a",
+    "SAMPLE_02_raw_R2.fastq.gz": "4c20267ace1585db77984a98308361a0565916444867ab8ab5e9956d3e09df49"
+  }
+}

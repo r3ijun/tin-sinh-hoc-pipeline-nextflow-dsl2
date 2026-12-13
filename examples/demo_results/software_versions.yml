@@ -1,0 +1,37 @@
+BCFTOOLS_NORM:
+  bcftools: '1.20'
+BCFTOOLS_POSTFILTER:
+  bcftools: '1.20'
+BWA_INDEX:
+  bwa: 0.7.18-r1243-dirty
+BWA_MEM:
+  bwa: 0.7.18-r1243-dirty
+  samtools: '1.20'
+FASTP:
+  fastp: 0.23.4
+FASTQC_RAW:
+  fastqc: 0.12.1
+FASTQC_TRIM:
+  fastqc: 0.12.1
+FETCH_FASTQ:
+  curl: 8.24.0
+FETCH_REFERENCE:
+  curl: 8.24.0
+GATK_HAPLOTYPECALLER:
+  gatk4: 4.5.0.0
+GATK_MARKDUPLICATES:
+  gatk4: 4.5.0.0
+GATK_VARIANTFILTRATION:
+  gatk4: 4.5.0.0
+REFERENCE_PREP:
+  gatk4: 4.5.0.0
+  samtools: '1.20'
+SAMTOOLS_STATS:
+  samtools: '1.20'
+SNPEFF_ANN:
+  snpeff: '5.2'
+SNPEFF_BUILD:
+  snpeff: '5.2'
+Workflow:
+  Nextflow: 24.10.4
+  bioinfo-germline-nf: 1.0.0
