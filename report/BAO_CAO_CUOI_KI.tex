@@ -23,11 +23,15 @@
 \usepackage{hyperref}
 \usepackage{listings}
 \usepackage{tikz}
-\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc}
+\usepackage{fancyvrb}
 \usepackage{float}
 \usepackage{caption}
 \usepackage{enumitem}
 \usepackage{fancyhdr}
+
+% Cho phép nới khoảng trắng để các tên lệnh/tệp dài trong \texttt không tràn lề
+\setlength{\emergencystretch}{3em}
 
 \hypersetup{
     colorlinks=true,
@@ -100,7 +104,7 @@ Công nghệ giải trình tự thế hệ mới (Next-Generation Sequencing -- 
 \section{Khung Làm Việc và Phân Công Nhóm 3 Thành Viên}
 % ==============================================================================
 
-Dự án được tổ chức theo cấu trúc chuẩn Nextflow DSL2 (\texttt{main.nf}, \texttt{workflows/}, \texttt{modules/local/}, \texttt{conf/}, \texttt{docker/}, \texttt{tests/}, \texttt{scripts/}, \texttt{.github/workflows/}) nhằm cho phép cả 3 thành viên phát triển song song mà không xung đột mã nguồn (Bảng~\ref{tab:team}).
+Dự án được tổ chức theo cấu trúc chuẩn Nextflow DSL2 (\texttt{main.nf}, \texttt{workflows/}, \texttt{modules/\allowbreak local/}, \texttt{conf/}, \texttt{docker/}, \texttt{tests/}, \texttt{scripts/}, \texttt{.github/workflows/}) nhằm cho phép cả 3 thành viên phát triển song song mà không xung đột mã nguồn (Bảng~\ref{tab:team}).
 
 \begin{table}[H]
 \centering
@@ -149,13 +153,14 @@ Hình~\ref{fig:dag} minh họa đồ thị có hướng không chu trình (DAG) 
     % Sample branch
     \node[stage, below=0.55cm of ffq] (fastp) {\textbf{2. FastQC (Raw) \& fastp}\\Cắt adapter, lọc Q15 + FastQC};
     \node[stage, below=0.55cm of fastp] (bwa) {\textbf{3c. BWA-MEM + Samtools}\\\texttt{-K 100000000}, \texttt{@RG}, sort/index};
-    \node[stage, below=0.55cm of bwa] (mdup) {\textbf{3d--e. MarkDuplicates}\& \texttt{samtools stats/coverage}};
+    \node[stage, below=0.55cm of bwa] (mdup) {\textbf{3d--e. MarkDuplicates}\\\& \texttt{samtools stats/coverage}};
     \node[stage, below=0.55cm of mdup] (hc) {\textbf{4. GATK HaplotypeCaller}\\Biến thể dòng mầm (\texttt{ploidy=2})};
     \node[stage, below=0.55cm of hc] (filt) {\textbf{5. bcftools norm \& Filter}\\Hard-filter SNP/Indel + \texttt{PASS}};
     \node[stage, below=0.55cm of filt] (ann) {\textbf{6b. SNPEFF\_ANN}\\Chú giải \texttt{ANN} + HTML/CSV};
 
     % Reporting
-    \node[repnode, below=0.7cm of sbuild, xshift=2.4cm, yshift=-2.3cm] (mqc) {\textbf{7. SOFTWARE\_VERSIONS \& MULTIQC}\\\texttt{multiqc\_report.html} + \texttt{software\_versions.yml} + \texttt{provenance.json}};
+    % Đặt dưới cùng, căn giữa hai cột, để không đè lên các bước 5 và 6b
+    \node[repnode, anchor=north] (mqc) at ($(ann.south -| fref.south)!0.5!(ann.south) + (0,-0.9)$) {\textbf{7. SOFTWARE\_VERSIONS \& MULTIQC}\\\texttt{multiqc\_report.html} + \texttt{software\_versions.yml} + \texttt{provenance.json}};
 
     % Arrows
     \draw[arr] (fref) -- (bidx);
@@ -171,7 +176,7 @@ Hình~\ref{fig:dag} minh họa đồ thị có hướng không chu trình (DAG) 
     \draw[arr] (rprep.east) -- ++(0.35,0) |- (filt.west);
     \draw[arr] (filt) -- (ann);
     \draw[arr] (sbuild.east) -- ++(0.25,0) |- (ann.west);
-    \draw[arr] (ann.south) -- ++(0,-0.35) -| (mqc.north);
+    \draw[arr] (ann.south) -- ++(0,-0.4) -| (mqc.north);
     \draw[arr, dashed] (fastp.east) -- ++(0.55,0) |- (mqc.east);
     \draw[arr, dashed] (mdup.east) -- ++(0.35,0) |- (mqc.east);
     \draw[arr, dashed] (filt.east) -- ++(0.2,0) |- (mqc.east);
@@ -191,7 +196,8 @@ Hình~\ref{fig:dag} minh họa đồ thị có hướng không chu trình (DAG) 
 
 \subsection{Quy trình vận hành và kiểm thử tái lập}
 Pipeline hỗ trợ chạy đồng nhất chỉ với một lệnh:
-\begin{lstlisting}[language=bash]
+% fancyvrb thay cho listings: listings không hiển thị đúng ký tự tiếng Việt nhiều byte
+\begin{Verbatim}[fontsize=\footnotesize, frame=single, rulecolor=\color{gray!35}, framesep=2mm]
 # Trên Windows (Docker Desktop - xử lý an toàn đường dẫn có dấu tiếng Việt)
 .\scripts\run_in_docker.ps1
 
@@ -200,14 +206,14 @@ nextflow run main.nf -profile test,docker --outdir results
 
 # Kiểm chứng tính tái lập (2 lần chạy độc lập, so sánh SHA-256 VCF chú giải)
 bash tests/run_reproducibility_check.sh test,local
-\end{lstlisting}
+\end{Verbatim}
 
 % ==============================================================================
 \section{Kết quả Thực nghiệm trên 3 Mẫu Kiểm thử}
 % ==============================================================================
 
 \subsection{Dữ liệu kiểm thử}
-Nhóm sử dụng bộ dữ liệu dòng mầm người chuẩn hóa từ \texttt{nf-core/test-datasets} (nhánh \texttt{modules}): hệ gen tham chiếu vùng con \texttt{chr22} GRCh38 (\texttt{genome.fasta}, dài 40.001 bp), chú giải Ensembl/Havana tương ứng (\texttt{genome.gtf}, chứa gen mã hóa protein \texttt{CCT8L2} và các gen lân cận) và 3 cặp mẫu Illumina paired-end: \texttt{SAMPLE\_01} (\texttt{test\_1/2.fastq.gz}), \texttt{SAMPLE\_02} (\texttt{test2\_1/2.fastq.gz}), và \texttt{SAMPLE\_03} (\texttt{test\_duplex\_umi\_1/2.fastq.gz}).
+Nhóm sử dụng bộ dữ liệu dòng mầm người chuẩn hóa từ \texttt{nf-core/test-datasets} (nhánh \texttt{modules}): hệ gen tham chiếu vùng con \texttt{chr22} GRCh38 (\texttt{genome.fasta}, dài 40.001 bp), chú giải Ensembl/Havana tương ứng (\texttt{genome.gtf}, chứa gen mã hóa protein \texttt{CCT8L2} và các gen lân cận) và 3 cặp mẫu Illumina paired-end: \texttt{SAMPLE\_01} (\texttt{test\_1/2.fastq.gz}), \texttt{SAMPLE\_02} (\texttt{test2\_1/2.fastq.gz}), và \texttt{SAMPLE\_03} (\texttt{test\_duplex\_umi\_1/\allowbreak 2.fastq.gz}).
 
 \subsection{Thống kê tiền xử lý và gióng hàng BAM}
 
@@ -291,14 +297,14 @@ SnpEff -- Mức tác động \texttt{MODIFIER} & 15 & 12 & 339 \\
 
 \subsection{Báo cáo phiên bản phần mềm, hiệu năng và kiểm chứng tái lập}
 
-Bảng~\ref{tab:versions} liệt kê phiên bản các công cụ được ghi nhận tự động trong \texttt{results/pipeline\_info/software\_versions.yml} và nhúng vào \texttt{multiqc\_report.html}. Toàn bộ 39 báo cáo thành phần đã được MultiQC tổng hợp thành công trong 4,9 giây.
+Bảng~\ref{tab:versions} liệt kê phiên bản các công cụ được ghi nhận tự động trong \texttt{results/\allowbreak pipeline\_info/\allowbreak software\_versions.yml} và nhúng vào \texttt{multiqc\_report.html}. Toàn bộ 39 báo cáo thành phần đã được MultiQC tổng hợp thành công trong 4,9 giây.
 
 \begin{table}[H]
 \centering
 \caption{Danh mục phiên bản phần mềm thu thập tự động trong quá trình thực thi.}
 \label{tab:versions}
 \small
-\begin{tabular}{lll}
+\begin{tabularx}{\textwidth}{llX}
 \toprule
 \textbf{Công cụ / Thành phần} & \textbf{Phiên bản} & \textbf{Chức năng chính} \\
 \midrule
@@ -314,10 +320,10 @@ Bảng~\ref{tab:versions} liệt kê phiên bản các công cụ được ghi n
 \texttt{SnpEff} & \texttt{5.2} & Xây dựng CSDL \texttt{GRCh38\_chr22\_subset} và chú giải \\
 \texttt{MultiQC} & \texttt{1.25.1} & Tổng hợp 39 báo cáo QC/stats và bảng phiên bản \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-\noindent \textbf{Hiệu năng thực thi:} Theo tệp \texttt{execution\_trace.txt}, điểm nghẽn tính toán lớn nhất là \texttt{GATK\_HAPLOTYPECALLER} trên mẫu độ sâu cao \texttt{SAMPLE\_03} (2 phút 20 giây, đỉnh RAM 4,0 GB RSS), trong khi các mẫu độ sâu thấp chỉ mất 5,6--5,8 giây. Các bước \texttt{BWA\_MEM} (7,2--15,9 giây), \texttt{SNPEFF\_BUILD} (0,64 giây), \texttt{SNPEFF\_ANN} (0,9--1,4 giây) và \texttt{MULTIQC} (4,9 giây) đều chạy nhanh và ổn định.
+\noindent \textbf{Hiệu năng thực thi:} Theo tệp \texttt{execution\_trace.txt}, điểm nghẽn tính toán lớn nhất là \texttt{GATK\_\allowbreak HAPLOTYPECALLER} trên mẫu độ sâu cao \texttt{SAMPLE\_03} (2 phút 20 giây, đỉnh RAM 4,0 GB RSS), trong khi các mẫu độ sâu thấp chỉ mất 5,6--5,8 giây. Các bước \texttt{BWA\_MEM} (7,2--15,9 giây), \texttt{SNPEFF\_BUILD} (0,64 giây), \texttt{SNPEFF\_ANN} (0,9--1,4 giây) và \texttt{MULTIQC} (4,9 giây) đều chạy nhanh và ổn định.
 
 \noindent \textbf{Kiểm chứng tự động \& tái lập:}
 \begin{itemize}[leftmargin=*]
