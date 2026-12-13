@@ -32,6 +32,7 @@ RUN micromamba install -y -n base -c conda-forge -c bioconda \
         gatk4=4.5.0.0 \
         snpeff=5.2 \
         multiqc=1.25.1 \
+        rtg-tools=3.12.1 \
         graphviz \
     && micromamba clean --all --yes
 

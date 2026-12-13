@@ -26,3 +26,6 @@ report/*.out
 report/*.toc
 report/*.lof
 report/*.lot
+
+# Dữ liệu lớn tải về bởi scripts/prepare_giab_chr20.sh
+data/giab/
