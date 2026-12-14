@@ -19,9 +19,13 @@ jobs:
         run: |
           docker build -t germline-nf-runner:1.0.0 -f docker/Dockerfile docker
 
+      # Image chạy mặc định bằng user mambauser (micromamba), không có quyền ghi vào
+      # thư mục checkout của runner -> Nextflow không tạo được .nextflow/history.lock.
+      # Chạy container bằng UID/GID của runner để ghi được .nextflow/, work/, results/.
       - name: Run Nextflow pipeline on 3 Human chr22 test samples
         run: |
           docker run --rm \
+            --user "$(id -u):$(id -g)" -e HOME=/tmp \
             -v "${{ github.workspace }}:/workspace" \
             -w /workspace \
             germline-nf-runner:1.0.0 \
@@ -30,6 +34,7 @@ jobs:
       - name: Verify pipeline outputs
         run: |
           docker run --rm \
+            --user "$(id -u):$(id -g)" -e HOME=/tmp \
             -v "${{ github.workspace }}:/workspace" \
             -w /workspace \
             germline-nf-runner:1.0.0 \
