@@ -22,6 +22,7 @@ import re
 import shutil
 import sys
 from datetime import datetime, timezone
+from html import escape as html_escape
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -254,7 +255,8 @@ def main():
     ap.add_argument("--dataset-info", help="dataset_info.json (mô tả nguồn dữ liệu)")
     ap.add_argument("--intervals", help="BED vùng gọi biến thể (tính độ sâu theo vùng)")
     ap.add_argument("--truth-vcf", help="VCF chuẩn vàng (.vcf.gz + .tbi) để hiển thị trong IGV")
-    ap.add_argument("--title", default="Germline Variant Calling — Dashboard kết quả")
+    ap.add_argument("--title", default="Pipeline gọi biến thể dòng mầm — Dashboard kết quả")
+    ap.add_argument("--team", default="", help="Dòng tên nhóm hiển thị ở trang bìa và chân trang, vd. \"Nhóm 09: A · B · C\"")
     args = ap.parse_args()
     for opt, path in [("--dataset-info", args.dataset_info), ("--intervals", args.intervals),
                       ("--truth-vcf", args.truth_vcf),
@@ -276,7 +278,7 @@ def main():
     region_len = bed_length(args.intervals) if args.intervals else None
     bench_dir = od / "benchmark"
 
-    data = {"title": args.title, "samples": [], "variants": {}, "generated": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    data = {"title": args.title, "team": args.team, "samples": [], "variants": {}, "generated": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     for s in samples:
         st = parse_samtools_stats(od / "alignment" / "stats" / f"{s}.stats")
         cov = parse_coverage(od / "alignment" / "stats" / f"{s}.coverage.tsv")
@@ -366,7 +368,7 @@ def main():
 
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     template = (HERE / "dashboard_template.html").read_text(encoding="utf-8")
-    html = template.replace("/*__DATA__*/null", payload).replace("__TITLE__", args.title)
+    html = template.replace("/*__DATA__*/null", payload).replace("__TITLE__", html_escape(args.title))
     (dash / "index.html").write_text(html, encoding="utf-8", newline="\n")
     nvar = sum(len(v) for v in data["variants"].values())
     print(f"Đã ghi {dash / 'index.html'} ({len(samples)} mẫu, {nvar} biến thể, {len(html) // 1024} KB)")

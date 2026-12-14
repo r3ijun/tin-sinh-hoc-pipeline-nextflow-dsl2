@@ -33,6 +33,7 @@ FETCH_REFERENCE / FETCH_FASTQ (SHA-256)
 - [docs/PROJECT_FRAMEWORK_TEAM3.md](docs/PROJECT_FRAMEWORK_TEAM3.md) — Định hướng, khung làm việc & phân công nhóm 3 thành viên.
 - [docs/REPRODUCIBILITY_GUIDE.md](docs/REPRODUCIBILITY_GUIDE.md) — Quy trình kiểm thử và đảm bảo tính tái lập.
 - [report/BAO_CAO_CUOI_KI.md](report/BAO_CAO_CUOI_KI.md) & [report/BAO_CAO_CUOI_KI.tex](report/BAO_CAO_CUOI_KI.tex) — Báo cáo cuối kì (Markdown & LaTeX).
+- [slides/DO_AN_CUOI_KI_slides.tex](slides/DO_AN_CUOI_KI_slides.tex) & [slides/script.md](slides/script.md) — Slide thuyết trình Beamer (theme slide bài giảng) và kịch bản nói. Biên dịch bằng XeLaTeX.
 
 ## Chạy nhanh (Quick Start)
 
@@ -79,6 +80,9 @@ Dashboard gồm: chỉ số tổng quan, QC & gióng hàng, thống kê biến t
 bảng benchmark GIAB, bảng tra cứu biến thể (lọc theo gen / loại / tác động / TP-FP-FN) liên kết với trình duyệt gen
 **IGV.js** (đọc BAM, VCF, bộ chuẩn), thời gian chạy theo tiến trình và phiên bản phần mềm. Chỉ cần Python 3 (thư viện
 chuẩn); IGV.js tải từ CDN jsDelivr nên cần Internet.
+
+Giao diện bám theo theme slide bài giảng MAT3390 (dải teal, thanh điều hướng dạng các bước, breadcrumb, hộp ghi chú vàng, có chế độ tối).
+Thêm `--team "Nhóm 09: A · B · C"` để in tên nhóm ở trang bìa và chân trang.
 
 ![Tra cứu biến thể và IGV trên dashboard (NA12878, ca dương tính giả so với GIAB)](docs/images/dashboard_igv.png)
 

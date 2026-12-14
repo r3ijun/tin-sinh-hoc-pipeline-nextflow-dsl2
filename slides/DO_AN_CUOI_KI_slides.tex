@@ -1,0 +1,595 @@
+% Đồ án cuối kì - Pipeline gọi biến thể dòng mầm bằng Nextflow DSL2
+% Nhóm 09 · MAT3390 Nhập môn Tin sinh học
+% Biên dịch bằng XeLaTeX (nhấp đúp render.exe trong cùng thư mục).
+\documentclass[aspectratio=169,9pt,t]{beamer}
+
+% Không dùng theme có sẵn: bố cục dựng tay theo slide bài giảng hàng tuần của cô
+% (breadcrumb, tiêu đề teal, thanh 5 bước Câu hỏi → Diễn giải, hộp ghi chú vàng).
+\usepackage{fontspec}
+\setsansfont{Arial}
+\setmainfont{Arial}
+\setmonofont{Consolas}
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[most]{tcolorbox}
+\usepackage{booktabs}
+\usepackage{array}
+
+% ---------- Bảng màu (lấy từ slide Gr09 hiện tại) ----------
+\definecolor{teal}{HTML}{0E7C74}
+\definecolor{tealdark}{HTML}{0A4F4A}
+\definecolor{tealsoft}{HTML}{B0D4D1}
+\definecolor{tealbg}{HTML}{EEF5F4}
+\definecolor{redx}{HTML}{CC534A}
+\definecolor{redbg}{HTML}{FBEAE8}
+\definecolor{bluex}{HTML}{3A70B6}
+\definecolor{bluebg}{HTML}{EAF1FB}
+\definecolor{yellowbg}{HTML}{FFF4DA}
+\definecolor{yellowline}{HTML}{E3B651}
+\definecolor{ink}{HTML}{1F2A2E}
+\definecolor{muted}{HTML}{5F6B6E}
+\definecolor{rule}{HTML}{E6EBEB}
+
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{alerted text}{fg=redx}
+\setbeamercolor{example text}{fg=teal}
+\setbeamercolor{structure}{fg=teal}
+\setbeamercolor{frametitle}{fg=teal,bg=white}
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{itemize item}{fg=teal}
+\setbeamercolor{itemize subitem}{fg=teal}
+\setbeamertemplate{itemize item}{\small\raise0.15ex\hbox{\textbullet}}
+\setbeamersize{text margin left=8mm,text margin right=8mm}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+
+% ---------- Biến trên từng slide: breadcrumb, người nói, ô điều hướng ----------
+\newcommand{\crumbtext}{}
+\newcommand{\speakertext}{Nguyễn Khắc Huy · Nguyễn Hữu An · Lê Thái Hùng Anh}
+\newcommand{\navactive}{0}
+\newcommand{\crumb}[1]{\gdef\crumbtext{#1}}
+\newcommand{\speaker}[1]{\gdef\speakertext{#1}}
+\newcommand{\nav}[1]{\gdef\navactive{#1}}
+
+% Hai dải màu teal trên và dưới như slide gốc
+\setbeamertemplate{background}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[teal] (current page.north west) rectangle ([yshift=-1.1mm]current page.north east);
+    \fill[teal] (current page.south west) rectangle ([yshift=1.1mm]current page.south east);
+  \end{tikzpicture}}
+
+\setbeamertemplate{frametitle}{%
+  \vspace*{0.5mm}%
+  {\tiny\bfseries\color{teal}Đồ án \textgreater\ \crumbtext}\par
+  \vspace{-1.2mm}{\color{rule}\rule{\textwidth}{0.4pt}}\par
+  \vspace{0.4mm}%
+  {\usebeamerfont{frametitle}\color{teal}\insertframetitle}\par
+  \ifx\insertframesubtitle\empty\else
+    \vspace{0.3mm}{\small\color{ink}\insertframesubtitle}\par
+  \fi
+  \vspace{-2.5mm}}
+
+% Thanh 5 bước "Câu hỏi → Diễn giải" + chân trang
+\newcommand{\navcell}[2]{%
+  \ifnum\navactive=#1
+    \colorbox{teal}{\makebox[\dimexpr(\paperwidth-16mm-4mm)/5-2\fboxsep][c]{\color{white}\bfseries\tiny\strut #2}}%
+  \else
+    \colorbox{tealbg}{\makebox[\dimexpr(\paperwidth-16mm-4mm)/5-2\fboxsep][c]{\color{ink}\bfseries\tiny\strut #2}}%
+  \fi}
+\setbeamertemplate{footline}{%
+  \ifnum\navactive>0
+    \hbox to \paperwidth{\hspace{8mm}%
+      \navcell{1}{Câu hỏi}\hspace{1mm}\navcell{2}{Dữ liệu}\hspace{1mm}\navcell{3}{Mô hình}\hspace{1mm}%
+      \navcell{4}{Thuật toán}\hspace{1mm}\navcell{5}{Diễn giải}\hfil}%
+    \vspace{1.2mm}%
+  \fi
+  \hbox to \paperwidth{\hfil{\tiny\color{muted}Nhóm 09 · \speakertext}\hfil}%
+  \vspace{-2.4mm}%
+  \hbox to \paperwidth{\hfil{\tiny\color{muted}\insertframenumber/\inserttotalframenumber}\hspace{8mm}}%
+  \vspace{3.2mm}}
+
+% ---------- Hộp nội dung ----------
+\tcbset{
+  gbox/.style={enhanced,arc=2mm,boxrule=0.5pt,left=2.5mm,right=2.5mm,top=1.6mm,bottom=1.6mm,
+    fonttitle=\bfseries\footnotesize,coltitle=teal,attach title to upper,after title={\par\vspace{0.4mm}},
+    fontupper=\scriptsize,top=1.2mm,bottom=1.2mm},
+}
+\newtcolorbox{tealbox}[1][]{gbox,colback=tealbg,colframe=tealsoft,#1}
+\newtcolorbox{bluebox}[1][]{gbox,colback=bluebg,colframe=bluebg,coltitle=bluex,
+  borderline west={1.2mm}{0pt}{bluex},#1}
+\newtcolorbox{redbox}[1][]{gbox,colback=redbg,colframe=redbg,coltitle=redx,
+  borderline west={1.2mm}{0pt}{redx},#1}
+\newtcolorbox{notebox}[1][]{enhanced,arc=2mm,boxrule=0.6pt,colback=yellowbg,colframe=yellowline,
+  halign=center,fontupper=\scriptsize\bfseries,top=0.8mm,bottom=0.8mm,#1}
+
+\newcommand{\hl}[1]{\textbf{\color{teal}#1}}
+\newcommand{\bad}[1]{\textbf{\color{redx}#1}}
+\newcommand{\file}[1]{\leavevmode{\ttfamily\color{teal}#1}}
+
+% Ô bảng gióng hàng và câu hỏi checkpoint
+\newcommand{\Hc}[1]{\cellcolor{tealbg}\textbf{\color{teal}#1}}
+\newcommand{\Rc}[1]{\cellcolor{redbg}\textbf{\color{redx}#1}}
+\newcommand{\gap}{{\color{muted}·}}
+\newcommand{\qa}[3]{%
+  \begin{tcolorbox}[enhanced,colback=white,colframe=rule,boxrule=0.5pt,arc=1.5mm,left=2mm,top=1.2mm,bottom=1.2mm]
+    {\Large\bfseries\ttfamily\color{teal}#1}\enspace{\small #2}
+    \onslide<2->{\par\vspace{0.6mm}{\scriptsize\color{teal}\bfseries → #3}}
+  \end{tcolorbox}}
+
+
+\newcommand{\img}[2][]{\includegraphics[#1]{../docs/images/#2}}
+\newcommand{\bignum}[2]{{\Large\bfseries\color{teal}#1}\\[-0.5mm]{\tiny\bfseries\color{ink}#2}}
+
+\title{Pipeline gọi biến thể dòng mầm bằng Nextflow DSL2}
+\date{12/2026}
+
+\begin{document}
+
+% =====================================================================
+% Trang tiêu đề
+% =====================================================================
+{\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=north west,text width=0.53\paperwidth,align=left] at ([xshift=8mm,yshift=-13mm]current page.north west) {%
+      {\scriptsize\bfseries\color{teal}MAT3390}\\[1mm]
+      {\LARGE\bfseries\color{ink}NHẬP MÔN TIN SINH HỌC}\\[-0.5mm]
+      {\color{teal}\rule{18mm}{0.8pt}}\\[1mm]
+      {\scriptsize\bfseries\color{ink}Sinh học dưới góc nhìn dữ liệu và thuật toán}\\[6mm]
+      {\large\bfseries\color{redx}Đồ án cuối kì.}\\[1.5mm]
+      {\Large\bfseries\color{teal}Pipeline gọi biến thể dòng mầm\\bằng Nextflow DSL2}\\[1.5mm]
+      {\small\itshape\bfseries\color{ink}Từ FASTQ đến VCF chú giải,\\đối chuẩn GIAB và dashboard web}\\[6mm]
+      {\scriptsize\color{ink}\textbf{Nhóm 09:} Nguyễn Khắc Huy · Nguyễn Hữu An · Lê Thái Hùng Anh}};
+    \node[anchor=north east,fill=tealbg,draw=rule,rounded corners=3mm,minimum width=0.36\paperwidth,
+          minimum height=0.66\paperheight] (panel) at ([xshift=-8mm,yshift=-10mm]current page.north east) {};
+    \node[below=3.5mm of panel.north,font=\small\bfseries,text=ink] (ph) {Từ read thô đến bằng chứng};
+    \tikzset{st/.style={draw=teal,fill=white,rounded corners=1mm,minimum width=0.27\paperwidth,
+             minimum height=6.5mm,font=\footnotesize\bfseries,text=teal}}
+    \node[st,below=2.5mm of ph] (a) {Reads · FASTQ};
+    \node[st,below=3.5mm of a] (b) {Mapping · BAM};
+    \node[st,below=3.5mm of b] (c) {Biến thể · VCF};
+    \node[st,below=3.5mm of c,draw=yellowline,fill=yellowbg,text=ink] (d) {Đối chuẩn · GIAB};
+    \foreach \x/\y in {a/b,b/c,c/d} \draw[-{Stealth},teal,thick] (\x) -- (\y);
+    \node[below=2mm of d,font=\scriptsize\bfseries,text=teal] {Đọc mảnh → ghép → tìm khác biệt → kiểm chứng};
+    \node[anchor=south,font=\tiny,text=muted] at ([yshift=4mm]current page.south) {12/2026};
+  \end{tikzpicture}
+\end{frame}
+}
+
+% =====================================================================
+\crumb{Nội dung chính}\nav{0}
+\begin{frame}{Nội dung chính}
+  \centering\vspace{3mm}
+  \begin{tikzpicture}[
+      part/.style={draw=teal,fill=tealbg,minimum width=30mm,minimum height=14mm,align=center,
+                   text width=28mm,font=\scriptsize},
+      num/.style={fill=teal,text=white,font=\footnotesize\bfseries,minimum size=5mm,anchor=south west}]
+    \node[part] (p1) {\textbf{Câu hỏi \& dữ liệu}\\[0.5mm]{\tiny Pipeline chạy xong là đủ chưa?}};
+    \node[part,right=7mm of p1] (p2) {\textbf{Kiến trúc pipeline}\\[0.5mm]{\tiny Nextflow DSL2, Docker, 18 mô-đun}};
+    \node[part,right=7mm of p2] (p3) {\textbf{Kiểm chứng kỹ thuật}\\[0.5mm]{\tiny 96/96 tiêu chí, SHA-256, CI}};
+    \node[part,below=11mm of p2.south west,anchor=north east,xshift=-3mm] (p4) {\textbf{Dữ liệu thật \& GIAB}\\[0.5mm]{\tiny NA12878, Precision / Recall / F1}};
+    \node[part,right=7mm of p4,draw=redx,fill=redbg] (p5) {\textbf{Dashboard \& tổng kết}\\[0.5mm]{\tiny Bằng chứng từng read, giới hạn}};
+    \foreach \n/\t in {p1/1,p2/2,p3/3,p4/4,p5/5} \node[num] at (\n.north west) {\t};
+    \draw[-{Stealth},muted] (p1) -- (p2);
+    \draw[-{Stealth},muted] (p2) -- (p3);
+    \draw[-{Stealth},muted] (p3.south) -- ++(0,-4mm) -| (p4.north);
+    \draw[-{Stealth},muted] (p4) -- (p5);
+  \end{tikzpicture}
+
+  \vspace{5mm}
+  \begin{notebox}[width=0.8\textwidth]
+    Nối với Bài 12: dựng lại toàn bộ quy trình ``Reads → Mapping → Biến thể'', rồi hỏi tiếp: \color{redx}kết quả có đúng không?
+  \end{notebox}
+\end{frame}
+
+% =====================================================================
+\crumb{Câu hỏi mở đầu}\nav{1}
+\begin{frame}{Pipeline chạy xong. Biến thể có đúng không?}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.5\textwidth}
+      \vspace{2mm}
+      {\large\bfseries\color{ink}``Một pipeline chạy không lỗi mới chứng minh được nó \emph{chạy}, chưa chứng minh được nó \emph{đúng}.''}
+
+      \vspace{2mm}{\color{redx}\rule{14mm}{1pt}}
+
+      \vspace{2mm}\small
+      Bộ dữ liệu kiểm thử nhỏ không có đáp án. Muốn chấm điểm từng biến thể cần một mẫu mà \hl{đáp án đã biết trước}.
+
+      \vspace{3mm}
+      \hl{Trọng tâm: kiểm chứng ở hai tầng, kỹ thuật và sinh học.}
+    \column{0.45\textwidth}
+      \begin{tealbox}[title={Tầng 1 · Kỹ thuật}]
+        Chạy trọn từ FASTQ đến VCF chú giải? Chạy lại có ra \textbf{đúng từng byte}?
+      \end{tealbox}
+      \begin{redbox}[title={Tầng 2 · Sinh học}]
+        So với \textbf{bộ chuẩn vàng GIAB}: bao nhiêu biến thể đúng (TP), thừa (FP), sót (FN)?
+      \end{redbox}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\crumb{Câu hỏi mở đầu}
+\newcommand{\sixq}[2]{\begin{tcolorbox}[enhanced,colback=tealbg,colframe=tealbg,boxrule=0pt,arc=0pt,
+    borderline west={0.9mm}{0pt}{teal},left=3mm,top=1.2mm,bottom=1.2mm,fontupper=\scriptsize]
+    {\footnotesize\bfseries\color{teal}#1}\par\vspace{0.3mm}#2\end{tcolorbox}}
+\begin{frame}{Sáu câu hỏi kiểm soát}
+  \vspace{2mm}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.47\textwidth}
+      \sixq{1. Câu hỏi}{Mẫu mang những SNP/Indel nào so với GRCh38?}
+      \sixq{3. Chất lượng}{FastQC, fastp; tỉ lệ ánh xạ, trùng lặp, MAPQ.}
+      \sixq{5. Kết quả}{VCF \texttt{PASS} kèm QUAL, DP, GT; F1 so với GIAB.}
+    \column{0.47\textwidth}
+      \sixq{2. Dữ liệu}{Illumina PE; test 3 mẫu \texttt{chr22}; NA12878 $\sim$35×.}
+      \sixq{4. Phương pháp}{Mapping BWA-MEM (đã có tham chiếu); HaplotypeCaller theo haplotype.}
+      \sixq{6. Diễn giải}{SnpEff; nói rõ giới hạn: 1 mẫu, 5 Mb, lọc cứng.}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\section{Dữ liệu}
+\crumb{I. Dữ liệu > Hai bộ dữ liệu}\nav{2}
+\begin{frame}{Hai bộ dữ liệu, hai mục đích}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+      \begin{tealbox}[title={Bộ kiểm thử · nf-core/test-datasets}]
+        \begin{itemize}\setlength\itemsep{1mm}
+          \item 3 mẫu người, Illumina paired-end
+          \item Tham chiếu: vùng con \texttt{chr22} dài \textbf{40 kb}
+          \item Chạy nhanh, dùng trong CI
+          \item \bad{Không có đáp án} → chỉ kiểm chứng kỹ thuật
+        \end{itemize}
+      \end{tealbox}
+    \column{0.48\textwidth}
+      \begin{bluebox}[title={Dữ liệu thật · NA12878 (GIAB HG001)}]
+        \begin{itemize}\setlength\itemsep{1mm}
+          \item 1000 Genomes, NovaSeq 2×150 nt, $\sim$30×
+          \item Vùng \textbf{5 Mb} \texttt{chr20}: 595.646 cặp đọc
+          \item Chú giải GENCODE v44
+          \item \hl{Có bộ chuẩn vàng} GIAB v4.2.1 → chấm điểm được
+        \end{itemize}
+      \end{bluebox}
+  \end{columns}
+  \vspace{2mm}
+  \begin{notebox}
+    Lấy dữ liệu thật thông minh: đọc từ xa đúng 5 Mb trong tệp CRAM hàng chục GB (nhờ chỉ mục \texttt{.crai}), rồi đổi về FASTQ để chạy lại từ read thô.
+  \end{notebox}
+\end{frame}
+
+% =====================================================================
+\section{Pipeline}
+\crumb{II. Pipeline > Kiến trúc}\nav{3}
+\begin{frame}{Kiến trúc pipeline Nextflow DSL2}
+  \framesubtitle{Mỗi bước là một mô-đun chạy trong container ghim phiên bản; các mẫu chạy song song.}
+  \vspace{3mm}
+  \centering
+  \begin{tikzpicture}[
+      st/.style={draw=rule,fill=tealbg,rounded corners=1.5mm,minimum width=19mm,minimum height=13mm,
+                 align=center,text width=18mm,font=\tiny},
+      ar/.style={-{Stealth},teal,thick}]
+    \node[st] (s1) {{\ttfamily\color{teal}01 · FASTQ}\\\textbf{\scriptsize Tải + SHA-256}};
+    \node[st,right=3mm of s1] (s2) {{\ttfamily\color{teal}02 · QC}\\\textbf{\scriptsize FastQC, fastp}};
+    \node[st,right=3mm of s2] (s3) {{\ttfamily\color{teal}03 · BAM}\\\textbf{\scriptsize BWA-MEM, MarkDup}};
+    \node[st,right=3mm of s3] (s4) {{\ttfamily\color{teal}04 · VCF}\\\textbf{\scriptsize HaplotypeCaller}};
+    \node[st,right=3mm of s4] (s5) {{\ttfamily\color{teal}05 · PASS}\\\textbf{\scriptsize norm + lọc cứng}};
+    \node[st,right=3mm of s5] (s6) {{\ttfamily\color{teal}06 · ANN}\\\textbf{\scriptsize SnpEff}};
+    \foreach \a/\b in {s1/s2,s2/s3,s3/s4,s4/s5,s5/s6} \draw[ar] (\a) -- (\b);
+    \node[st,below=7mm of s5,fill=redbg,draw=redx,dashed] (b) {{\ttfamily\color{redx}06c · BENCH}\\\textbf{\scriptsize rtg vcfeval}};
+    \node[st,below=7mm of s6,fill=yellowbg,draw=yellowline,text width=22mm,minimum width=23mm] (m) {{\ttfamily\color{ink}07 · REPORT}\\\textbf{\scriptsize MultiQC + phiên bản}};
+    \draw[ar,redx] (s5) -- (b);
+    \draw[ar] (s6) -- (m);
+    \node[st,below=7mm of s2,fill=bluebg,draw=bluex,text width=36mm,minimum width=37mm] (r) {{\ttfamily\color{bluex}REF · chạy song song}\\\textbf{\scriptsize FASTA, chỉ mục BWA, dict, CSDL SnpEff}};
+    \draw[ar,bluex] (r.east) -| (s4.south);
+  \end{tikzpicture}
+
+  \vspace{4mm}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.32\textwidth}\begin{tealbox}[title={Một lệnh chạy}]\texttt{nextflow run main.nf -profile test,docker}\end{tealbox}
+    \column{0.32\textwidth}\begin{bluebox}[title={4 cấu hình chạy}]\texttt{local}, \texttt{docker}, \texttt{singularity}, \texttt{conda}\end{bluebox}
+    \column{0.32\textwidth}\begin{redbox}[title={Profile mới \texttt{giab}}]Bật bước 06c khi có bộ chuẩn vàng\end{redbox}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\crumb{II. Pipeline > Quyết định kỹ thuật}\nav{4}
+\begin{frame}{Bốn quyết định kỹ thuật đáng chú ý}
+  \vspace{1mm}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+      \begin{tealbox}[title={1. Gióng hàng tất định}]
+        \texttt{bwa mem -K 100000000}: cố định kích thước lô → kết quả \textbf{không đổi theo số luồng CPU}.
+      \end{tealbox}
+      \begin{tealbox}[title={2. Chuẩn hóa trước khi lọc}]
+        \texttt{bcftools norm -m -any}: tách đa alen, căn trái Indel → mỗi dòng một biến thể, so sánh được.
+      \end{tealbox}
+    \column{0.48\textwidth}
+      \begin{bluebox}[title={3. Lọc cứng theo GATK}]
+        SNP: \texttt{QD<2}, \texttt{QUAL<30}, \texttt{SOR>3}, \texttt{FS>60}, \texttt{MQ<40}, \texttt{DP<5}.\\
+        Indel: \texttt{QD<2}, \texttt{QUAL<30}, \texttt{FS>200}, \texttt{DP<5}.
+      \end{bluebox}
+      \begin{bluebox}[title={4. Truy xuất nguồn gốc}]
+        Mỗi mô-đun ghi \texttt{versions.yml}; gộp cùng SHA-256 đầu vào thành \texttt{provenance.json} trong MultiQC.
+      \end{bluebox}
+  \end{columns}
+  \vspace{1mm}
+  \begin{notebox}
+    Quyết định số 3 sẽ quay lại ở phần kết quả: ngưỡng lọc là lựa chọn đánh đổi, không phải ``sự thật sinh học''.
+  \end{notebox}
+\end{frame}
+
+% =====================================================================
+\section{Kiểm chứng kỹ thuật}
+\crumb{III. Kiểm chứng kỹ thuật > Tái lập}
+\begin{frame}{Tầng 1: chạy đúng và chạy lại ra y hệt}
+  \vspace{2mm}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+      \begin{tealbox}[title={Kiểm thử tự động},halign=center]
+        \bignum{96/96}{tiêu chí đạt}\\[1mm]
+        {\tiny\texttt{tests/verify\_outputs.py}: tệp, số bản ghi, định dạng, phiên bản}
+      \end{tealbox}
+    \column{0.31\textwidth}
+      \begin{tealbox}[title={Tái lập},halign=center]
+        \bignum{100\%}{SHA-256 trùng khớp}\\[1mm]
+        {\tiny 2 lần chạy sạch, 3 VCF chú giải; cả trên máy Windows của thành viên khác}
+      \end{tealbox}
+    \column{0.31\textwidth}
+      \begin{tealbox}[title={Tích hợp liên tục},halign=center]
+        \bignum{CI xanh}{ở mỗi Pull Request}\\[1mm]
+        {\tiny GitHub Actions dựng Docker, chạy pipeline + kiểm thử}
+      \end{tealbox}
+  \end{columns}
+  \vspace{2mm}
+  {\scriptsize
+  \rowcolors{2}{tealbg}{white}
+  \begin{tabular}{@{}lrrr@{}}
+    \rowcolor{teal}\color{white}\bfseries Bộ test 3 mẫu & \color{white}\bfseries SAMPLE\_01 & \color{white}\bfseries SAMPLE\_02 & \color{white}\bfseries SAMPLE\_03 \\
+    Ánh xạ vào \texttt{chr22} 40 kb & 1,90\% & 1,84\% & 96,48\% \\
+    Độ sâu trung bình & 9,6× & 9,6× & 489× \\
+    Biến thể \texttt{PASS} & 15 & 13 & 365 \\
+  \end{tabular}\hfill
+  \begin{minipage}[b]{0.4\textwidth}
+    \begin{redbox}[title={Vì sao 1,9\%?}]
+      Read lấy từ vùng rộng hơn đoạn tham chiếu 40 kb: đặc điểm dữ liệu, không phải lỗi.
+    \end{redbox}
+  \end{minipage}}
+\end{frame}
+
+% =====================================================================
+\section{Dữ liệu thật \& GIAB}
+\crumb{IV. NA12878 > Chất lượng}\nav{2}
+\begin{frame}{NA12878: dữ liệu thật chất lượng cao}
+  \vspace{2mm}
+  \centering
+  \begin{tikzpicture}[k/.style={fill=tealbg,draw=tealsoft,rounded corners=1.5mm,minimum width=23mm,minimum height=15mm,align=center}]
+    \node[k] (a) {\bignum{595.646}{cặp đọc 2×150 nt}};
+    \node[k,right=2.5mm of a] (b) {\bignum{97,5\%}{Q30 sau lọc}};
+    \node[k,right=2.5mm of b] (c) {\bignum{99,98\%}{read ánh xạ}};
+    \node[k,right=2.5mm of c] (d) {\bignum{35,5×}{độ sâu vùng gọi}};
+    \node[k,right=2.5mm of d] (e) {\bignum{10,8\%}{trùng lặp}};
+  \end{tikzpicture}
+
+  \vspace{4mm}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+      \begin{tealbox}[title={Biến thể gọi được (5 Mb)}]
+        \textbf{8.185} bản ghi \texttt{PASS}: 6.438 SNP, 1.710 Indel.\\
+        Ts/Tv = \textbf{2,05}, trong khoảng 2,0--2,1 thường gặp ở người → tập SNP ít nhiễu.
+      \end{tealbox}
+    \column{0.48\textwidth}
+      \begin{bluebox}[title={Chú giải SnpEff}]
+        1 \texttt{HIGH} (splice donor, \textit{LINC01722}), 8 \texttt{MODERATE} (missense: \textit{ESF1}, \textit{SLX4IP}, \textit{FLRT3}\dots).\\
+        Cả 9 đều được GIAB xác nhận là \hl{biến thể thật}.
+      \end{bluebox}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\crumb{IV. NA12878 > Phương pháp đối chuẩn}\nav{3}
+\begin{frame}{Chấm điểm bằng bộ chuẩn vàng GIAB}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.52\textwidth}
+      \vspace{1mm}
+      \centering
+      \begin{tikzpicture}[scale=0.9]
+        \fill[fill=bluebg,draw=bluex,opacity=0.9] (0,0) circle (13mm);
+        \fill[fill=tealbg,draw=teal,opacity=0.75] (15mm,0) circle (13mm);
+        \node[font=\tiny\bfseries,text=bluex] at (-6mm,15mm) {GIAB (đáp án)};
+        \node[font=\tiny\bfseries,text=teal] at (21mm,15mm) {Pipeline gọi};
+        \node[font=\footnotesize\bfseries,text=redx] at (-6mm,0) {FN};
+        \node[font=\footnotesize\bfseries,text=ink] at (7.5mm,0) {TP};
+        \node[font=\footnotesize\bfseries,text=redx] at (21mm,0) {FP};
+      \end{tikzpicture}
+
+      \vspace{2mm}
+      {\scriptsize
+      $\text{Precision}=\dfrac{TP}{TP+FP}$\quad
+      $\text{Recall}=\dfrac{TP}{TP+FN}$\quad
+      $F_1=\dfrac{2PR}{P+R}$}
+    \column{0.45\textwidth}
+      \begin{tealbox}[title={\texttt{rtg vcfeval}}]
+        So khớp theo \textbf{haplotype}, không so từng dòng: cùng một Indel viết hai cách vẫn tính là khớp (chuẩn GA4GH).
+      \end{tealbox}
+      \begin{bluebox}[title={Chỉ chấm trong vùng tin cậy cao}]
+        4,86 Mb của cửa sổ đánh giá; bỏ 2 kb mỗi đầu nơi read bị cắt cụt.
+      \end{bluebox}
+      \begin{redbox}[title={Tự kiểm tra bước chấm}]
+        Lấy chính VCF làm ``đáp án'' cho nó → P = R = F1 = 100\%.
+      \end{redbox}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\crumb{IV. NA12878 > Kết quả đối chuẩn}\nav{5}
+\begin{frame}{Tầng 2: hơn 99\% biến thể được gọi đúng}
+  \vspace{2mm}
+  \centering
+  \begin{tikzpicture}[k/.style={fill=tealbg,draw=tealsoft,rounded corners=1.5mm,minimum width=27mm,minimum height=15mm,align=center}]
+    \node[k] (a) {\bignum{99,45\%}{F1 SNP (sau lọc)}};
+    \node[k,right=3mm of a] (b) {\bignum{99,35\%}{F1 Indel (sau lọc)}};
+    \node[k,right=3mm of b] (c) {\bignum{99,95\%}{Precision SNP}};
+    \node[k,right=3mm of c] (d) {\bignum{98,96\%}{Recall SNP}};
+  \end{tikzpicture}
+
+  \vspace{3mm}
+  {\scriptsize
+  \rowcolors{2}{tealbg}{white}
+  \begin{tabular}{llrrrrrrr}
+    \rowcolor{teal}\color{white}\bfseries Mức & \color{white}\bfseries Loại & \color{white}\bfseries Chuẩn & \color{white}\bfseries TP & \color{white}\bfseries FP & \color{white}\bfseries FN & \color{white}\bfseries Precision & \color{white}\bfseries Recall & \color{white}\bfseries F1 \\
+    Trước lọc & SNP & 6.077 & 6.051 & 16 & 26 & 99,74\% & 99,57\% & \textbf{99,65\%} \\
+    Trước lọc & Indel & 981 & 973 & 5 & 8 & 99,52\% & 99,18\% & 99,35\% \\
+    \textbf{Sau lọc} & \textbf{SNP} & 6.077 & 6.014 & 3 & 63 & 99,95\% & 98,96\% & \textbf{99,45\%} \\
+    \textbf{Sau lọc} & \textbf{Indel} & 981 & 973 & 5 & 8 & 99,52\% & 99,18\% & 99,35\% \\
+  \end{tabular}}
+
+  \vspace{3mm}
+  \begin{notebox}
+    Để ý: F1 của SNP \color{redx}giảm\color{ink}\ sau khi lọc (99,65\% → 99,45\%). Bộ lọc đang làm hại nhiều hơn làm lợi?
+  \end{notebox}
+\end{frame}
+
+% =====================================================================
+\section{Diễn giải}
+\crumb{V. Diễn giải > Lọc cứng}
+\begin{frame}{Lọc cứng: được gì, mất gì?}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.5\textwidth}
+      \vspace{2mm}
+      \centering
+      \begin{tikzpicture}[x=1.1mm,y=1mm]
+        % thanh ngang: TP bị loại (đỏ) và FP bị loại (teal) theo nhãn FILTER
+        \foreach \lab/\tp/\fp [count=\i from 0] in {HighSOR/25/8,LowMQ/12/4,LowQD/3/2} {
+          \node[anchor=east,font=\tiny\bfseries] at (-1,-\i*11) {\texttt{\lab}};
+          \fill[redx] (0,-\i*11+0.5) rectangle (\tp,-\i*11+4);
+          \node[anchor=west,font=\tiny,text=redx] at (\tp+0.6,-\i*11+2.2) {\tp\ TP mất};
+          \fill[teal] (0,-\i*11-0.5) rectangle (\fp,-\i*11-4);
+          \node[anchor=west,font=\tiny,text=teal] at (\fp+0.6,-\i*11-2.2) {\fp\ FP loại};
+        }
+      \end{tikzpicture}
+
+      \vspace{1mm}{\tiny\color{muted}Một biến thể có thể dính nhiều nhãn; tổng: 37 TP mất, 13 FP loại.}
+    \column{0.46\textwidth}
+      \begin{redbox}[title={Thủ phạm chính: \texttt{SOR > 3}}]
+        Ngưỡng lệch mạch loại \textbf{25 SNP đúng} nhưng chỉ bỏ được \textbf{8 dương tính giả}.
+      \end{redbox}
+      \begin{tealbox}[title={Vì sao?}]
+        Ngưỡng GATK là ``mặc định an toàn'' cho mọi loại dữ liệu. Với NovaSeq PCR-free độ phủ cao, ngưỡng này quá chặt.
+      \end{tealbox}
+  \end{columns}
+  \vspace{2mm}
+  \begin{notebox}
+    Ngưỡng lọc là lựa chọn đánh đổi Precision ↔ Recall. Có bộ chuẩn vàng thì mới \emph{đo} được cái giá của lựa chọn đó.
+  \end{notebox}
+\end{frame}
+
+% =====================================================================
+\crumb{V. Diễn giải > Phân tích lỗi}
+\begin{frame}{8 dương tính giả: soát từng ca trên IGV}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.38\textwidth}
+      \begin{tealbox}[title={4/8: biến thể thật, sai kiểu gen}]
+        Gọi \texttt{0/1} thay vì \texttt{1/1} (và ngược lại), hoặc vị trí đa alen \texttt{1/2} chỉ gọi được một alen.
+      \end{tealbox}
+      \begin{redbox}[title={6/8: vùng lặp ngắn, độ phức tạp thấp}]
+        Poly-A 18 nt, poly-T, lặp \texttt{(AAAG)$_n$}, cụm giàu C: đúng các nguồn sai số của \textbf{Bài 12} (trượt polymerase, gióng sai).
+      \end{redbox}
+      \begin{bluebox}[title={63 SNP bị sót}]
+        26 không được gọi + \textbf{37 do bộ lọc}.
+      \end{bluebox}
+      {\tiny\color{muted}Hai nhóm FP chồng lấn: 3 ca vừa sai kiểu gen vừa ở vùng lặp.}
+    \column{0.59\textwidth}
+      \centering
+      \img[width=\linewidth,trim=130 30 150 330,clip]{dashboard_igv.png}\\[0.5mm]
+      {\tiny\color{muted}\texttt{chr20:10.153.762}: read có mất đoạn trong vùng \texttt{(AAAG)$_n$}; GIAB ghi \texttt{1/2}, pipeline chỉ gọi một alen.}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\crumb{V. Diễn giải > Dashboard}
+\begin{frame}{Dashboard web: từ con số về bằng chứng}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.6\textwidth}
+      \vspace{-1mm}
+      \img[width=\linewidth,trim=0 330 0 0,clip]{dashboard_giab.png}\\[1.5mm]
+      \img[width=\linewidth,trim=0 0 0 40,clip]{dashboard_benchmark.png}
+    \column{0.37\textwidth}
+      \begin{tealbox}[title={Theme theo slide bài giảng}]
+        Dải teal, thanh điều hướng các bước, breadcrumb, hộp ghi chú vàng; có chế độ tối.
+      \end{tealbox}
+      \begin{bluebox}[title={8 mục}]
+        Tổng quan · QC · Biến thể · Chú giải · Benchmark · Tra cứu \& IGV · Thời gian · Phiên bản
+      \end{bluebox}
+      \begin{redbox}[title={Lọc FP → bấm → IGV}]
+        Lọc theo nhãn GIAB (TP/FP/FN), bấm một dòng để xem read BAM, VCF và đáp án cạnh nhau.
+      \end{redbox}
+      {\tiny\texttt{python web/serve.py --outdir results\_giab}}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\crumb{V. Diễn giải > Giới hạn}
+\begin{frame}{Kết luận dừng ở đâu?}
+  \vspace{1mm}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+      \begin{redbox}[title={Giới hạn}]
+        \begin{itemize}\setlength\itemsep{0.8mm}
+          \item 1 mẫu, 5 Mb (0,16\% hệ gen), chỉ vùng tin cậy cao
+          \item Lọc cứng mặc định làm mất SNP đúng
+          \item Chưa BQSR, chưa joint genotyping
+          \item \texttt{HIGH} theo SnpEff $\neq$ gây bệnh
+        \end{itemize}
+      \end{redbox}
+    \column{0.48\textwidth}
+      \begin{tealbox}[title={Hướng phát triển}]
+        \begin{itemize}\setlength\itemsep{0.8mm}
+          \item Toàn \texttt{chr20}/hệ gen, thêm HG002--HG007, phân tầng vùng khó
+          \item Chọn ngưỡng lọc bằng chính bộ chuẩn, hoặc VQSR/CNN
+          \item BQSR + gVCF khi có nhiều mẫu
+          \item Thêm gnomAD, ClinVar trước khi diễn giải lâm sàng
+        \end{itemize}
+      \end{tealbox}
+  \end{columns}
+  \vspace{2mm}
+  \begin{notebox}
+    Báo cáo trung thực: nói rõ con số đo trên dữ liệu nào, và \color{redx}không suy rộng quá phạm vi đã đo.
+  \end{notebox}
+\end{frame}
+
+% =====================================================================
+\crumb{Checkpoint}\nav{5}
+\begin{frame}{Checkpoint: 3 câu hỏi nhanh}
+  \framesubtitle{Giơ tay trả lời, mỗi câu khoảng 20 giây.}
+  \vspace{1mm}
+  \qa{01}{Precision 99,95\% nhưng Recall 98,96\%: pipeline đang \textbf{thừa} hay \textbf{sót} biến thể nhiều hơn?}{Sót nhiều hơn (63 FN so với 3 FP), phần lớn do bộ lọc.}
+  \qa{02}{Một biến thể gọi \texttt{0/1} nhưng GIAB ghi \texttt{1/1}: tính là đúng hay sai?}{Sai (FP + FN) dù vị trí có biến thể thật: vcfeval so cả kiểu gen.}
+  \qa{03}{Vì sao chạy lại phải ra \textbf{đúng từng byte}, không chỉ ``gần giống''?}{Để mọi khác biệt sau này chỉ đến từ dữ liệu hoặc tham số, không phải từ môi trường chạy.}
+\end{frame}
+
+% =====================================================================
+\crumb{Tổng kết}\nav{0}
+\begin{frame}{Tổng kết}
+  \vspace{1mm}
+  \begin{itemize}\setlength\itemsep{1.2mm}
+    \item \textbf{Pipeline}: Nextflow DSL2, Docker ghim phiên bản, từ FASTQ đến VCF chú giải và MultiQC.
+    \item \textbf{Kỹ thuật}: 96/96 tiêu chí, SHA-256 trùng 100\% giữa các lần chạy, CI ở mỗi PR.
+    \item \textbf{Sinh học}: NA12878 so với GIAB đạt F1 \hl{99,45\%} (SNP) và \hl{99,35\%} (Indel).
+    \item \textbf{Diễn giải}: bộ lọc \texttt{SOR} là điểm cải tiến cụ thể; FP tập trung ở vùng lặp ngắn.
+    \item \textbf{Dashboard}: đi ngược từ con số thống kê về từng read.
+  \end{itemize}
+
+  \vspace{3mm}
+  {\normalsize\bfseries\color{teal}Quay lại câu hỏi mở đầu}\par\vspace{1mm}
+  {\small Pipeline chạy xong có đúng không? \textbf{Đúng hơn 99\%} trong vùng đã đo, và giờ ta biết \emph{sai ở đâu, vì sao}.}
+
+  \vspace{4mm}
+  \begin{notebox}
+    Cảm ơn cô và các bạn đã lắng nghe! Mời đặt câu hỏi.\\
+    {\normalfont\tiny\url{https://github.com/r3ijun/tin-sinh-hoc-pipeline-nextflow-dsl2}}
+  \end{notebox}
+\end{frame}
+
+\end{document}

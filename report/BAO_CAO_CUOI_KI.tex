@@ -1,27 +1,28 @@
 \documentclass[12pt,a4paper]{article}
 
-% Hỗ trợ tiếng Việt chuẩn cho cả pdfLaTeX (vntex/T5) và XeLaTeX/LuaLaTeX
+% Hỗ trợ tiếng Việt cho cả pdfLaTeX (vntex/T5, Overleaf) và XeLaTeX/LuaLaTeX (render.exe)
 \usepackage{iftex}
 \ifPDFTeX
   \usepackage[utf8]{inputenc}
   \usepackage[T5]{fontenc}
   \usepackage[vietnamese]{babel}
+  \newcommand{\headfont}{\relax}
 \else
   \usepackage{fontspec}
   \setmainfont{Times New Roman}
+  \setsansfont{Arial}
+  \setmonofont{Consolas}
   \usepackage[vietnamese]{babel}
+  \newcommand{\headfont}{\sffamily}
 \fi
 
 \usepackage[top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.2cm]{geometry}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{tabularx}
-\usepackage{longtable}
 \usepackage{array}
 \usepackage{multirow}
-\usepackage{xcolor}
-\usepackage{hyperref}
-\usepackage{listings}
+\usepackage[table]{xcolor}
 \usepackage{tikz}
 \usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc}
 \usepackage{fancyvrb}
@@ -29,140 +30,207 @@
 \usepackage{caption}
 \usepackage{enumitem}
 \usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage{amsmath}
+\usepackage{hyperref}
+
+% ---------- Bảng màu theo slide bài giảng MAT3390 ----------
+\definecolor{tealx}{HTML}{0E7C74}
+\definecolor{tealdark}{HTML}{0A4F4A}
+\definecolor{tealsoft}{HTML}{B0D4D1}
+\definecolor{tealbg}{HTML}{EEF5F4}
+\definecolor{redx}{HTML}{CC534A}
+\definecolor{redbg}{HTML}{FBEAE8}
+\definecolor{bluex}{HTML}{3A70B6}
+\definecolor{bluebg}{HTML}{EAF1FB}
+\definecolor{yellowbg}{HTML}{FFF4DA}
+\definecolor{yellowline}{HTML}{E3B651}
+\definecolor{ink}{HTML}{1F2A2E}
+\definecolor{muted}{HTML}{5F6B6E}
+\definecolor{rulec}{HTML}{E6EBEB}
 
 % Cho phép nới khoảng trắng để các tên lệnh/tệp dài trong \texttt không tràn lề
 \setlength{\emergencystretch}{3em}
 
-\hypersetup{
-    colorlinks=true,
-    linkcolor=blue!60!black,
-    citecolor=green!45!black,
-    urlcolor=blue!70!black
-}
+\hypersetup{colorlinks=true, linkcolor=tealdark, citecolor=tealx, urlcolor=bluex,
+  pdftitle={Báo cáo đồ án cuối kì - Nhập môn Tin sinh học}}
 
-\lstset{
-    basicstyle=\ttfamily\footnotesize,
-    backgroundcolor=\color{gray!8},
-    frame=single,
-    rulecolor=\color{gray!35},
-    breaklines=true,
-    columns=fullflexible
-}
+% Tiêu đề mục màu teal như tiêu đề slide
+\titleformat{\section}{\headfont\Large\bfseries\color{tealx}}{\colorbox{tealx}{\color{white}\thesection}}{0.6em}{}
+\titleformat{\subsection}{\headfont\large\bfseries\color{tealx}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\headfont\normalsize\bfseries\color{tealdark}}{\thesubsubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.4em}{0.8em}
+
+\captionsetup{font=small, labelfont={bf,color=tealx}}
+\setlist{itemsep=2pt}
+\renewcommand{\arraystretch}{1.15}
+
+% Hàng tiêu đề bảng nền teal, chữ trắng; hàng chẵn nền teal nhạt
+\newcommand{\hrow}{\rowcolor{tealx}}
+\newcommand{\hc}[1]{\textcolor{white}{\textbf{#1}}}
+
+% Hộp ghi chú vàng và hộp nhấn mạnh như trên slide
+\newtcolorbox{notebox}{enhanced, colback=yellowbg, colframe=yellowline, boxrule=0.6pt, arc=2mm,
+  left=3mm, right=3mm, top=1.5mm, bottom=1.5mm}
+\newtcolorbox{tealbox}[1]{enhanced, colback=tealbg, colframe=tealsoft, boxrule=0.5pt, arc=2mm,
+  left=3mm, right=3mm, top=1.5mm, bottom=1.5mm, fonttitle=\bfseries, coltitle=tealx,
+  title={#1}, attach title to upper, after title={\par\smallskip}}
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\footnotesize Đồ án cuối kì — Nhập môn Tin sinh học}
-\fancyhead[R]{\footnotesize Pipeline Nextflow DSL2 (\texttt{bioinfo-germline-nf v1.0.0})}
-\fancyfoot[C]{\thepage}
-
-\title{
-    \vspace{-1.2cm}
-    \textbf{\Large BÁO CÁO ĐỒ ÁN CUỐI KÌ HỌC PHẦN NHẬP MÔN TIN SINH HỌC}\\[0.5cm]
-    \textbf{\large Xây dựng Pipeline Tải Dữ Liệu, Kiểm Soát Chất Lượng, Gióng Hàng, Gọi Biến Thể Dòng Mầm (VCF), Chú Giải Chức Năng và Báo Cáo Tổng Hợp bằng Nextflow DSL2}
-}
-
-\author{
-    \textbf{Nhóm thực hiện (3 thành viên):}\\
-    Thành viên 1 (Ingestion, QC \& Alignment) -- MSSV: \textit{...}\\
-    Thành viên 2 (Variant Calling, Filtering \& Annotation) -- MSSV: \textit{...}\\
-    Thành viên 3 (Nextflow Architecture, MultiQC, CI \& Report) -- MSSV: \textit{...}
-}
-\date{Tháng 12, 2026}
+\fancyhead[L]{\footnotesize\color{tealx}\textbf{MAT3390} \textgreater\ Đồ án cuối kì}
+\fancyhead[R]{\footnotesize\color{muted}Pipeline Nextflow DSL2 \texttt{bioinfo-germline-nf}}
+\fancyfoot[L]{\footnotesize\color{muted}Nhóm 09 · Nguyễn Khắc Huy · Nguyễn Hữu An · Lê Thái Hùng Anh}
+\fancyfoot[R]{\footnotesize\color{muted}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{tealx}\leaders\hrule height 0.8pt\hfill}}
 
 \begin{document}
 
-\maketitle
-\thispagestyle{empty}
+% =====================================================================
+% Trang bìa: bố cục giống trang tiêu đề slide bài giảng
+% =====================================================================
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[tealx] (current page.north west) rectangle ([yshift=-4mm]current page.north east);
+  \fill[tealx] (current page.south west) rectangle ([yshift=4mm]current page.south east);
+\end{tikzpicture}
+\headfont
+\vspace*{1.2cm}
+{\small\bfseries\color{tealx}MAT3390 · TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN, ĐHQGHN}\par\vspace{2mm}
+{\huge\bfseries\color{ink}NHẬP MÔN TIN SINH HỌC}\par\vspace{1mm}
+{\color{tealx}\rule{28mm}{1.2pt}}\par\vspace{1mm}
+{\small\bfseries\color{ink}Sinh học dưới góc nhìn dữ liệu và thuật toán}\par
+\vspace{1.6cm}
+{\Large\bfseries\color{redx}Báo cáo đồ án cuối kì.}\par\vspace{3mm}
+{\raggedright\LARGE\bfseries\color{tealx}Pipeline gọi biến thể dòng mầm bằng Nextflow DSL2: từ FASTQ đến VCF chú giải, đối chuẩn GIAB và dashboard web}\par\vspace{3mm}
+{\large\itshape\bfseries\color{ink}Germline Variant Calling Pipeline with Nextflow DSL2}\par
+\vspace{1.2cm}
+\begin{center}
+\begin{tikzpicture}[
+    st/.style={draw=tealx, fill=white, rounded corners=1mm, minimum width=3.1cm, minimum height=8mm,
+               font=\small\bfseries, text=tealx},
+    ar/.style={-{Stealth}, tealx, thick}]
+  \node[fill=tealbg, draw=rulec, rounded corners=4mm, minimum width=15.4cm, minimum height=2.6cm] (bg) {};
+  \node[font=\small\bfseries, text=ink] at ([yshift=-4mm]bg.north) {Từ read thô đến bằng chứng};
+  \node[st] (a) at ([xshift=-5.85cm,yshift=-2mm]bg.center) {Reads · FASTQ};
+  \node[st, right=0.8cm of a] (b) {Mapping · BAM};
+  \node[st, right=0.8cm of b] (c) {Biến thể · VCF};
+  \node[st, right=0.8cm of c, draw=yellowline, fill=yellowbg, text=ink] (d) {Đối chuẩn · GIAB};
+  \draw[ar] (a) -- (b); \draw[ar] (b) -- (c); \draw[ar] (c) -- (d);
+  \node[font=\footnotesize\bfseries, text=tealx] at ([yshift=4mm]bg.south) {Đọc mảnh → ghép → tìm khác biệt → kiểm chứng};
+\end{tikzpicture}
+\end{center}
+\vfill
+{\normalsize\color{ink}\textbf{Nhóm 09:}}\par\vspace{1mm}
+\begin{tabular}{@{}ll@{}}
+  Nguyễn Khắc Huy & MSSV: 23001525 \\
+  Nguyễn Hữu An & MSSV: \dots \\
+  Lê Thái Hùng Anh & MSSV: \dots \\
+\end{tabular}\par\vspace{6mm}
+{\small\color{muted}Mã nguồn: \url{https://github.com/r3ijun/tin-sinh-hoc-pipeline-nextflow-dsl2}}\par
+{\small\color{muted}Hà Nội, tháng 12/2026}
+\vspace*{0.6cm}
+\end{titlepage}
 
+% =====================================================================
 \begin{abstract}
-\noindent Phân tích biến thể di truyền từ dữ liệu giải trình tự thế hệ mới (NGS) đòi hỏi chuỗi xử lý phức tạp với yêu cầu chặt chẽ về tự động hóa, khả năng truy xuất nguồn gốc (provenance) và tính tái lập (reproducibility). Trong đồ án này, nhóm thiết kế và triển khai hoàn chỉnh pipeline tin sinh học mô-đun hóa theo chuẩn \textbf{Nextflow DSL2} (\texttt{bioinfo-germline-nf v1.0.0}), bao gồm các giai đoạn: tải và xác thực SHA-256 cho dữ liệu \texttt{FASTQ} và bộ gen tham chiếu (\texttt{FASTA}/\texttt{GTF}), kiểm soát chất lượng và cắt lọc (\texttt{FastQC}, \texttt{fastp}), gióng hàng tất định (\texttt{BWA-MEM} với cờ \texttt{-K 100000000} và thẻ Read Group \texttt{@RG}), sắp xếp/lập chỉ mục/đánh dấu trùng lặp và thống kê BAM (\texttt{samtools}, \texttt{GATK MarkDuplicates}), gọi biến thể dòng mầm lưỡng bội (\texttt{GATK HaplotypeCaller}), chuẩn hóa tách đa alen và lọc cứng VCF (\texttt{bcftools norm}, \texttt{GATK VariantFiltration}, \texttt{bcftools stats}), chú giải tác động chức năng (\texttt{SnpEff}), tổng hợp báo cáo tương tác (\texttt{MultiQC}) và hồ sơ phiên bản phần mềm tự động.
+\noindent Phân tích biến thể di truyền từ dữ liệu giải trình tự thế hệ mới (NGS) cần một chuỗi xử lý tự động, truy xuất được nguồn gốc và tái lập được. Nhóm xây dựng pipeline \textbf{Nextflow DSL2} \texttt{bioinfo-germline-nf v1.0.0} gồm: tải dữ liệu có kiểm tra SHA-256, kiểm soát chất lượng (\texttt{FastQC}, \texttt{fastp}), gióng hàng tất định (\texttt{BWA-MEM}), đánh dấu trùng lặp và thống kê BAM (\texttt{GATK MarkDuplicates}, \texttt{samtools}), gọi biến thể dòng mầm (\texttt{GATK HaplotypeCaller}), chuẩn hóa và lọc cứng (\texttt{bcftools}, \texttt{GATK VariantFiltration}), chú giải (\texttt{SnpEff}), tổng hợp \texttt{MultiQC}, và một bước \textbf{đối chuẩn tùy chọn} bằng \texttt{rtg vcfeval}.
 
-Pipeline được đóng gói Docker ghim phiên bản và kiểm thử end-to-end trên \textbf{3 mẫu dòng mầm người} thuộc vùng \texttt{chr22} (GRCh38 subset từ \texttt{nf-core/test-datasets}). Toàn bộ 18 loại tiến trình hoàn tất không lỗi, bộ kiểm thử tự động \texttt{verify\_outputs.py} vượt qua \textbf{96/96 tiêu chí}, và kiểm chứng chạy lặp độc lập xác nhận \textbf{100\% trùng khớp mã băm SHA-256} trên cả 3 tệp VCF chú giải. Báo cáo trình bày trung thực phạm vi kỹ thuật trên dữ liệu kiểm thử và không tuyên bố độ chính xác sinh học do chưa đối chuẩn với tập chuẩn vàng (truth set).
+Pipeline được kiểm chứng ở hai tầng. (1) Trên \textbf{bộ kiểm thử 3 mẫu} (vùng 40 kb \texttt{chr22}, \texttt{nf-core/test-datasets}): 96/96 tiêu chí tự động đạt và hai lần chạy độc lập cho SHA-256 của VCF chú giải trùng 100\%. (2) Trên \textbf{dữ liệu thật} của mẫu chuẩn \textbf{NA12878 (GIAB HG001)}: 595.646 cặp đọc Illumina 2$\times$150 nt của 1000 Genomes (độ phủ khoảng 30$\times$), vùng 5 Mb \texttt{chr20}. So với bộ chuẩn vàng GIAB v4.2.1, biến thể sau lọc đạt \textbf{F1 = 99,45\% cho SNP} (Precision 99,95\%, Recall 98,96\%) và \textbf{F1 = 99,35\% cho Indel}. Phân tích lỗi cho thấy lọc cứng GATK làm F1 của SNP giảm nhẹ (99,65\% $\rightarrow$ 99,45\%), chủ yếu do ngưỡng \texttt{SOR > 3}. Kết quả được trình bày qua một \textbf{dashboard web} có trình duyệt gen IGV để soát bằng chứng của từng biến thể.
 \end{abstract}
 
 \tableofcontents
 \newpage
 
 % ==============================================================================
-\section{Giới thiệu và Mục tiêu}
+\section{Giới thiệu và mục tiêu}
 % ==============================================================================
 
 \subsection{Đặt vấn đề}
-Công nghệ giải trình tự thế hệ mới (Next-Generation Sequencing -- NGS) cho phép khảo sát biến thể di truyền (SNP và Indel) với thông lượng lớn. Tuy nhiên, việc vận hành rời rạc từng công cụ tin sinh học bằng các lệnh thủ công thường dẫn đến khó khăn trong quản lý phụ thuộc phần mềm, thiếu nhất quán giữa các máy tính cá nhân và khó kiểm chứng lại kết quả sau một thời gian.
+Giải trình tự thế hệ mới cho phép khảo sát biến thể di truyền (SNP và Indel) trên toàn hệ gen. Tuy nhiên, chạy rời từng công cụ bằng lệnh thủ công dễ dẫn tới sai phiên bản phần mềm, khác kết quả giữa các máy và khó kiểm chứng lại sau một thời gian. \textbf{Nextflow} \cite{di_tommaso2017nextflow} và mô hình cộng đồng \texttt{nf-core} \cite{ewels2020nfcore} giải quyết bài toán này bằng ngôn ngữ luồng dữ liệu \textbf{DSL2}: mỗi bước là một mô-đun độc lập, chạy song song tự động, có bộ nhớ đệm (\texttt{-resume}) và gắn với container ghim phiên bản.
 
-\textbf{Nextflow} \cite{di_tommaso2017nextflow} (cùng mô hình cộng đồng \texttt{nf-core} \cite{ewels2020nfcore}) giải quyết bài toán này nhờ ngôn ngữ mô tả luồng dữ liệu \textbf{DSL2}, tách bạch logic xử lý từng bước thành mô-đun độc lập, hỗ trợ chạy song song tự động, khôi phục qua bộ nhớ đệm (\texttt{-resume}) và gắn kết chặt chẽ với container (Docker/BioContainers, Singularity, Conda).
+Một pipeline ``chạy được'' chưa đủ. Câu hỏi quan trọng hơn là \emph{biến thể gọi ra có đúng không}. Để trả lời, nhóm đối chiếu kết quả với bộ chuẩn vàng Genome in a Bottle (GIAB) \cite{zook2019giab} theo khuyến nghị của GA4GH \cite{krusche2019ga4gh}.
 
-\subsection{Mục tiêu định lượng của đồ án}
-\begin{enumerate}[leftmargin=*]
-    \item \textbf{Xây dựng pipeline Nextflow DSL2 hoàn chỉnh} gồm 7 giai đoạn liên hoàn: tải dữ liệu FASTQ \& Reference $\rightarrow$ \texttt{FastQC}/\texttt{fastp} $\rightarrow$ \texttt{BWA-MEM} $\rightarrow$ sắp xếp/index/đánh dấu trùng lặp \& thống kê BAM (\texttt{samtools}, \texttt{GATK MarkDuplicates}) $\rightarrow$ gọi biến thể dòng mầm (\texttt{GATK HaplotypeCaller}, \texttt{ploidy=2}) $\rightarrow$ chuẩn hóa/lọc cứng VCF (\texttt{bcftools}, \texttt{GATK VariantFiltration}) $\rightarrow$ chú giải \texttt{SnpEff} $\rightarrow$ tổng hợp \texttt{MultiQC} và báo cáo phiên bản phần mềm.
-    \item \textbf{Chạy kiểm thử thực tế trên 3 mẫu dòng mầm người} (Human GRCh38 \texttt{chr22} subset từ \texttt{nf-core/test-datasets}), sinh đầy đủ đầu ra BAM, VCF, SnpEff, MultiQC và hồ sơ truy xuất Nextflow.
-    \item \textbf{Xây dựng quy trình kiểm thử và tái lập cho nhóm 3 thành viên}: đóng gói Docker ghim phiên bản, hỗ trợ đa cấu hình thực thi (\texttt{local}, \texttt{docker}, \texttt{singularity}, \texttt{conda}), kiểm thử tự động (\texttt{verify\_outputs.py}), kiểm chứng bất biến 2 lần chạy độc lập và GitHub Actions CI.
-    \item \textbf{Trình bày khoa học trung thực}: đánh giá rõ ràng các chỉ số kỹ thuật quan sát được, nêu rõ giới hạn khi chưa có tập chuẩn vàng sinh học (truth set).
-\end{enumerate}
-
-% ==============================================================================
-\section{Khung Làm Việc và Phân Công Nhóm 3 Thành Viên}
-% ==============================================================================
-
-Dự án được tổ chức theo cấu trúc chuẩn Nextflow DSL2 (\texttt{main.nf}, \texttt{workflows/}, \texttt{modules/\allowbreak local/}, \texttt{conf/}, \texttt{docker/}, \texttt{tests/}, \texttt{scripts/}, \texttt{.github/workflows/}) nhằm cho phép cả 3 thành viên phát triển song song mà không xung đột mã nguồn (Bảng~\ref{tab:team}).
+\subsection{Sáu câu hỏi kiểm soát}
+Nhóm dùng lại khung ``sáu câu hỏi kiểm soát'' của học phần để định hướng toàn bộ đồ án (Bảng~\ref{tab:six}).
 
 \begin{table}[H]
 \centering
-\caption{Phân công nhiệm vụ và sản phẩm nghiệm thu cho nhóm 3 thành viên.}
+\caption{Sáu câu hỏi kiểm soát áp dụng cho đồ án.}
+\label{tab:six}
+\small
+\rowcolors{2}{tealbg}{white}
+\begin{tabularx}{\textwidth}{>{\leavevmode\bfseries\color{tealx}}p{2.6cm} X X}
+\hrow \hc{Câu hỏi} & \hc{Nội dung} & \hc{Trả lời trong đồ án} \\
+1. Câu hỏi & Muốn biết điều gì? & Mẫu mang những SNP/Indel nào so với hệ gen tham chiếu GRCh38? \\
+2. Dữ liệu & Read dài bao nhiêu? Độ phủ? & Illumina paired-end; bộ test 3 mẫu \texttt{chr22}; NA12878 2$\times$150 nt, $\sim$35$\times$ trên 5 Mb \texttt{chr20}. \\
+3. Chất lượng & Read có đáng tin? & \texttt{FastQC} trước/sau, \texttt{fastp}, tỉ lệ ánh xạ, trùng lặp, MAPQ (Mục~\ref{sec:test}, \ref{sec:giab}). \\
+4. Phương pháp & Dùng thuật toán nào? & Mapping (\texttt{BWA-MEM}) vì đã có hệ gen tham chiếu; \texttt{HaplotypeCaller} lắp ráp lại cục bộ theo haplotype. \\
+5. Kết quả & Bao nhiêu biến thể, bao nhiêu read ủng hộ? & VCF \texttt{PASS} kèm QUAL, DP, GT; Precision/Recall/F1 so với GIAB. \\
+6. Diễn giải & Biến thể ý nghĩa gì? Kết luận tới đâu? & Chú giải \texttt{SnpEff}; nêu rõ giới hạn (1 mẫu, 5 Mb, lọc cứng). \\
+\end{tabularx}
+\end{table}
+
+\subsection{Mục tiêu}
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Xây dựng pipeline Nextflow DSL2 hoàn chỉnh}: tải dữ liệu $\rightarrow$ QC $\rightarrow$ gióng hàng $\rightarrow$ đánh dấu trùng lặp $\rightarrow$ gọi biến thể $\rightarrow$ chuẩn hóa/lọc $\rightarrow$ chú giải $\rightarrow$ báo cáo MultiQC và hồ sơ phiên bản.
+  \item \textbf{Kiểm chứng kỹ thuật và tính tái lập} trên bộ kiểm thử 3 mẫu: kiểm thử tự động, hai lần chạy cho cùng SHA-256, CI trên GitHub Actions.
+  \item \textbf{Đo độ chính xác sinh học} trên dữ liệu thật NA12878 bằng bộ chuẩn GIAB HG001 (Precision, Recall, F1).
+  \item \textbf{Trình bày kết quả} qua dashboard web tương tác và báo cáo trung thực về giới hạn.
+\end{enumerate}
+
+% ==============================================================================
+\section{Tổ chức dự án và phân công}
+% ==============================================================================
+
+Mã nguồn theo cấu trúc chuẩn Nextflow DSL2 (\texttt{main.nf}, \texttt{workflows/}, \texttt{modules/\allowbreak local/}, \texttt{conf/}, \texttt{docker/}, \texttt{tests/}, \texttt{scripts/}, \texttt{web/}, \texttt{.github/\allowbreak workflows/}), nhờ đó ba thành viên phát triển song song mà ít xung đột (Bảng~\ref{tab:team}). Mọi thay đổi đi qua Pull Request và CI trước khi gộp vào nhánh \texttt{main}.
+
+\begin{table}[H]
+\centering
+\caption{Phân công nhiệm vụ và sản phẩm bàn giao.}
 \label{tab:team}
 \small
-\begin{tabularx}{\textwidth}{p{2.3cm} p{3.2cm} X p{3.6cm}}
-\toprule
-\textbf{Thành viên} & \textbf{Vai trò chính} & \textbf{Module / Thành phần phụ trách} & \textbf{Sản phẩm bàn giao} \\
-\midrule
-Thành viên 1 & Ingestion, QC \& Alignment Lead & \texttt{FETCH\_REFERENCE}, \texttt{FETCH\_FASTQ}, \texttt{FASTQC}, \texttt{FASTP}, \texttt{BWA\_INDEX}, \texttt{REFERENCE\_PREP}, \texttt{BWA\_MEM}, \texttt{GATK\_MARKDUPLICATES}, \texttt{SAMTOOLS\_STATS} & Checksum SHA-256, báo cáo QC trước/sau lọc, BAM đã sắp xếp/markdup, bảng thống kê ánh xạ \& độ phủ \\
-\midrule
-Thành viên 2 & Variant Calling, Filtering \& Annotation Lead & \texttt{GATK\_HAPLOTYPECALLER}, \texttt{BCFTOOLS\_NORM}, \texttt{GATK\_VARIANTFILTRATION}, \texttt{BCFTOOLS\_POSTFILTER}, \texttt{SNPEFF\_BUILD}, \texttt{SNPEFF\_ANN} & VCF thô, VCF chuẩn hóa, VCF lọc PASS, thống kê Ts/Tv, VCF chú giải SnpEff và phân tích tác động \\
-\midrule
-Thành viên 3 & Nextflow Architecture, MultiQC, CI \& Report Lead & \texttt{main.nf}, \texttt{germline\_variant\_calling.nf}, \texttt{conf/*}, \texttt{docker/Dockerfile}, \texttt{SOFTWARE\_VERSIONS}, \texttt{MULTIQC}, \texttt{tests/*}, CI & Tích hợp luồng DSL2, đóng gói Docker/BioContainers, MultiQC, kiểm chứng tái lập, hoàn thiện báo cáo \\
-\bottomrule
+\rowcolors{2}{tealbg}{white}
+\begin{tabularx}{\textwidth}{p{2.2cm} p{3.0cm} X p{3.6cm}}
+\hrow \hc{Thành viên} & \hc{Vai trò chính} & \hc{Mô-đun / thành phần} & \hc{Sản phẩm bàn giao} \\
+Thành viên 1 & Ingestion, QC \& Alignment & \texttt{FETCH\_REFERENCE}, \texttt{FETCH\_FASTQ}, \texttt{FASTQC}, \texttt{FASTP}, \texttt{BWA\_INDEX}, \texttt{REFERENCE\_PREP}, \texttt{BWA\_MEM}, \texttt{GATK\_MARKDUPLICATES}, \texttt{SAMTOOLS\_STATS} & Checksum SHA-256, báo cáo QC, BAM đã sắp xếp/markdup, thống kê ánh xạ \& độ phủ \\
+Thành viên 2 & Variant Calling, Filtering \& Annotation & \texttt{GATK\_HAPLOTYPECALLER}, \texttt{BCFTOOLS\_NORM}, \texttt{GATK\_VARIANTFILTRATION}, \texttt{BCFTOOLS\_POSTFILTER}, \texttt{SNPEFF\_BUILD}, \texttt{SNPEFF\_ANN}, \texttt{BENCHMARK\_VCFEVAL} & VCF thô/chuẩn hóa/\texttt{PASS}, Ts/Tv, VCF chú giải, bảng đối chuẩn GIAB \\
+Thành viên 3 & Kiến trúc Nextflow, MultiQC, CI, báo cáo & \texttt{main.nf}, \texttt{workflows/}, \texttt{conf/*}, \texttt{docker/}, \texttt{MULTIQC}, \texttt{tests/*}, CI, \texttt{web/} & Tích hợp DSL2, Docker, kiểm chứng tái lập, dashboard, báo cáo \\
 \end{tabularx}
 \end{table}
 
 % ==============================================================================
-\section{Kiến trúc Pipeline và Phương pháp Kỹ thuật}
+\section{Kiến trúc pipeline và phương pháp}
 % ==============================================================================
 
-\subsection{Sơ đồ luồng dữ liệu Nextflow DSL2}
-
-Hình~\ref{fig:dag} minh họa đồ thị có hướng không chu trình (DAG) của pipeline \texttt{bioinfo-germline-nf v1.0.0}, thể hiện rõ khả năng thực thi song song giữa nhánh chuẩn bị bộ gen tham chiếu và nhánh xử lý song song 3 mẫu FASTQ.
+\subsection{Sơ đồ luồng dữ liệu}
+Hình~\ref{fig:dag} là đồ thị có hướng không chu trình (DAG) của pipeline. Nhánh chuẩn bị tham chiếu (trái) chạy song song với nhánh xử lý mẫu (phải); mỗi mẫu là một luồng độc lập trong kênh Nextflow.
 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
     node distance=0.55cm and 0.9cm,
-    stage/.style={rectangle, rounded corners=3pt, draw=blue!55!black, fill=blue!7, text width=3.5cm, align=center, font=\scriptsize, minimum height=0.72cm},
-    refnode/.style={rectangle, rounded corners=3pt, draw=teal!60!black, fill=teal!8, text width=3.2cm, align=center, font=\scriptsize, minimum height=0.72cm},
-    repnode/.style={rectangle, rounded corners=3pt, draw=orange!70!black, fill=orange!10, text width=4.2cm, align=center, font=\scriptsize\bfseries, minimum height=0.8cm},
-    arr/.style={-{Stealth[length=2.2mm]}, thick, draw=gray!75!black}
+    stage/.style={rectangle, rounded corners=3pt, draw=tealx, fill=tealbg, text width=3.5cm, align=center, font=\scriptsize, minimum height=0.72cm},
+    refnode/.style={rectangle, rounded corners=3pt, draw=bluex, fill=bluebg, text width=3.2cm, align=center, font=\scriptsize, minimum height=0.72cm},
+    benchnode/.style={rectangle, rounded corners=3pt, draw=redx, fill=redbg, dashed, text width=2.6cm, align=center, font=\scriptsize, minimum height=0.72cm},
+    repnode/.style={rectangle, rounded corners=3pt, draw=yellowline, fill=yellowbg, text width=4.2cm, align=center, font=\scriptsize\bfseries, minimum height=0.8cm},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, draw=muted}
 ]
-    % Ingestion
     \node[refnode] (fref) {\textbf{1a. FETCH\_REFERENCE}\\FASTA + GTF + SHA-256};
-    \node[stage, right=1.8cm of fref] (ffq) {\textbf{1b. FETCH\_FASTQ}\\3 mẫu PE + SHA-256};
-
-    % Ref indexing
+    \node[stage, right=1.8cm of fref] (ffq) {\textbf{1b. FETCH\_FASTQ}\\Mẫu paired-end + SHA-256};
     \node[refnode, below=0.55cm of fref] (bidx) {\textbf{3a. BWA\_INDEX}\\Chỉ mục BWA};
     \node[refnode, below=0.55cm of bidx] (rprep) {\textbf{3b. REFERENCE\_PREP}\\\texttt{faidx} + \texttt{GATK Dict}};
-    \node[refnode, below=0.55cm of rprep] (sbuild) {\textbf{6a. SNPEFF\_BUILD}\\\texttt{GRCh38\_chr22\_subset}};
-
-    % Sample branch
-    \node[stage, below=0.55cm of ffq] (fastp) {\textbf{2. FastQC (Raw) \& fastp}\\Cắt adapter, lọc Q15 + FastQC};
-    \node[stage, below=0.55cm of fastp] (bwa) {\textbf{3c. BWA-MEM + Samtools}\\\texttt{-K 100000000}, \texttt{@RG}, sort/index};
+    \node[refnode, below=0.55cm of rprep] (sbuild) {\textbf{6a. SNPEFF\_BUILD}\\CSDL từ FASTA + GTF};
+    \node[stage, below=0.55cm of ffq] (fastp) {\textbf{2. FastQC \& fastp}\\Cắt adapter, lọc Q15 + FastQC};
+    \node[stage, below=0.55cm of fastp] (bwa) {\textbf{3c. BWA-MEM + samtools}\\\texttt{-K 100000000}, \texttt{@RG}, sort/index};
     \node[stage, below=0.55cm of bwa] (mdup) {\textbf{3d--e. MarkDuplicates}\\\& \texttt{samtools stats/coverage}};
     \node[stage, below=0.55cm of mdup] (hc) {\textbf{4. GATK HaplotypeCaller}\\Biến thể dòng mầm (\texttt{ploidy=2})};
-    \node[stage, below=0.55cm of hc] (filt) {\textbf{5. bcftools norm \& Filter}\\Hard-filter SNP/Indel + \texttt{PASS}};
+    \node[stage, below=0.55cm of hc] (filt) {\textbf{5. bcftools norm \& Filter}\\Lọc cứng SNP/Indel + \texttt{PASS}};
     \node[stage, below=0.55cm of filt] (ann) {\textbf{6b. SNPEFF\_ANN}\\Chú giải \texttt{ANN} + HTML/CSV};
+    \node[benchnode, right=1.15cm of filt] (bench) {\textbf{6c. BENCHMARK\_VCFEVAL}\\(tùy chọn) so với GIAB};
+    \node[repnode, anchor=north] (mqc) at ($(ann.south -| fref.south)!0.5!(ann.south) + (0,-0.9)$) {\textbf{7. SOFTWARE\_VERSIONS \& MULTIQC}\\\texttt{multiqc\_report.html} + \texttt{provenance.json}};
 
-    % Reporting
-    % Đặt dưới cùng, căn giữa hai cột, để không đè lên các bước 5 và 6b
-    \node[repnode, anchor=north] (mqc) at ($(ann.south -| fref.south)!0.5!(ann.south) + (0,-0.9)$) {\textbf{7. SOFTWARE\_VERSIONS \& MULTIQC}\\\texttt{multiqc\_report.html} + \texttt{software\_versions.yml} + \texttt{provenance.json}};
-
-    % Arrows
     \draw[arr] (fref) -- (bidx);
     \draw[arr] (fref.west) -- ++(-0.4,0) |- (rprep.west);
     \draw[arr] (fref.west) -- ++(-0.6,0) |- (sbuild.west);
@@ -176,114 +244,122 @@ Hình~\ref{fig:dag} minh họa đồ thị có hướng không chu trình (DAG) 
     \draw[arr] (rprep.east) -- ++(0.35,0) |- (filt.west);
     \draw[arr] (filt) -- (ann);
     \draw[arr] (sbuild.east) -- ++(0.25,0) |- (ann.west);
+    \draw[arr, draw=redx] (filt.east) -- node[above, font=\tiny, text=redx] {all + PASS} (bench.west);
     \draw[arr] (ann.south) -- ++(0,-0.4) -| (mqc.north);
     \draw[arr, dashed] (fastp.east) -- ++(0.55,0) |- (mqc.east);
     \draw[arr, dashed] (mdup.east) -- ++(0.35,0) |- (mqc.east);
-    \draw[arr, dashed] (filt.east) -- ++(0.2,0) |- (mqc.east);
+    \draw[arr, dashed, draw=redx] (bench.south) |- ([yshift=-1.5mm]mqc.east);
 \end{tikzpicture}
-\caption{Kiến trúc luồng xử lý Nextflow DSL2 của \texttt{bioinfo-germline-nf v1.0.0}. Đường nét liền biểu diễn dữ liệu chính (FASTA/FASTQ/BAM/VCF); đường nét đứt biểu diễn tệp báo cáo QC/stats đưa vào MultiQC.}
+\caption{Kiến trúc luồng xử lý của \texttt{bioinfo-germline-nf v1.0.0}. Nét liền: dữ liệu chính (FASTA/FASTQ/BAM/VCF); nét đứt: tệp thống kê đưa vào MultiQC. Bước 6c (đỏ) chỉ chạy khi có bộ chuẩn vàng (\texttt{-profile giab}).}
 \label{fig:dag}
 \end{figure}
 
 \subsection{Các quyết định kỹ thuật chính}
 \begin{itemize}[leftmargin=*]
-    \item \textbf{Kiểm soát chất lượng hai chặng} (\texttt{FastQC} \cite{andrews2010fastqc} trước/sau + \texttt{fastp} \cite{chen2018fastp}): Tự động phát hiện adapter ghép cặp (\texttt{--detect\_adapter\_for\_pe}), cắt đuôi cửa sổ trượt (\texttt{--cut\_tail}), ngưỡng chất lượng \texttt{--qualified\_quality\_phred 15} và độ dài tối thiểu \texttt{30 bp}.
-    \item \textbf{Gióng hàng tất định} (\texttt{BWA-MEM} \cite{li2013bwa} + \texttt{samtools} \cite{danecek2021samtools}): Sử dụng \texttt{-K 100000000} để đảm bảo kết quả gióng hàng bất biến bất kể số luồng CPU, \texttt{-Y} cho soft-clipping, và gán đầy đủ thẻ Read Group (\texttt{@RG}) đáp ứng yêu cầu bắt buộc của GATK.
-    \item \textbf{Gọi biến thể và lọc cứng theo GATK Best Practices} \cite{poplin2018gatk, vanderauwera2020genomics}: Chạy \texttt{GATK MarkDuplicates}, \texttt{GATK HaplotypeCaller} (\texttt{--sample-ploidy 2}), chuẩn hóa tách đa alen bằng \texttt{bcftools norm -m -any -f reference.fasta}, sau đó áp dụng lọc cứng riêng cho SNP (\texttt{QD < 2.0}, \texttt{QUAL < 30.0}, \texttt{SOR > 3.0}, \texttt{FS > 60.0}, \texttt{MQ < 40.0}, \texttt{DP < 5}) và phi-SNP/Indel (\texttt{QD < 2.0}, \texttt{QUAL < 30.0}, \texttt{FS > 200.0}, \texttt{DP < 5}).
-    \item \textbf{Chú giải linh hoạt bằng SnpEff} \cite{cingolani2012snpeff}: Hỗ trợ chế độ \texttt{build} (xây dựng CSDL cục bộ từ FASTA + GTF ngay trong pipeline, mất $<1$ giây cho tập test \texttt{chr22}) bên cạnh chế độ \texttt{download}/\texttt{cache} cho toàn hệ gen người (\texttt{GRCh38.105}).
-    \item \textbf{Tổng hợp MultiQC và Truy xuất nguồn gốc} \cite{ewels2016multiqc}: Mỗi module tự xuất \texttt{versions.yml} (chuỗi phiên bản đặt trong dấu ngoặc kép để tránh lỗi ép kiểu YAML như \texttt{1.20} $\rightarrow$ \texttt{1.2}), hợp nhất cùng mã băm SHA-256 đầu vào thành \texttt{pipeline\_provenance.json} và nhúng trực tiếp vào \texttt{multiqc\_report.html}.
+  \item \textbf{QC hai chặng} (\texttt{FastQC} \cite{andrews2010fastqc} trước/sau + \texttt{fastp} \cite{chen2018fastp}): tự phát hiện adapter ghép cặp, cắt đuôi theo cửa sổ trượt, ngưỡng \texttt{--qualified\_quality\_phred 15}, độ dài tối thiểu 30 nt.
+  \item \textbf{Gióng hàng tất định} (\texttt{BWA-MEM} \cite{li2013bwa} + \texttt{samtools} \cite{danecek2021samtools}): \texttt{-K 100000000} cố định kích thước lô nên kết quả không đổi theo số luồng CPU; gán đủ thẻ Read Group \texttt{@RG} mà GATK bắt buộc.
+  \item \textbf{Gọi biến thể và lọc cứng theo GATK Best Practices} \cite{poplin2018gatk, vanderauwera2020genomics}: \texttt{HaplotypeCaller} (\texttt{--sample-ploidy 2}); \texttt{bcftools norm -m -any} tách đa alen và căn trái; lọc SNP (\texttt{QD<2}, \texttt{QUAL<30}, \texttt{SOR>3}, \texttt{FS>60}, \texttt{MQ<40}, \texttt{DP<5}) và Indel (\texttt{QD<2}, \texttt{QUAL<30}, \texttt{FS>200}, \texttt{DP<5}).
+  \item \textbf{Chú giải SnpEff} \cite{cingolani2012snpeff}: chế độ \texttt{build} tạo CSDL ngay trong pipeline từ FASTA + GTF (Ensembl cho bộ test, GENCODE v44 \cite{frankish2023gencode} cho NA12878).
+  \item \textbf{Truy xuất nguồn gốc} \cite{ewels2016multiqc}: mỗi mô-đun xuất \texttt{versions.yml}; pipeline hợp nhất phiên bản và SHA-256 đầu vào thành \texttt{pipeline\_provenance.json} và nhúng vào báo cáo MultiQC.
 \end{itemize}
 
-\subsection{Quy trình vận hành và kiểm thử tái lập}
-Pipeline hỗ trợ chạy đồng nhất chỉ với một lệnh:
-% fancyvrb thay cho listings: listings không hiển thị đúng ký tự tiếng Việt nhiều byte
-\begin{Verbatim}[fontsize=\footnotesize, frame=single, rulecolor=\color{gray!35}, framesep=2mm]
-# Trên Windows (Docker Desktop - xử lý an toàn đường dẫn có dấu tiếng Việt)
-.\scripts\run_in_docker.ps1
+\subsection{Phương pháp đối chuẩn với GIAB}
+\label{sec:method-bench}
+Bước \texttt{BENCHMARK\_VCFEVAL} dùng \texttt{rtg vcfeval} \cite{cleary2015vcfeval}. Công cụ này so khớp theo \emph{haplotype} chứ không so từng dòng VCF, nên cùng một biến thể viết theo hai cách (ví dụ Indel căn trái khác nhau) vẫn được tính là khớp \cite{krusche2019ga4gh}. Việc so sánh chỉ diễn ra trong \textbf{vùng tin cậy cao} của GIAB. Đánh giá chạy hai lần: trên VCF đã chuẩn hóa \emph{trước lọc} và trên VCF \texttt{PASS}, để đo riêng tác động của lọc cứng. Ba chỉ số được tính như sau:
+\[
+\text{Precision} = \frac{TP_{\text{call}}}{TP_{\text{call}} + FP}, \qquad
+\text{Recall} = \frac{TP_{\text{truth}}}{TP_{\text{truth}} + FN}, \qquad
+F_1 = \frac{2 \cdot \text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}}.
+\]
+Trong đó $TP_{\text{call}}$ đếm theo phía VCF của pipeline và $TP_{\text{truth}}$ đếm theo phía bộ chuẩn; hai số có thể lệch nhau nhẹ khi một biến thể được biểu diễn bằng số dòng khác nhau ở hai phía.
 
-# Trên Linux / WSL2 / macOS (Nextflow + BioContainers Docker)
+\subsection{Vận hành}
+\begin{Verbatim}[fontsize=\footnotesize, frame=single, rulecolor=\color{tealsoft}, framesep=2mm]
+# Bộ kiểm thử 3 mẫu (Windows: .\scripts\run_in_docker.ps1)
 nextflow run main.nf -profile test,docker --outdir results
+bash tests/run_reproducibility_check.sh test,local  # 2 lần, so SHA-256
 
-# Kiểm chứng tính tái lập (2 lần chạy độc lập, so sánh SHA-256 VCF chú giải)
-bash tests/run_reproducibility_check.sh test,local
+# Dữ liệu thật NA12878 + đối chuẩn GIAB
+bash scripts/prepare_giab_chr20.sh   # trích 5 Mb chr20 + tải bộ chuẩn
+nextflow run main.nf -profile giab,docker --outdir results_giab
+
+# Dashboard web
+python web/build_dashboard.py --outdir results_giab \
+    --dataset-info data/giab/dataset_info.json \
+    --intervals data/giab/calling_region.bed \
+    --truth-vcf data/giab/truth_HG001_region.vcf.gz
+python web/serve.py --outdir results_giab
 \end{Verbatim}
 
 % ==============================================================================
-\section{Kết quả Thực nghiệm trên 3 Mẫu Kiểm thử}
+\section{Kết quả trên bộ kiểm thử 3 mẫu}
+\label{sec:test}
 % ==============================================================================
 
-\subsection{Dữ liệu kiểm thử}
-Nhóm sử dụng bộ dữ liệu dòng mầm người chuẩn hóa từ \texttt{nf-core/test-datasets} (nhánh \texttt{modules}): hệ gen tham chiếu vùng con \texttt{chr22} GRCh38 (\texttt{genome.fasta}, dài 40.001 bp), chú giải Ensembl/Havana tương ứng (\texttt{genome.gtf}, chứa gen mã hóa protein \texttt{CCT8L2} và các gen lân cận) và 3 cặp mẫu Illumina paired-end: \texttt{SAMPLE\_01} (\texttt{test\_1/2.fastq.gz}), \texttt{SAMPLE\_02} (\texttt{test2\_1/2.fastq.gz}), và \texttt{SAMPLE\_03} (\texttt{test\_duplex\_umi\_1/\allowbreak 2.fastq.gz}).
+\subsection{Dữ liệu}
+Bộ dữ liệu dòng mầm người từ \texttt{nf-core/test-datasets} (nhánh \texttt{modules}): tham chiếu vùng con \texttt{chr22} GRCh38 dài 40.001 bp, chú giải Ensembl tương ứng (gen \texttt{CCT8L2} và lân cận), cùng 3 cặp mẫu Illumina paired-end \texttt{SAMPLE\_01}, \texttt{SAMPLE\_02}, \texttt{SAMPLE\_03}. Bộ này dùng để kiểm chứng \emph{kỹ thuật} (chạy trọn, tái lập), không có bộ chuẩn vàng.
 
-\subsection{Thống kê tiền xử lý và gióng hàng BAM}
-
-Bảng~\ref{tab:qc_bam} tổng hợp toàn bộ chỉ số trích xuất tự động từ kết quả thực thi thực tế của \texttt{fastp}, \texttt{GATK MarkDuplicates} và \texttt{samtools} trên cả 3 mẫu.
+\subsection{Tiền xử lý và gióng hàng}
 
 \begin{table}[H]
 \centering
-\caption{Kết quả tiền xử lý (\texttt{fastp}), gióng hàng (\texttt{BWA-MEM}) và thống kê BAM (\texttt{samtools}, \texttt{MarkDuplicates}) trên 3 mẫu kiểm thử.}
+\caption{Tiền xử lý (\texttt{fastp}), gióng hàng (\texttt{BWA-MEM}) và thống kê BAM trên 3 mẫu kiểm thử.}
 \label{tab:qc_bam}
 \small
+\rowcolors{2}{tealbg}{white}
 \begin{tabular}{lrrr}
-\toprule
-\textbf{Chỉ số} & \textbf{\texttt{SAMPLE\_01}} & \textbf{\texttt{SAMPLE\_02}} & \textbf{\texttt{SAMPLE\_03}} \\
-\midrule
-Số đọc thô (Raw reads) & 533.472 & 535.442 & 374.690 \\
+\hrow \hc{Chỉ số} & \hc{\texttt{SAMPLE\_01}} & \hc{\texttt{SAMPLE\_02}} & \hc{\texttt{SAMPLE\_03}} \\
+Số đọc thô & 533.472 & 535.442 & 374.690 \\
 Tổng số base thô (bp) & 53.374.665 & 53.571.425 & 46.086.870 \\
-Hàm lượng GC (\%) & 49,23\% & 49,32\% & 52,58\% \\
+Hàm lượng GC (\%) & 49,23 & 49,32 & 52,58 \\
 Q30 trước $\rightarrow$ sau \texttt{fastp} (\%) & 0,00 $\rightarrow$ 0,00 & 0,00 $\rightarrow$ 0,00 & 91,10 $\rightarrow$ 92,03 \\
-Tỉ lệ giữ lại sau \texttt{fastp} (\%) & 100,00\% & 100,00\% & 99,75\% \\
-\midrule
+Tỉ lệ giữ lại sau \texttt{fastp} (\%) & 100,00 & 100,00 & 99,75 \\
 Tổng bản ghi BAM (\texttt{flagstat}) & 533.555 & 535.533 & 381.226 \\
-Đọc ánh xạ vào \texttt{chr22} (\%) & 10.148 (1,90\%) & 9.879 (1,84\%) & 367.806 (96,48\%) \\
+Đọc ánh xạ vào \texttt{chr22} & 10.148 (1,90\%) & 9.879 (1,84\%) & 367.806 (96,48\%) \\
 Ghép cặp đúng (\texttt{properly paired}) & 0,17\% & 0,24\% & 83,77\% \\
 Tỉ lệ trùng lặp (\texttt{MarkDuplicates}) & 38,46\% & 36,85\% & 32,44\% \\
-Độ che phủ vùng \texttt{chr22} (\%) & 20,04\% & 19,90\% & 30,71\% \\
+Độ che phủ vùng \texttt{chr22} & 20,04\% & 19,90\% & 30,71\% \\
 Độ sâu trung bình (\texttt{meandepth}) & 9,61$\times$ & 9,56$\times$ & 489,17$\times$ \\
 Mean BaseQ / Mean MapQ & 17,3 / 17,4 & 17,3 / 18,0 & 34,7 / 31,1 \\
-\bottomrule
 \end{tabular}
 \end{table}
 
-\noindent \textbf{Phân tích:} \texttt{SAMPLE\_01} và \texttt{SAMPLE\_02} có chất lượng nền Phred khoảng Q17 (đặc trưng của bộ mô phỏng nhẹ từ \texttt{nf-core/sarek}), do đó nhóm hiệu chỉnh ngưỡng \texttt{fastp} về chuẩn mặc định \texttt{Q15} thay vì \texttt{Q20} để tránh lọc trắng dữ liệu. Ngược lại, \texttt{SAMPLE\_03} có chất lượng giải trình tự rất cao (\texttt{Q30} tăng từ 91,10\% lên 92,03\% sau lọc), ánh xạ 96,48\% lên \texttt{chr22} với độ sâu trung bình 489,17$\times$.
+\noindent\textbf{Nhận xét.} \texttt{SAMPLE\_01} và \texttt{SAMPLE\_02} có chất lượng nền quanh Q17 (bộ mô phỏng nhẹ của \texttt{nf-core/sarek}), nên nhóm dùng ngưỡng \texttt{Q15} thay vì \texttt{Q20} để không lọc trắng dữ liệu. Hai mẫu này chỉ ánh xạ khoảng 1,9\% vì bộ đọc lấy từ vùng rộng hơn đoạn tham chiếu 40 kb; đây là đặc điểm của dữ liệu, không phải lỗi pipeline. \texttt{SAMPLE\_03} có chất lượng cao (Q30 92\%), ánh xạ 96,48\% với độ sâu 489$\times$.
 
-\subsection{Kết quả gọi biến thể, chuẩn hóa, lọc cứng và chú giải SnpEff}
-
-Bảng~\ref{tab:vcf_snpeff} và Bảng~\ref{tab:variants_example} trình bày số lượng biến thể qua từng công đoạn và các biến thể chú giải tiêu biểu trên gen mã hóa protein \texttt{CCT8L2}.
+\subsection{Gọi biến thể, lọc và chú giải}
 
 \begin{table}[H]
 \centering
-\caption{Thống kê biến thể dòng mầm qua các bước gọi, chuẩn hóa, lọc cứng và chú giải SnpEff.}
+\caption{Biến thể qua các bước gọi, chuẩn hóa, lọc cứng và chú giải SnpEff.}
 \label{tab:vcf_snpeff}
 \small
+\rowcolors{2}{tealbg}{white}
 \begin{tabular}{lrrr}
-\toprule
-\textbf{Chỉ số biến thể} & \textbf{\texttt{SAMPLE\_01}} & \textbf{\texttt{SAMPLE\_02}} & \textbf{\texttt{SAMPLE\_03}} \\
-\midrule
-Biến thể thô (\texttt{GATK HaplotypeCaller}) & 71 & 59 & 504 \\
-Bản ghi sau chuẩn hóa (\texttt{bcftools norm}) & 71 & 62 & 530 \\
+\hrow \hc{Chỉ số biến thể} & \hc{\texttt{SAMPLE\_01}} & \hc{\texttt{SAMPLE\_02}} & \hc{\texttt{SAMPLE\_03}} \\
+Biến thể thô (\texttt{HaplotypeCaller}) & 71 & 59 & 504 \\
+Bản ghi sau chuẩn hóa (\texttt{bcftools norm})\textsuperscript{a} & 71 & 62 & 530 \\
 SNP / Indel trước lọc & 67 / 4 & 60 / 1 & 468 / 53 \\
 \textbf{Biến thể đạt \texttt{PASS} (tỉ lệ giữ lại)} & \textbf{15 (21,1\%)} & \textbf{13 (21,0\%)} & \textbf{365 (68,9\%)} \\
 SNP / Indel đạt \texttt{PASS} & 15 / 0 & 12 / 1 & 328 / 33 \\
-Tỉ số Ts/Tv (trước lọc $\rightarrow$ \texttt{PASS}) & 3,47 $\rightarrow$ 14,00 & 3,62 $\rightarrow$ 5,00 & 2,87 $\rightarrow$ 3,21 \\
-\midrule
-SnpEff -- Mức tác động \texttt{HIGH} & 0 & 1 & 3 \\
-SnpEff -- Mức tác động \texttt{MODERATE} & 0 & 0 & 13 \\
-SnpEff -- Mức tác động \texttt{LOW} & 0 & 0 & 6 \\
-SnpEff -- Mức tác động \texttt{MODIFIER} & 15 & 12 & 339 \\
-\bottomrule
+Ts/Tv (trước lọc $\rightarrow$ \texttt{PASS}) & 3,47 $\rightarrow$ 14,00 & 3,62 $\rightarrow$ 5,00 & 2,87 $\rightarrow$ 3,21 \\
+SnpEff \texttt{HIGH} / \texttt{MODERATE} & 0 / 0 & 1 / 0 & 3 / 13 \\
+SnpEff \texttt{LOW} / \texttt{MODIFIER} & 0 / 15 & 0 / 12 & 6 / 339 \\
 \end{tabular}
+
+\vspace{1mm}
+\begin{minipage}{0.92\textwidth}\footnotesize
+\textsuperscript{a} SNP + Indel có thể nhỏ hơn tổng bản ghi (ví dụ \texttt{SAMPLE\_03}: 468 + 53 = 521 < 530). Phần chênh là các bản ghi alen \texttt{*} (\emph{spanning deletion}) sinh ra khi \texttt{bcftools norm -m -any} tách vị trí đa alen nằm trong một mất đoạn; \texttt{bcftools stats} không xếp chúng vào SNP hay Indel.
+\end{minipage}
 \end{table}
 
 \begin{table}[H]
 \centering
-\caption{Một số biến thể đạt \texttt{PASS} có tác động \texttt{HIGH}/\texttt{MODERATE} trên gen \texttt{CCT8L2} (\texttt{ENST00000359963.4}).}
+\caption{Biến thể \texttt{PASS} có tác động \texttt{HIGH}/\texttt{MODERATE} trên gen \texttt{CCT8L2} (\texttt{ENST00000359963.4}).}
 \label{tab:variants_example}
-\footnotesize
+\footnotesize\setlength{\tabcolsep}{4pt}
+\rowcolors{2}{tealbg}{white}
 \begin{tabular}{lllrlll}
-\toprule
-\textbf{Mẫu} & \textbf{Vị trí} & \textbf{REF $\rightarrow$ ALT} & \textbf{QUAL} & \textbf{Hiệu ứng} & \textbf{Tác động} & \textbf{Protein (HGVS)} \\
-\midrule
+\hrow \hc{Mẫu} & \hc{Vị trí} & \hc{REF $\rightarrow$ ALT} & \hc{QUAL} & \hc{Hiệu ứng} & \hc{Tác động} & \hc{Protein (HGVS)} \\
 \texttt{SAMPLE\_02} & chr22:18848 & \texttt{GGTGGTGGACA} $\rightarrow$ \texttt{G} & 64,60 & \texttt{frameshift} & HIGH & \texttt{p.Val556fs} \\
 \texttt{SAMPLE\_03} & chr22:18953 & \texttt{GGTGCCTGGGC} $\rightarrow$ \texttt{G} & 391,01 & \texttt{frameshift} & HIGH & \texttt{p.Gly521fs} \\
 \texttt{SAMPLE\_03} & chr22:18970 & \texttt{AGTCACTAT} $\rightarrow$ \texttt{A} & 291,97 & \texttt{frameshift} & HIGH & \texttt{p.His516fs} \\
@@ -291,66 +367,192 @@ SnpEff -- Mức tác động \texttt{MODIFIER} & 15 & 12 & 339 \\
 \texttt{SAMPLE\_03} & chr22:20503 & \texttt{T} $\rightarrow$ \texttt{C} & 441,64 & \texttt{missense} & MODERATE & \texttt{p.Thr8Ala} \\
 \texttt{SAMPLE\_03} & chr22:20507 & \texttt{T} $\rightarrow$ \texttt{C} & 437,64 & \texttt{missense} & MODERATE & \texttt{p.Ile6Met} \\
 \texttt{SAMPLE\_03} & chr22:18855 & \texttt{G} $\rightarrow$ \texttt{C} & 362,90 & \texttt{missense} & MODERATE & \texttt{p.Ser557Cys} \\
-\bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Báo cáo phiên bản phần mềm, hiệu năng và kiểm chứng tái lập}
+\begin{notebox}
+\textbf{Lưu ý diễn giải:} bộ kiểm thử không có bộ chuẩn vàng, nên các con số trên chỉ cho thấy pipeline chạy đúng về kỹ thuật. Chúng không nói lên độ chính xác sinh học. Câu hỏi ``gọi có đúng không'' được trả lời ở Mục~\ref{sec:giab}.
+\end{notebox}
 
-Bảng~\ref{tab:versions} liệt kê phiên bản các công cụ được ghi nhận tự động trong \texttt{results/\allowbreak pipeline\_info/\allowbreak software\_versions.yml} và nhúng vào \texttt{multiqc\_report.html}. Toàn bộ 39 báo cáo thành phần đã được MultiQC tổng hợp thành công trong 4,9 giây.
+% ==============================================================================
+\section{Kết quả trên dữ liệu thật NA12878 và đối chuẩn GIAB}
+\label{sec:giab}
+% ==============================================================================
+
+\subsection{Dữ liệu và cách chuẩn bị}
+Script \texttt{scripts/prepare\_giab\_chr20.sh} chuẩn bị toàn bộ đầu vào và ghi SHA-256 của từng tệp vào \texttt{dataset\_info.json} (Bảng~\ref{tab:giab-data}). Thay vì tải cả tệp CRAM hàng chục GB, script dùng chỉ mục \texttt{.crai} để \texttt{samtools} đọc từ xa đúng vùng cần thiết, rồi chuyển về FASTQ paired-end. Nhờ vậy pipeline chạy lại từ read thô, giống như với dữ liệu mới.
 
 \begin{table}[H]
 \centering
-\caption{Danh mục phiên bản phần mềm thu thập tự động trong quá trình thực thi.}
-\label{tab:versions}
+\caption{Bộ dữ liệu thật dùng để đối chuẩn.}
+\label{tab:giab-data}
 \small
-\begin{tabularx}{\textwidth}{llX}
-\toprule
-\textbf{Công cụ / Thành phần} & \textbf{Phiên bản} & \textbf{Chức năng chính} \\
-\midrule
-\texttt{bioinfo-germline-nf} & \texttt{1.0.0} & Pipeline đồ án Nextflow DSL2 \\
-\texttt{Nextflow} & \texttt{24.10.4} & Điều phối luồng, cache \texttt{-resume}, báo cáo trace/DAG \\
-\texttt{curl} & \texttt{8.24.0} & Tải dữ liệu FASTQ, FASTA và GTF \\
-\texttt{FastQC} & \texttt{0.12.1} & Đánh giá chất lượng đọc trước và sau lọc \\
-\texttt{fastp} & \texttt{0.23.4} & Cắt adapter và lọc chất lượng đọc \\
-\texttt{BWA} & \texttt{0.7.18-r1243-dirty} & Lập chỉ mục và gióng hàng BWA-MEM \\
-\texttt{samtools} & \texttt{1.20} & Sắp xếp, lập chỉ mục và thống kê BAM \\
-\texttt{GATK4} & \texttt{4.5.0.0} & Dict, MarkDuplicates, HaplotypeCaller, VariantFiltration \\
-\texttt{bcftools} & \texttt{1.20} & Chuẩn hóa đa alen (\texttt{norm}), lọc \texttt{PASS}, \texttt{stats} \\
-\texttt{SnpEff} & \texttt{5.2} & Xây dựng CSDL \texttt{GRCh38\_chr22\_subset} và chú giải \\
-\texttt{MultiQC} & \texttt{1.25.1} & Tổng hợp 39 báo cáo QC/stats và bảng phiên bản \\
-\bottomrule
+\rowcolors{2}{tealbg}{white}
+\begin{tabularx}{\textwidth}{>{\leavevmode\bfseries\color{tealx}}p{3.4cm} X}
+\hrow \hc{Thành phần} & \hc{Giá trị} \\
+Mẫu & NA12878 = GIAB HG001 (nữ, Utah, CEPH) \\
+Read & 1000 Genomes high-coverage, NYGC \cite{byrska2022highcov}; \texttt{ERR3239334}, Illumina NovaSeq 2$\times$150 nt, $\sim$30$\times$ toàn hệ gen \\
+Vùng & \texttt{chr20:10.000.001--15.000.000} (5 Mb); 595.646 cặp đọc \\
+Tham chiếu & UCSC hg38 \texttt{chr20}; MD5 khớp trường \texttt{M5} trong header CRAM \\
+Chú giải & GENCODE v44 basic, lọc \texttt{chr20} \cite{frankish2023gencode} \\
+Bộ chuẩn vàng & GIAB HG001 NISTv4.2.1 GRCh38 \cite{zook2019giab}: 7.318 biến thể trong vùng; 4,86 Mb tin cậy cao trong cửa sổ đánh giá \\
+Cửa sổ đánh giá & \texttt{chr20:10.002.001--14.998.000} (bỏ 2 kb mỗi đầu, nơi read bị cắt cụt khi trích vùng) \\
 \end{tabularx}
 \end{table}
 
-\noindent \textbf{Hiệu năng thực thi:} Theo tệp \texttt{execution\_trace.txt}, điểm nghẽn tính toán lớn nhất là \texttt{GATK\_\allowbreak HAPLOTYPECALLER} trên mẫu độ sâu cao \texttt{SAMPLE\_03} (2 phút 20 giây, đỉnh RAM 4,0 GB RSS), trong khi các mẫu độ sâu thấp chỉ mất 5,6--5,8 giây. Các bước \texttt{BWA\_MEM} (7,2--15,9 giây), \texttt{SNPEFF\_BUILD} (0,64 giây), \texttt{SNPEFF\_ANN} (0,9--1,4 giây) và \texttt{MULTIQC} (4,9 giây) đều chạy nhanh và ổn định.
+\subsection{Chất lượng đọc và gióng hàng}
+Dữ liệu NovaSeq có chất lượng rất cao: Q30 đạt 97,39\% trước lọc và 97,53\% sau lọc, \texttt{fastp} giữ lại 99,58\% số đọc. Có 99,98\% số đọc ánh xạ được và 99,92\% ghép cặp đúng. Tỉ lệ trùng lặp là 10,78\%, MAPQ trung bình 59,8, insert size trung bình 440 bp. Độ sâu trên vùng gọi biến thể là \textbf{35,5$\times$}, khớp với độ phủ $\sim$30$\times$ công bố của 1000 Genomes.
 
-\noindent \textbf{Kiểm chứng tự động \& tái lập:}
+\subsection{Biến thể gọi được}
+Trước lọc có 8.254 bản ghi (6.503 SNP, 1.714 Indel, 37 alen \texttt{*}), Ts/Tv = 2,03. Sau lọc còn \textbf{8.185 bản ghi \texttt{PASS}} (6.438 SNP, 1.710 Indel), Ts/Tv = 2,05. Giá trị này nằm trong khoảng 2,0--2,1 thường gặp của hệ gen người toàn bộ, là một dấu hiệu gián tiếp rằng tập SNP ít nhiễu. SnpEff xếp 1 biến thể \texttt{HIGH} (\texttt{splice\_donor} trong \texttt{LINC01722}), 8 \texttt{MODERATE} (missense trong \texttt{ANKEF1}, \texttt{SLX4IP}, \texttt{SPTLC3}, \texttt{ESF1}, \texttt{SEL1L2}, \texttt{FLRT3}), 17 \texttt{LOW} và 8.122 \texttt{MODIFIER}. Cả 9 biến thể \texttt{HIGH}/\texttt{MODERATE} đều được GIAB xác nhận là đúng (TP).
+
+\subsection{Độ chính xác so với GIAB}
+
+\begin{table}[H]
+\centering
+\caption{Kết quả \texttt{rtg vcfeval} của NA12878 so với GIAB HG001 v4.2.1, trong vùng tin cậy cao.}
+\label{tab:bench}
+\footnotesize
+\rowcolors{2}{tealbg}{white}
+\begin{tabular}{llrrrrrrr}
+\hrow \hc{Mức} & \hc{Loại} & \hc{Chuẩn} & \hc{TP} & \hc{FP} & \hc{FN} & \hc{Precision} & \hc{Recall} & \hc{F1} \\
+Trước lọc & SNP & 6.077 & 6.051 & 16 & 26 & 99,74\% & 99,57\% & 99,65\% \\
+Trước lọc & Indel & 981 & 973 & 5 & 8 & 99,52\% & 99,18\% & 99,35\% \\
+\textbf{Sau lọc (\texttt{PASS})} & \textbf{SNP} & 6.077 & 6.014 & 3 & 63 & \textbf{99,95\%} & 98,96\% & \textbf{99,45\%} \\
+\textbf{Sau lọc (\texttt{PASS})} & \textbf{Indel} & 981 & 973 & 5 & 8 & 99,52\% & 99,18\% & \textbf{99,35\%} \\
+\end{tabular}
+\end{table}
+
+\noindent Với độ phủ khoảng 35$\times$, pipeline gọi đúng hơn 99\% biến thể trong vùng tin cậy cao. Mức này tương đương các kết quả thường được báo cáo cho pipeline GATK trên NA12878 ở độ phủ tương tự. Bước đối chuẩn cũng được tự kiểm tra: khi lấy chính VCF \texttt{PASS} của \texttt{SAMPLE\_03} làm ``chuẩn'' cho nó, kết quả ra đúng P = R = F1 = 100\%.
+
+\subsection{Lọc cứng: được gì, mất gì?}
+So hai mức trong Bảng~\ref{tab:bench}: lọc cứng \textbf{loại được 13 dương tính giả SNP} (16 $\rightarrow$ 3) nhưng \textbf{bỏ mất 37 SNP đúng} (6.051 $\rightarrow$ 6.014). Vì vậy Precision tăng nhưng F1 giảm từ 99,65\% xuống 99,45\%; với Indel, bộ lọc không đổi kết quả. Bảng~\ref{tab:filters} cho thấy tiêu chí nào gây ra đánh đổi này.
+
+\begin{table}[H]
+\centering
+\caption{Tiêu chí lọc đã loại các SNP đúng (TP) và dương tính giả (FP); một biến thể có thể dính nhiều tiêu chí.}
+\label{tab:filters}
+\small
+\rowcolors{2}{tealbg}{white}
+\begin{tabular}{lrr}
+\hrow \hc{Nhãn \texttt{FILTER}} & \hc{TP bị loại} & \hc{FP bị loại} \\
+\texttt{HighSOR} (SOR > 3) & 23 & 7 \\
+\texttt{LowMQ} (MQ < 40) & 9 & 3 \\
+\texttt{HighSOR;LowMQ} & 2 & 1 \\
+\texttt{LowQD} (QD < 2) & 2 & 2 \\
+\texttt{LowMQ;LowQD} & 1 & 0 \\
+\textbf{Tổng} & \textbf{37} & \textbf{13} \\
+\end{tabular}
+\end{table}
+
+\begin{notebox}
+Riêng ngưỡng \texttt{SOR > 3} (lệch mạch) loại 25 SNP đúng nhưng chỉ bỏ được 8 dương tính giả. Ngưỡng lọc cứng của GATK là ``mặc định an toàn'' cho mọi loại dữ liệu. Với dữ liệu PCR-free độ phủ cao như NovaSeq, ngưỡng này quá chặt. Ngưỡng lọc là một \textbf{lựa chọn đánh đổi}, không phải ``sự thật sinh học''.
+\end{notebox}
+
+\subsection{Phân tích lỗi}
+\textbf{8 dương tính giả sau lọc} (3 SNP, 5 Indel) đều được nhóm mở ra soát trên IGV và đối chiếu trình tự tham chiếu. Hai nhóm dưới đây chồng lấn: 3 ca (\texttt{10.153.762}, \texttt{11.434.232}, \texttt{13.998.954}) vừa sai kiểu gen vừa nằm trong vùng lặp; chỉ \texttt{12.587.375} không thuộc nhóm nào.
 \begin{itemize}[leftmargin=*]
-    \item Kịch bản \texttt{tests/verify\_outputs.py} xác nhận \textbf{96/96 tiêu chí đạt} (0 lỗi).
-    \item Chạy lặp độc lập từ bước chuẩn bị tham chiếu \& gióng hàng cho kết quả \textbf{trùng khớp 100\% mã băm SHA-256} (bỏ qua dòng metadata thời gian \texttt{\#\#}) trên cả 3 mẫu:
-    \begin{itemize}
-        \item \texttt{SAMPLE\_01.annotated.vcf.gz}: \texttt{1d502244627fd8e7...560f80} (MATCH)
-        \item \texttt{SAMPLE\_02.annotated.vcf.gz}: \texttt{5beb62e7ce95296f...da94ea} (MATCH)
-        \item \texttt{SAMPLE\_03.annotated.vcf.gz}: \texttt{5ebb9372554e1a9a...69e88e} (MATCH)
-    \end{itemize}
+  \item \textbf{4/8 là sai kiểu gen tại vị trí có biến thể thật}, không phải biến thể ``bịa'':
+  \begin{itemize}
+    \item \texttt{chr20:12.804.219}: pipeline gọi dị hợp \texttt{0/1}, GIAB ghi đồng hợp \texttt{1/1}.
+    \item \texttt{chr20:13.998.954}: pipeline gọi \texttt{1/1}, GIAB ghi \texttt{0/1}.
+    \item \texttt{chr20:10.153.762} và \texttt{11.434.232}: hai vị trí đa alen \texttt{1/2}, pipeline chỉ gọi được một alen.
+  \end{itemize}
+  \item \textbf{6/8 nằm trong vùng lặp ngắn hoặc độ phức tạp thấp}: chuỗi poly-A dài 18 nt (\texttt{11.434.232}, \texttt{13.998.954}), poly-T (\texttt{14.990.497}), lặp \texttt{(AAAG)$_n$} (\texttt{10.153.762}), và cụm giàu C (\texttt{10.333.489} cùng \texttt{10.333.494}, hai biến thể cách nhau 5 bp, QUAL thấp). Đây đúng là kiểu lỗi trượt polymerase và gióng hàng sai đã nêu ở phần ``Nguồn sai số'' của Bài 12.
 \end{itemize}
+\textbf{63 SNP bị bỏ sót sau lọc} gồm 26 SNP mà \texttt{HaplotypeCaller} không gọi ra và 37 SNP bị lọc cứng loại. Như vậy hơn một nửa số bỏ sót đến từ bộ lọc, không phải từ bước gọi biến thể.
 
 % ==============================================================================
-\section{Giới hạn Khoa học và Hướng Phát triển}
+\section{Dashboard web}
+\label{sec:dashboard}
+% ==============================================================================
+
+Để soát kết quả mà không phải mở từng tệp, nhóm xây dựng dashboard tĩnh (\texttt{web/\allowbreak build\_dashboard.py}, chỉ dùng thư viện chuẩn Python). Giao diện bám theo theme slide bài giảng của học phần: dải màu teal, thanh điều hướng dạng các bước, đường dẫn breadcrumb, hộp ghi chú vàng, và có chế độ tối. Dashboard gồm 8 mục:
+\begin{itemize}[leftmargin=*]
+  \item chỉ số tổng quan;
+  \item QC và gióng hàng;
+  \item thống kê biến thể và mật độ biến thể dọc vùng;
+  \item tác động SnpEff;
+  \item bảng đối chuẩn GIAB, kèm hộp tự tính đánh đổi của lọc cứng;
+  \item bảng tra cứu biến thể, lọc được theo mẫu, loại, tác động, nhãn GIAB (TP/FP/FN) và gen/vị trí;
+  \item thời gian chạy từng tiến trình;
+  \item phiên bản phần mềm.
+\end{itemize}
+Nhấp một dòng trong bảng sẽ mở vị trí đó trong \textbf{igv.js} \cite{robinson2023igvjs}, hiển thị read BAM, VCF chú giải và bộ chuẩn GIAB cạnh nhau (Hình~\ref{fig:dash}). Máy chủ cục bộ \texttt{web/serve.py} hỗ trợ HTTP Range nên IGV chỉ đọc đúng đoạn BAM cần xem.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../docs/images/dashboard_giab.png}\\[2mm]
+\includegraphics[width=\textwidth]{../docs/images/dashboard_benchmark.png}
+\caption{Dashboard: trang bìa và chỉ số tổng quan (trên); bảng đối chuẩn GIAB và hộp đánh đổi của lọc cứng (dưới).}
+\label{fig:dash}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../docs/images/dashboard_igv.png}
+\caption{Lọc 8 dương tính giả rồi mở \texttt{chr20:10.153.762} trong IGV. Read BAM có mất đoạn tại vùng lặp \texttt{(AAAG)$_n$}; GIAB ghi hai alen (\texttt{1/2}) trong khi VCF của pipeline chỉ có một.}
+\label{fig:igv}
+\end{figure}
+
+% ==============================================================================
+\section{Kiểm thử, tái lập và hiệu năng}
+% ==============================================================================
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Kiểm thử tự động:} \texttt{tests/verify\_outputs.py} kiểm tra 96 tiêu chí (tệp đầu ra, số bản ghi, định dạng, phiên bản), đạt \textbf{96/96}.
+  \item \textbf{Tái lập:} hai lần chạy sạch độc lập cho SHA-256 của VCF chú giải (bỏ các dòng metadata thời gian \texttt{\#\#}) \textbf{trùng 100\%} trên cả 3 mẫu:
+  \begin{itemize}
+    \item \texttt{SAMPLE\_01}: \texttt{1d502244627fd8e7...560f80};
+    \item \texttt{SAMPLE\_02}: \texttt{5beb62e7ce95296f...da94ea};
+    \item \texttt{SAMPLE\_03}: \texttt{5ebb9372554e1a9a...69e88e}.
+  \end{itemize}
+  Kết quả này cũng đạt khi một thành viên khác chạy lại trên máy Windows của mình.
+  \item \textbf{CI:} GitHub Actions dựng image Docker và chạy toàn bộ pipeline cùng bộ kiểm thử ở mỗi Pull Request.
+  \item \textbf{Hiệu năng (NA12878, 8 CPU):} toàn bộ pipeline chạy trong \textbf{2 phút 54 giây}. Bước tốn thời gian nhất là \texttt{HaplotypeCaller} (45,8 s); bước tốn bộ nhớ nhất là \texttt{MarkDuplicates} (đỉnh RSS 4,2 GB); \texttt{BENCHMARK\_VCFEVAL} mất 9,2 s cho cả hai mức. Trên bộ test, điểm nghẽn là \texttt{HaplotypeCaller} của \texttt{SAMPLE\_03} (2 phút 20 giây) vì độ sâu 489$\times$.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Phiên bản phần mềm ghi nhận tự động (\texttt{software\_versions.yml}).}
+\label{tab:versions}
+\small
+\rowcolors{2}{tealbg}{white}
+\begin{tabularx}{\textwidth}{llX}
+\hrow \hc{Công cụ} & \hc{Phiên bản} & \hc{Chức năng} \\
+\texttt{Nextflow} & \texttt{24.10.4} & Điều phối luồng, \texttt{-resume}, báo cáo trace/DAG \\
+\texttt{FastQC} / \texttt{fastp} & \texttt{0.12.1} / \texttt{0.23.4} & Đánh giá và lọc chất lượng đọc \\
+\texttt{BWA} & \texttt{0.7.18-r1243-dirty} & Lập chỉ mục, gióng hàng BWA-MEM \\
+\texttt{samtools} / \texttt{bcftools} & \texttt{1.20} / \texttt{1.20} & Xử lý BAM; chuẩn hóa, lọc, thống kê VCF \\
+\texttt{GATK4} & \texttt{4.5.0.0} & MarkDuplicates, HaplotypeCaller, VariantFiltration \\
+\texttt{SnpEff} & \texttt{5.2} & Xây CSDL và chú giải \\
+\texttt{rtg-tools} & \texttt{3.12.1} & \texttt{vcfeval}: đối chuẩn với GIAB \\
+\texttt{MultiQC} & \texttt{1.25.1} & Tổng hợp báo cáo QC và phiên bản \\
+\texttt{igv.js} & \texttt{3.8.10} & Trình duyệt gen trong dashboard \\
+\end{tabularx}
+\end{table}
+
+% ==============================================================================
+\section{Giới hạn và hướng phát triển}
 % ==============================================================================
 
 \begin{enumerate}[leftmargin=*]
-    \item \textbf{Chưa đối chuẩn độ chính xác sinh học:} Bộ kiểm thử hiện dùng vùng nhỏ \texttt{chr22} (40 kb) để kiểm chứng tính đúng đắn kỹ thuật và tính tái lập, chưa so sánh với tập chuẩn vàng như GIAB \texttt{HG001/NA12878} \cite{zook2019giab} nên không đưa ra tuyên bố về Precision/Recall/F1 sinh học.
-    \item \textbf{Chưa bao gồm BQSR và Joint Genotyping:} Ở quy mô đồ án nhập môn, pipeline gọi biến thể độc lập từng mẫu và áp dụng lọc cứng. Khi mở rộng sang nghiên cứu quần thể hoặc lâm sàng, cần bổ sung \texttt{BaseRecalibrator}/\texttt{ApplyBQSR} (với nguồn \texttt{dbSNP}/Mills Indels), gọi đồng thời theo gVCF (\texttt{GenomicsDBImport} + \texttt{GenotypeGVCFs}) và VQSR.
-    \item \textbf{Mở rộng chú giải và kiểm thử:} Tích hợp CSDL \texttt{SnpEff} toàn hệ gen (\texttt{GRCh38.105}), tần số quần thể gnomAD, cơ sở dữ liệu lâm sàng ClinVar, và bổ sung kiểm thử đơn vị mức module bằng \texttt{nf-test}.
+  \item \textbf{Phạm vi đối chuẩn còn hẹp:} mới đo trên 1 mẫu, 5 Mb của \texttt{chr20} (khoảng 0,16\% hệ gen) và chỉ trong vùng tin cậy cao. Vùng khó (lặp đoạn, MHC, nhiễm sắc thể giới tính) có thể cho kết quả kém hơn. Bước tiếp theo là chạy toàn bộ \texttt{chr20} hoặc toàn hệ gen, thêm HG002--HG007, và phân tầng theo bộ \emph{GIAB stratifications}.
+  \item \textbf{Lọc cứng chưa tối ưu:} như Mục~\ref{sec:giab} cho thấy, ngưỡng \texttt{SOR} mặc định làm mất SNP đúng. Có thể nới ngưỡng có căn cứ bằng chính bộ chuẩn, hoặc thay bằng VQSR/CNNScoreVariants khi có nhiều mẫu.
+  \item \textbf{Chưa có BQSR và joint genotyping:} pipeline gọi từng mẫu độc lập. Nghiên cứu quần thể cần \texttt{BaseRecalibrator} (dbSNP, Mills) và gọi đồng thời qua gVCF (\texttt{GenomicsDBImport} + \texttt{GenotypeGVCFs}).
+  \item \textbf{Chú giải lâm sàng:} cần thêm tần số quần thể gnomAD và ClinVar trước khi diễn giải ý nghĩa bệnh. Một biến thể \texttt{HIGH} theo SnpEff chưa có nghĩa là gây bệnh.
 \end{enumerate}
 
 % ==============================================================================
 \section{Kết luận}
 % ==============================================================================
 
-Đồ án đã xây dựng và kiểm chứng thành công pipeline tin sinh học dòng mầm hoàn chỉnh bằng \textbf{Nextflow DSL2} (\texttt{bioinfo-germline-nf v1.0.0}) đáp ứng toàn bộ chuỗi yêu cầu từ tải dữ liệu đến chú giải SnpEff và tổng hợp MultiQC/phiên bản. Với cấu trúc mô-đun rõ ràng cho nhóm 3 thành viên, môi trường Docker ghim phiên bản, bộ kiểm thử tự động đạt 96/96 tiêu chí và tính bất biến SHA-256 được chứng minh thực nghiệm trên 3 mẫu người, hệ thống tạo nền tảng vững chắc để mở rộng sang các bài toán phân tích dữ liệu giải trình tự thực tế quy mô lớn hơn.
+Nhóm đã xây dựng pipeline gọi biến thể dòng mầm hoàn chỉnh bằng Nextflow DSL2, đóng gói Docker ghim phiên bản và kiểm chứng ở hai tầng:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Kỹ thuật:} bộ test đạt 96/96 tiêu chí và SHA-256 trùng 100\% giữa các lần chạy.
+  \item \textbf{Sinh học:} trên dữ liệu thật NA12878, F1 so với GIAB đạt 99,45\% cho SNP và 99,35\% cho Indel.
+\end{itemize}
+Phân tích lỗi chỉ ra một điểm cụ thể để cải tiến: lọc cứng theo \texttt{SOR}. Dashboard web giúp đi ngược từ con số thống kê về bằng chứng của từng read. Pipeline đáp ứng mục tiêu của học phần là \emph{từ dữ liệu thô đến kết luận có kiểm chứng, và nói rõ kết luận dừng ở đâu}.
 
 \bibliographystyle{plain}
 \bibliography{references}
