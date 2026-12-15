@@ -1,0 +1,177 @@
+<!--
+  ~ Copyright 2013-2024, Seqera Labs
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~     http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+<html>
+<head>
+<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1, maximum-scale=1">
+</head>
+<body>
+<pre class="mermaid" style="text-align: center;">
+flowchart TB
+    subgraph " "
+    v2["Channel.fromPath"]
+    v5["fasta_source"]
+    v6["gtf_source"]
+    v14["stage"]
+    v23["stage"]
+    v43["ch_intervals"]
+    v56["db_name"]
+    v59["db_name"]
+    v60["snpeff_mode"]
+    v73["ch_truth"]
+    v74["truth_bed"]
+    v82["nextflow_version"]
+    v83["pipeline_version"]
+    v84["run_name"]
+    v111["ch_multiqc_config"]
+    end
+    subgraph GERMLINE_VARIANT_CALLING
+    v7([FETCH_REFERENCE])
+    v10([FETCH_FASTQ])
+    v15([FASTQC_RAW])
+    v19([FASTP])
+    v24([FASTQC_TRIM])
+    v28([BWA_INDEX])
+    v30([REFERENCE_PREP])
+    v32([BWA_MEM])
+    v35([GATK_MARKDUPLICATES])
+    v39([SAMTOOLS_STATS])
+    v44([GATK_HAPLOTYPECALLER])
+    v47([BCFTOOLS_NORM])
+    v50([GATK_VARIANTFILTRATION])
+    v53([BCFTOOLS_POSTFILTER])
+    v57([SNPEFF_BUILD])
+    v61([SNPEFF_ANN])
+    v75([BENCHMARK_VCFEVAL])
+    v85([SOFTWARE_VERSIONS])
+    v112([MULTIQC])
+    v3(( ))
+    v8(( ))
+    v9(( ))
+    v36(( ))
+    v70(( ))
+    end
+    subgraph " "
+    v16[" "]
+    v20[" "]
+    v25[" "]
+    v40[" "]
+    v62[" "]
+    v63[" "]
+    v64[" "]
+    v65[" "]
+    v76[" "]
+    v77[" "]
+    v86[" "]
+    v87[" "]
+    v113[" "]
+    v114[" "]
+    v115[" "]
+    end
+    v2 --> v3
+    v5 --> v7
+    v6 --> v7
+    v7 --> v28
+    v7 --> v57
+    v7 --> v30
+    v7 --> v39
+    v7 --> v75
+    v7 --> v8
+    v7 --> v9
+    v3 --> v10
+    v10 --> v15
+    v10 --> v19
+    v10 --> v8
+    v10 --> v9
+    v14 --> v15
+    v15 --> v16
+    v15 --> v8
+    v15 --> v36
+    v19 --> v24
+    v19 --> v20
+    v19 --> v32
+    v19 --> v8
+    v19 --> v36
+    v23 --> v24
+    v24 --> v25
+    v24 --> v8
+    v24 --> v36
+    v28 --> v32
+    v28 --> v8
+    v30 --> v44
+    v30 --> v47
+    v30 --> v50
+    v30 --> v53
+    v30 --> v8
+    v32 --> v35
+    v32 --> v8
+    v35 --> v39
+    v35 --> v44
+    v35 --> v8
+    v35 --> v36
+    v39 --> v40
+    v39 --> v8
+    v39 --> v36
+    v43 --> v44
+    v44 --> v47
+    v44 --> v8
+    v47 --> v50
+    v47 --> v8
+    v47 --> v70
+    v50 --> v53
+    v50 --> v8
+    v53 --> v61
+    v53 --> v8
+    v53 --> v36
+    v53 --> v70
+    v56 --> v57
+    v57 --> v61
+    v57 --> v8
+    v59 --> v61
+    v60 --> v61
+    v61 --> v65
+    v61 --> v64
+    v61 --> v63
+    v61 --> v62
+    v61 --> v8
+    v61 --> v36
+    v73 --> v75
+    v74 --> v75
+    v70 --> v75
+    v75 --> v77
+    v75 --> v76
+    v75 --> v8
+    v75 --> v36
+    v82 --> v85
+    v83 --> v85
+    v84 --> v85
+    v8 --> v85
+    v9 --> v85
+    v85 --> v87
+    v85 --> v86
+    v85 --> v36
+    v111 --> v112
+    v36 --> v112
+    v112 --> v115
+    v112 --> v114
+    v112 --> v113
+
+</pre>
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+  mermaid.initialize({ startOnLoad: true, maxTextSize: Number.MAX_SAFE_INTEGER, maxEdges: Number.MAX_SAFE_INTEGER });
+</script>
+</body>
+</html>

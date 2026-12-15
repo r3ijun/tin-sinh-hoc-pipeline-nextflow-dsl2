@@ -22,6 +22,7 @@ include { SNPEFF_BUILD           } from '../modules/local/snpeff_build/main'
 include { SNPEFF_ANN             } from '../modules/local/snpeff_ann/main'
 include { SOFTWARE_VERSIONS      } from '../modules/local/software_versions/main'
 include { MULTIQC                } from '../modules/local/multiqc/main'
+include { BENCHMARK_VCFEVAL      } from '../modules/local/benchmark_vcfeval/main'
 
 workflow GERMLINE_VARIANT_CALLING {
 
@@ -38,6 +39,9 @@ workflow GERMLINE_VARIANT_CALLING {
     if (params.snpeff_mode == 'cache' && !params.snpeff_cache) {
         error "ERROR: --snpeff_mode 'cache' requires --snpeff_cache."
     }
+    if ((params.truth_vcf && !params.truth_bed) || (!params.truth_vcf && params.truth_bed)) {
+        error "ERROR: Benchmark requires both --truth_vcf and --truth_bed."
+    }
 
     ch_versions  = Channel.empty()
     ch_checksums = Channel.empty()
@@ -45,6 +49,12 @@ workflow GERMLINE_VARIANT_CALLING {
     // -------------------------------------------------------------------------
     // STAGE 1: Parse samplesheet & Fetch/Verify Reference + FASTQ data
     // -------------------------------------------------------------------------
+    // Đường dẫn FASTQ tương đối được hiểu theo thư mục chứa samplesheet (URL và đường dẫn tuyệt đối giữ nguyên)
+    def samplesheet_dir = file(params.input).parent
+    def resolve_src = { String src ->
+        (src ==~ /^(https?|ftp):\/\/.*/ || src.startsWith('/')) ? src : samplesheet_dir.resolve(src).toString()
+    }
+
     ch_samplesheet = Channel
         .fromPath(params.input, checkIfExists: true)
         .splitCsv(header: true)
@@ -55,6 +65,8 @@ workflow GERMLINE_VARIANT_CALLING {
             if (!sample_id || !fq1 || !fq2) {
                 error "ERROR: Invalid samplesheet row (sample, fastq_1, fastq_2 are required): ${row}"
             }
+            fq1 = resolve_src(fq1)
+            fq2 = resolve_src(fq2)
             def meta = [
                 id      : sample_id,
                 library : (row.library  ?: "${sample_id}_LIB").trim(),
@@ -178,6 +190,30 @@ workflow GERMLINE_VARIANT_CALLING {
     ch_versions = ch_versions.mix(SNPEFF_ANN.out.versions.first())
 
     // -------------------------------------------------------------------------
+    // STAGE 6b (tùy chọn): Đánh giá độ chính xác so với bộ chuẩn vàng (rtg vcfeval)
+    //   Chạy khi có --truth_vcf và --truth_bed (ví dụ profile `giab`), cho 2 mức:
+    //   'all' = VCF đã chuẩn hóa trước lọc cứng, 'pass' = chỉ bản ghi PASS sau lọc.
+    // -------------------------------------------------------------------------
+    ch_benchmark_mqc = Channel.empty()
+    if (params.truth_vcf) {
+        ch_truth = Channel.value([
+            file(params.truth_vcf, checkIfExists: true),
+            file("${params.truth_vcf}.tbi", checkIfExists: true)
+        ])
+        ch_bench_in = BCFTOOLS_NORM.out.vcf.map { meta, vcf, tbi -> tuple(meta, vcf, tbi, 'all') }
+            .mix(BCFTOOLS_POSTFILTER.out.pass_vcf.map { meta, vcf, tbi -> tuple(meta, vcf, tbi, 'pass') })
+
+        BENCHMARK_VCFEVAL(
+            ch_bench_in,
+            FETCH_REFERENCE.out.fasta,
+            ch_truth,
+            Channel.value(file(params.truth_bed, checkIfExists: true))
+        )
+        ch_benchmark_mqc = BENCHMARK_VCFEVAL.out.mqc
+        ch_versions      = ch_versions.mix(BENCHMARK_VCFEVAL.out.versions.first())
+    }
+
+    // -------------------------------------------------------------------------
     // STAGE 7: Software Versions Provenance & MultiQC Aggregation
     // -------------------------------------------------------------------------
     SOFTWARE_VERSIONS(
@@ -199,6 +235,7 @@ workflow GERMLINE_VARIANT_CALLING {
         .mix(BCFTOOLS_POSTFILTER.out.all_stats.map { it[1] })
         .mix(BCFTOOLS_POSTFILTER.out.pass_stats.map { it[1] })
         .mix(SNPEFF_ANN.out.csv.map { it[1] })
+        .mix(ch_benchmark_mqc)
         .mix(SOFTWARE_VERSIONS.out.mqc_yml)
 
     ch_multiqc_config = params.multiqc_config

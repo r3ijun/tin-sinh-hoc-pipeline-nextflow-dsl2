@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+/* Theme bám theo slide bài giảng MAT3390: dải teal trên/dưới, tiêu đề teal, ô điều hướng
+   dạng thanh 5 bước, hộp ghi chú vàng, thẻ nền teal nhạt. */
+.viz-root {
+  color-scheme: light;
+  --surface-0: #ffffff; --surface-1: #ffffff; --surface-2: #eef5f4;
+  --border: #e6ebeb; --grid: #edf1f1;
+  --text-primary: #1f2a2e; --text-secondary: #5f6b6e; --text-link: #0e7c74;
+  --teal: #0e7c74; --teal-dark: #0a4f4a; --teal-soft: #b0d4d1; --teal-bg: #eef5f4; --on-teal: #ffffff;
+  --red: #cc534a; --red-bg: #fbeae8; --blue: #3a70b6; --blue-bg: #eaf1fb;
+  --note-bg: #fff4da; --note-line: #e3b651;
+  --series-1: #0e7c74;
+  --imp-1: #073f3a; --imp-2: #0e7c74; --imp-3: #3daa9e; --imp-4: #a9dcd5;
+  --good: #1e9e57; --good-text: #12703c; --critical: #cc534a; --critical-text: #b0392f;
+  --shadow: 0 1px 2px rgba(14,124,116,.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface-0: #0c1615; --surface-1: #12201f; --surface-2: #182b29;
+    --border: #26403d; --grid: #1d3230;
+    --text-primary: #e6efee; --text-secondary: #9fb3b0; --text-link: #6fd0c4;
+    --teal: #3fb5a8; --teal-dark: #8fe0d6; --teal-soft: #2a5a55; --teal-bg: #15302d; --on-teal: #06201d;
+    --red: #e9867e; --red-bg: #3a1f1d; --blue: #8fb6ea; --blue-bg: #1a2638;
+    --note-bg: #352b16; --note-line: #b8902f;
+    --series-1: #3fb5a8;
+    --imp-1: #cfefea; --imp-2: #7ccfc4; --imp-3: #2a9d90; --imp-4: #125e57;
+    --good: #3ccf7a; --good-text: #6fe0a0; --critical: #e9867e; --critical-text: #f2a49d;
+    --shadow: none;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --surface-0: #0c1615; --surface-1: #12201f; --surface-2: #182b29;
+  --border: #26403d; --grid: #1d3230;
+  --text-primary: #e6efee; --text-secondary: #9fb3b0; --text-link: #6fd0c4;
+  --teal: #3fb5a8; --teal-dark: #8fe0d6; --teal-soft: #2a5a55; --teal-bg: #15302d; --on-teal: #06201d;
+  --red: #e9867e; --red-bg: #3a1f1d; --blue: #8fb6ea; --blue-bg: #1a2638;
+  --note-bg: #352b16; --note-line: #b8902f;
+  --series-1: #3fb5a8;
+  --imp-1: #cfefea; --imp-2: #7ccfc4; --imp-3: #2a9d90; --imp-4: #125e57;
+  --good: #3ccf7a; --good-text: #6fe0a0; --critical: #e9867e; --critical-text: #f2a49d;
+  --shadow: none;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body.viz-root { background: var(--surface-0); color: var(--text-primary);
+  font: 14px/1.5 Arial, "Helvetica Neue", Helvetica, system-ui, sans-serif;
+  border-top: 6px solid var(--teal); border-bottom: 6px solid var(--teal); min-height: 100vh; }
+a { color: var(--text-link); }
+code { font-family: Consolas, ui-monospace, monospace; font-size: .92em; }
+
+/* ---- trang bìa: bố cục như slide tiêu đề ---- */
+.hero { max-width: 1240px; margin: 0 auto; padding: 26px 24px 18px; display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(280px, 1fr); gap: 28px; align-items: center; }
+.hero .course { font-size: 12px; font-weight: 700; color: var(--teal); letter-spacing: .02em; }
+.hero .subject { font-size: 26px; font-weight: 700; margin: 4px 0 0; letter-spacing: .01em; }
+.hero .rule { width: 64px; height: 2px; background: var(--teal); margin: 6px 0 6px; }
+.hero .tagline { font-size: 12.5px; font-weight: 700; }
+.hero .lesson { color: var(--red); font-weight: 700; font-size: 17px; margin-top: 22px; }
+.hero h1 { color: var(--teal); font-size: 25px; line-height: 1.25; margin: 4px 0 4px; }
+.hero .en { font-style: italic; font-weight: 700; font-size: 13.5px; }
+.hero .team { font-size: 12.5px; margin-top: 14px; }
+.flow { background: var(--teal-bg); border: 1px solid var(--border); border-radius: 18px; padding: 18px 20px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.flow .fh { font-weight: 700; font-size: 13.5px; margin-bottom: 4px; }
+.flow .st { width: 100%; max-width: 270px; text-align: center; background: var(--surface-1); border: 1.5px solid var(--teal);
+  color: var(--teal); border-radius: 6px; padding: 7px 10px; font-weight: 700; font-size: 13px; }
+.flow .st.hl { background: var(--note-bg); border-color: var(--note-line); color: var(--text-primary); }
+.flow .ar { color: var(--teal); font-size: 15px; line-height: 1; }
+.flow .ft { color: var(--teal); font-weight: 700; font-size: 12.5px; margin-top: 6px; text-align: center; }
+
+/* ---- thanh điều hướng: như thanh "Câu hỏi · Dữ liệu · Mô hình · Thuật toán · Diễn giải" ---- */
+header.top { position: sticky; top: 0; z-index: 20; background: var(--surface-0); border-bottom: 1px solid var(--border); }
+.top-inner { max-width: 1240px; margin: 0 auto; padding: 8px 24px; display: flex; gap: 8px; align-items: center; }
+.top nav { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; flex: 1; }
+.top nav a { text-decoration: none; text-align: center; background: var(--teal-bg); color: var(--text-primary);
+  font-weight: 700; font-size: 12px; padding: 6px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top nav a:hover { background: var(--teal-soft); }
+.top nav a.on { background: var(--teal); color: var(--on-teal); }
+button, select, input { font: inherit; color: var(--text-primary); background: var(--surface-1);
+  border: 1px solid var(--border); border-radius: 6px; padding: 5px 9px; }
+button { cursor: pointer; }
+button:hover { background: var(--surface-2); }
+button:disabled { opacity: .45; cursor: default; }
+#theme { border-color: var(--teal-soft); color: var(--teal); }
+main { max-width: 1240px; margin: 0 auto; padding: 18px 24px 8px; }
+section { margin-bottom: 34px; scroll-margin-top: 60px; }
+.crumb { font-size: 11.5px; font-weight: 700; color: var(--teal); padding-bottom: 4px; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
+section > h2 { color: var(--teal); font-size: 22px; margin: 0 0 4px; display: flex; align-items: center; gap: 10px; }
+section > h2 .no { background: var(--teal); color: var(--on-teal); font-size: 13px; min-width: 24px; height: 24px;
+  display: inline-flex; align-items: center; justify-content: center; }
+.lede { color: var(--text-primary); margin: 0 0 12px; max-width: 920px; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 16px; box-shadow: var(--shadow); }
+.card.soft { background: var(--teal-bg); border-color: var(--teal-soft); }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }
+.card h3 { font-size: 14.5px; margin: 0 0 10px; font-weight: 700; color: var(--teal); }
+.note { background: var(--note-bg); border: 1px solid var(--note-line); border-radius: 8px; padding: 9px 14px;
+  font-weight: 700; font-size: 13.5px; text-align: center; margin-top: 14px; }
+.note .sub { display: block; font-weight: 400; font-size: 12.5px; color: var(--text-secondary); margin-top: 2px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.kpi { background: var(--teal-bg); border: 1px solid var(--teal-soft); border-radius: 10px; padding: 12px 14px; }
+.kpi .v { font-size: 26px; font-weight: 700; color: var(--teal); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.kpi .l { font-weight: 700; font-size: 12.5px; }
+.kpi .s { color: var(--text-secondary); font-size: 12px; margin-top: 2px; }
+.meta { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; font-size: 13px; }
+.meta dt { color: var(--teal); font-weight: 700; }
+.meta dd { margin: 0; }
+.tbl-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 13px; }
+th, td { padding: 6px 10px; border-bottom: 1px solid var(--grid); text-align: left; white-space: nowrap; }
+th { color: var(--on-teal); background: var(--teal); font-weight: 700; font-size: 12px; position: sticky; top: 0; }
+tbody tr:nth-child(even) { background: var(--teal-bg); }
+td.num, th.num { text-align: right; }
+tbody tr:hover { background: var(--teal-soft); }
+th.sortable { cursor: pointer; user-select: none; }
+th.sortable:hover { background: var(--teal-dark); }
+:root[data-theme="dark"] th.sortable:hover { color: var(--surface-0); }
+.vt tbody tr { cursor: pointer; }
+.vt tbody tr.sel { background: var(--note-bg); outline: 2px solid var(--note-line); outline-offset: -2px; }
+.mono { font-family: Consolas, ui-monospace, SFMono-Regular, monospace; font-size: 12.5px; }
+.trunc { max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
+.badge { display: inline-flex; gap: 4px; align-items: center; font-size: 12px; font-weight: 700; }
+.badge .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.tp { color: var(--good-text); } .tp .dot { background: var(--good); }
+.fp { color: var(--critical-text); } .fp .dot { background: var(--critical); }
+.fn { color: var(--text-secondary); } .fn .dot { background: transparent; border: 2px solid var(--text-secondary); width: 9px; height: 9px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.filters label { font-size: 12.5px; font-weight: 700; color: var(--teal); display: flex; gap: 6px; align-items: center; }
+.pager { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 8px; color: var(--text-secondary); font-size: 13px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--text-secondary); margin: 4px 0 8px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.chart svg { display: block; overflow: visible; }
+.chart text { fill: var(--text-secondary); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.chart text.lbl { fill: var(--text-primary); }
+.chart .gridline { stroke: var(--grid); stroke-width: 1; }
+.chart .axis { stroke: var(--border); stroke-width: 1; }
+.chart .hit { fill: transparent; }
+.chart .mark { transition: opacity .1s; }
+.chart:has(.hit:hover) .mark { opacity: .55; }
+.chart .hit:hover + .mark, .chart .mark.on { opacity: 1 !important; }
+#tip { position: fixed; pointer-events: none; z-index: 50; background: var(--surface-1); color: var(--text-primary);
+  border: 1px solid var(--teal-soft); border-radius: 8px; padding: 6px 9px; font-size: 12.5px; box-shadow: 0 4px 14px rgba(0,0,0,.15);
+  display: none; max-width: 320px; }
+#tip b { font-weight: 700; color: var(--teal); }
+.meter { display: inline-block; width: 70px; height: 6px; background: var(--grid); border-radius: 3px; vertical-align: middle; margin-left: 8px; overflow: hidden; }
+.meter > span { display: block; height: 100%; background: var(--series-1); border-radius: 3px; }
+#igv-box { min-height: 120px; }
+.notice { background: var(--note-bg); border: 1px dashed var(--note-line); border-radius: 8px; padding: 12px 14px; }
+.links { display: flex; flex-wrap: wrap; gap: 8px; }
+.links a { text-decoration: none; border: 1.5px solid var(--teal); color: var(--teal); font-weight: 700; border-radius: 6px; padding: 5px 10px; background: var(--surface-1); font-size: 13px; }
+.links a:hover { background: var(--teal-bg); }
+.muted { color: var(--text-secondary); }
+footer { color: var(--text-secondary); font-size: 12px; text-align: center; padding: 16px 20px 20px; }
+footer .team { color: var(--text-primary); }
+@media (max-width: 860px) { .hero { grid-template-columns: 1fr; } .top nav { grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body class="viz-root">
+<div class="hero">
+  <div>
+    <div class="course">MAT3390</div>
+    <div class="subject">NHẬP MÔN TIN SINH HỌC</div>
+    <div class="rule"></div>
+    <div class="tagline">Sinh học dưới góc nhìn dữ liệu và thuật toán</div>
+    <div class="lesson">Đồ án cuối kì.</div>
+    <h1 id="title"></h1>
+    <div class="en" id="subtitle"></div>
+    <div class="team" id="team"></div>
+  </div>
+  <div class="flow" id="flow"></div>
+</div>
+<header class="top"><div class="top-inner">
+  <nav id="nav"></nav>
+  <button id="theme" title="Đổi giao diện sáng/tối" aria-label="Đổi giao diện sáng/tối">◐</button>
+</div></header>
+<main>
+  <section id="tong-quan" data-crumb="Câu hỏi">
+    <h2>Tổng quan</h2>
+    <p class="lede" id="question"></p>
+    <div class="kpis" id="kpis"></div>
+    <div class="card" id="dataset-card" style="margin-top:14px;display:none"><h3>Bộ dữ liệu</h3><dl class="meta" id="dataset"></dl></div>
+  </section>
+
+  <section id="qc" data-crumb="Dữ liệu > QC đọc và gióng hàng">
+    <h2>Chất lượng đọc &amp; gióng hàng</h2>
+    <p class="lede">fastp (lọc Q15, độ dài ≥ 30 nt) → BWA-MEM → GATK MarkDuplicates → samtools stats.</p>
+    <div class="card tbl-wrap"><table id="qc-table"></table></div>
+  </section>
+
+  <section id="bien-the" data-crumb="Thuật toán > Gọi biến thể">
+    <h2>Biến thể</h2>
+    <p class="lede">GATK HaplotypeCaller → bcftools norm (tách đa alen, căn trái) → lọc cứng GATK. “Tất cả” là trước lọc, “PASS” là sau lọc.</p>
+    <div class="grid2">
+      <div class="card tbl-wrap"><h3>Số lượng theo loại</h3><table id="var-table"></table>
+        <p class="muted" style="font-size:12px;margin:8px 0 0">SNP + Indel có thể nhỏ hơn tổng bản ghi: phần chênh là các bản ghi alen <code>*</code> (spanning deletion) sinh ra khi tách vị trí đa alen; bcftools không xếp chúng vào SNP hay Indel.</p></div>
+      <div class="card"><h3>Mật độ biến thể PASS dọc vùng <span class="muted" id="dens-sample"></span></h3><div class="chart" id="density"></div></div>
+    </div>
+  </section>
+
+  <section id="chu-giai" data-crumb="Diễn giải > Chú giải">
+    <h2>Chú giải chức năng (SnpEff)</h2>
+    <p class="lede">Mỗi biến thể PASS được tính theo chú giải nặng nhất (ANN đầu tiên).</p>
+    <div class="grid2">
+      <div class="card"><h3>Mức độ tác động</h3><div class="legend" id="imp-legend"></div><div class="chart" id="impacts"></div></div>
+      <div class="card"><h3>Loại hiệu ứng thường gặp <span class="muted" id="eff-sample"></span></h3><div class="chart" id="effects"></div></div>
+    </div>
+  </section>
+
+  <section id="benchmark" style="display:none" data-crumb="Diễn giải > Đối chuẩn GIAB">
+    <h2>Độ chính xác so với bộ chuẩn vàng GIAB</h2>
+    <p class="lede" id="bench-lede"></p>
+    <div class="card tbl-wrap"><table id="bench-table"></table></div>
+    <div class="note" id="bench-note" style="display:none"></div>
+  </section>
+
+  <section id="tra-cuu" data-crumb="Diễn giải > Bằng chứng từng biến thể">
+    <h2>Tra cứu biến thể &amp; trình duyệt gen</h2>
+    <p class="lede">Nhấp một dòng để mở vị trí đó trong IGV (đọc BAM, VCF đã chú giải<span id="truth-hint"></span>).</p>
+    <div class="card">
+      <div class="filters">
+        <label>Mẫu <select id="f-sample"></select></label>
+        <label>Loại <select id="f-type"><option value="">Tất cả</option><option>SNP</option><option>INDEL</option><option>MNP</option><option value="SPANDEL">* (spanning)</option></select></label>
+        <label>Tác động <select id="f-impact"><option value="">Tất cả</option><option>HIGH</option><option>MODERATE</option><option>LOW</option><option>MODIFIER</option></select></label>
+        <label id="f-giab-wrap" style="display:none">GIAB <select id="f-giab"><option value="">Tất cả</option><option value="TP">TP – đúng</option><option value="FP">FP – dương tính giả</option><option value="NA">Ngoài vùng đánh giá</option><option value="FN">FN – bị bỏ sót</option></select></label>
+        <label>Gen / vị trí <input id="f-q" type="search" placeholder="vd. PROKR2 hoặc 10500000" size="22"></label>
+        <span class="muted" id="f-count" style="margin-left:auto;font-size:13px"></span>
+      </div>
+      <div class="tbl-wrap" style="max-height:440px;overflow:auto"><table class="vt" id="vt"></table></div>
+      <div class="pager"><button id="pg-prev">‹ Trước</button><span id="pg-info"></span><button id="pg-next">Sau ›</button></div>
+    </div>
+    <div class="card" style="margin-top:14px"><div id="igv-box"></div></div>
+  </section>
+
+  <section id="hieu-nang" data-crumb="Tái lập > Hiệu năng">
+    <h2>Thời gian chạy</h2>
+    <p class="lede">Tổng thời gian thực theo tiến trình (cộng mọi tác vụ), từ execution_trace của Nextflow.</p>
+    <div class="card"><div class="chart" id="runtime"></div></div>
+  </section>
+
+  <section id="phien-ban" data-crumb="Tái lập > Phiên bản">
+    <h2>Phiên bản &amp; báo cáo chi tiết</h2>
+    <div class="grid2">
+      <div class="card tbl-wrap"><h3>Phần mềm</h3><table id="ver-table"></table></div>
+      <div class="card"><h3>Báo cáo gốc</h3><div class="links" id="links"></div><dl class="meta" id="prov" style="margin-top:14px"></dl></div>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<div id="tip" role="tooltip"></div>
+
+<script id="data" type="application/json">/*__DATA__*/null</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent);
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nf = new Intl.NumberFormat("vi-VN");
+const fmt = (v, d = 0) => v == null || Number.isNaN(v) ? "—" : nf.format(+(+v).toFixed(d));
+const pct = (v, d = 2) => v == null ? "—" : fmt(v, d) + "%";
+const cssVar = (n) => getComputedStyle(document.body).getPropertyValue(n).trim();
+const SVGNS = "http://www.w3.org/2000/svg";
+const VC = {CHROM:0, POS:1, REF:2, ALT:3, TYPE:4, QUAL:5, GT:6, DP:7, GENE:8, EFF:9, IMP:10, HC:11, HP:12, GIAB:13};
+
+// ---------- theme ----------
+$("#theme").onclick = () => {
+  const cur = document.documentElement.dataset.theme
+    || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  document.documentElement.dataset.theme = cur === "dark" ? "light" : "dark";
+  drawCharts();
+};
+
+// ---------- tooltip ----------
+const tip = $("#tip");
+function showTip(e, html) { tip.innerHTML = html; tip.style.display = "block"; moveTip(e); }
+function moveTip(e) {
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = e.clientX + 14, y = e.clientY + 14;
+  if (x + w > innerWidth - 8) x = e.clientX - w - 14;
+  if (y + h > innerHeight - 8) y = e.clientY - h - 14;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+function hideTip() { tip.style.display = "none"; }
+function bindTip(el, html) {
+  el.addEventListener("mouseenter", (e) => showTip(e, html));
+  el.addEventListener("mousemove", moveTip);
+  el.addEventListener("mouseleave", hideTip);
+}
+function svgEl(tag, attrs, parent) {
+  const el = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(el);
+  return el;
+}
+// Thanh có góc bo 4px ở đầu dữ liệu, gốc vuông ở trục
+function hbarPath(x, y, w, h, r = 4) {
+  r = Math.min(r, w / 2, h / 2); if (w <= 0) return "";
+  return `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x}Z`;
+}
+function vbarPath(x, y, w, h, r = 4) {
+  r = Math.min(r, w / 2, h / 2); if (h <= 0) return "";
+  return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+}
+const hostW = (host) => Math.max(320, Math.floor(host.clientWidth || 640));
+// Trần trục "đẹp", chia hết cho 4 vạch (tránh nhãn lẻ như 2,5 bị làm tròn)
+function niceMax(v) {
+  if (v <= 0) return 4;
+  if (v <= 20) return Math.max(4, Math.ceil(v / 4) * 4);
+  const p = Math.pow(10, Math.floor(Math.log10(v))), m = v / p;
+  return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 4 ? 4 : m <= 8 ? 8 : 10) * p;
+}
+
+// ---------- charts ----------
+function barH(host, items, {valueFmt = (v) => fmt(v), tipFmt, color = "--series-1", labelW = 190} = {}) {
+  host.innerHTML = "";
+  if (!items.length) { host.innerHTML = '<p class="muted">Không có dữ liệu.</p>'; return; }
+  const W = hostW(host), rowH = 22, gap = 6, top = 4, H = top + items.length * (rowH + gap) + 18;
+  const svg = svgEl("svg", {viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img"}, host);
+  const max = niceMax(Math.max(...items.map((d) => d.value)));
+  const x0 = labelW, plotW = W - labelW - 70;
+  for (let i = 0; i <= 4; i++) {
+    const x = x0 + plotW * i / 4;
+    svgEl("line", {x1: x, x2: x, y1: top, y2: H - 16, class: "gridline"}, svg);
+    svgEl("text", {x, y: H - 3, "text-anchor": "middle"}, svg).textContent = valueFmt(max * i / 4);
+  }
+  items.forEach((d, i) => {
+    const y = top + i * (rowH + gap), w = plotW * d.value / max;
+    const t = svgEl("text", {x: x0 - 8, y: y + rowH / 2 + 4, "text-anchor": "end", class: "lbl"}, svg);
+    t.textContent = d.label.length > 28 ? d.label.slice(0, 27) + "…" : d.label;
+    const hit = svgEl("rect", {x: 0, y: y - gap / 2, width: W, height: rowH + gap, class: "hit"}, svg);
+    svgEl("path", {d: hbarPath(x0, y, Math.max(w, 1.5), rowH), fill: cssVar(color), class: "mark"}, svg);
+    svgEl("text", {x: x0 + w + 6, y: y + rowH / 2 + 4}, svg).textContent = valueFmt(d.value);
+    bindTip(hit, tipFmt ? tipFmt(d) : `<b>${esc(d.label)}</b><br>${valueFmt(d.value)}`);
+  });
+}
+
+function stackedH(host, rows, keys, colors, legendHost) {
+  host.innerHTML = "";
+  legendHost.innerHTML = keys.map((k, i) => `<span><i style="background:${cssVar(colors[i])}"></i>${esc(k)}</span>`).join("");
+  const W = hostW(host), rowH = 24, gap = 10, labelW = 110, H = rows.length * (rowH + gap) + 18;
+  const svg = svgEl("svg", {viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img"}, host);
+  const plotW = W - labelW - 10;
+  for (let i = 0; i <= 4; i++) {
+    const x = labelW + plotW * i / 4;
+    svgEl("line", {x1: x, x2: x, y1: 0, y2: H - 16, class: "gridline"}, svg);
+    svgEl("text", {x, y: H - 3, "text-anchor": "middle"}, svg).textContent = (i * 25) + "%";
+  }
+  rows.forEach((r, i) => {
+    const y = i * (rowH + gap), total = keys.reduce((s, k) => s + (r.parts[k] || 0), 0) || 1;
+    svgEl("text", {x: labelW - 8, y: y + rowH / 2 + 4, "text-anchor": "end", class: "lbl"}, svg).textContent = r.label;
+    let x = labelW;
+    const segs = keys.map((k, j) => ({k, j, v: r.parts[k] || 0})).filter((s) => s.v > 0);
+    segs.forEach((s, n) => {
+      const w = plotW * s.v / total, last = n === segs.length - 1;
+      const wd = Math.max(w - (last ? 0 : 2), 1);   // khe 2px giữa các đoạn
+      const mark = svgEl(last ? "path" : "rect", last
+        ? {d: hbarPath(x, y, wd, rowH), fill: cssVar(colors[s.j]), class: "mark"}
+        : {x, y, width: wd, height: rowH, fill: cssVar(colors[s.j]), class: "mark"}, svg);
+      bindTip(mark, `<b>${esc(r.label)} · ${esc(s.k)}</b><br>${fmt(s.v)} biến thể (${fmt(100 * s.v / total, 1)}%)`);
+      x += w;
+    });
+  });
+}
+
+function columns(host, bins, {xLabel = (b) => b.label} = {}) {
+  host.innerHTML = "";
+  if (!bins.length) { host.innerHTML = '<p class="muted">Không có dữ liệu.</p>'; return; }
+  const W = hostW(host), H = 230, L = 40, B = 34, T = 8, plotW = W - L - 8, plotH = H - B - T;
+  const svg = svgEl("svg", {viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img"}, host);
+  const max = niceMax(Math.max(...bins.map((b) => b.value)));
+  for (let i = 0; i <= 4; i++) {
+    const y = T + plotH - plotH * i / 4;
+    svgEl("line", {x1: L, x2: W - 8, y1: y, y2: y, class: i ? "gridline" : "axis"}, svg);
+    svgEl("text", {x: L - 6, y: y + 4, "text-anchor": "end"}, svg).textContent = fmt(max * i / 4);
+  }
+  const bw = plotW / bins.length;
+  bins.forEach((b, i) => {
+    const h = plotH * b.value / max, x = L + i * bw;
+    const hit = svgEl("rect", {x, y: T, width: bw, height: plotH, class: "hit"}, svg);
+    svgEl("path", {d: vbarPath(x + 1, T + plotH - h, Math.max(bw - 2, 1), h), fill: cssVar("--series-1"), class: "mark"}, svg);
+    bindTip(hit, `<b>${esc(b.range)}</b><br>${fmt(b.value)} biến thể PASS`);
+  });
+  const ticks = Math.min(6, bins.length);
+  for (let i = 0; i <= ticks; i++) {
+    const idx = Math.round(i * bins.length / ticks), x = L + idx * bw;
+    svgEl("text", {x, y: H - 16, "text-anchor": i === 0 ? "start" : i === ticks ? "end" : "middle"}, svg).textContent = xLabel(idx);
+  }
+  svgEl("text", {x: L + plotW / 2, y: H - 2, "text-anchor": "middle"}, svg).textContent = "Vị trí trên nhiễm sắc thể";
+}
+
+// ---------- trang bìa, điều hướng, đánh số mục ----------
+$("#title").textContent = D.title;
+document.title = D.title;
+const hasBench = D.samples.some((s) => s.benchmark && s.benchmark.length);
+$("#subtitle").textContent = D.dataset ? `${D.dataset.sample} · ${D.dataset.region}`
+  : `${D.samples.length} mẫu kiểm thử · ${D.samples.map((s) => s.id).join(", ")}`;
+if (D.team) $("#team").innerHTML = `<b>${esc(D.team.split(":")[0])}${D.team.includes(":") ? ":" : ""}</b>${esc(D.team.includes(":") ? D.team.slice(D.team.indexOf(":") + 1) : "")}`;
+$("#flow").innerHTML = '<div class="fh">Từ read thô đến bằng chứng</div>' +
+  ["Reads · FASTQ", "Mapping · BAM", "Biến thể · VCF", hasBench ? "Đối chuẩn · GIAB" : "Chú giải · SnpEff"]
+    .map((t, i, a) => `<div class="st${i === a.length - 1 ? " hl" : ""}">${t}</div>`).join('<div class="ar">↓</div>') +
+  '<div class="ft">Đọc mảnh → ghép → tìm khác biệt → kiểm chứng</div>';
+$("#question").innerHTML = hasBench
+  ? "Pipeline gọi biến thể có <b>đúng</b> không? Mẫu NA12878 đã có bộ chuẩn vàng GIAB, nên mọi biến thể gọi được đều chấm được là đúng (TP), thừa (FP) hay sót (FN)."
+  : "Pipeline có chạy trọn từ FASTQ đến VCF chú giải, cho kết quả giống hệt khi chạy lại không? Bộ kiểm thử nhỏ dùng để kiểm chứng kỹ thuật, chưa có bộ chuẩn vàng.";
+const sections = [["tong-quan","Tổng quan"],["qc","QC"],["bien-the","Biến thể"],["chu-giai","Chú giải"],
+  ["benchmark","Benchmark"],["tra-cuu","Tra cứu & IGV"],["hieu-nang","Thời gian"],["phien-ban","Phiên bản"]]
+  .filter(([id]) => id !== "benchmark" || hasBench);
+$("#nav").innerHTML = sections.map(([id, t]) => `<a href="#${id}" data-s="${id}">${t}</a>`).join("");
+sections.forEach(([id], i) => {
+  const sec = document.getElementById(id), h = sec.querySelector("h2");
+  const cr = document.createElement("div");
+  cr.className = "crumb"; cr.textContent = "Dashboard > " + sec.dataset.crumb;
+  sec.insertBefore(cr, sec.firstChild);
+  if (h) h.insertAdjacentHTML("afterbegin", `<span class="no">${i + 1}</span>`);
+});
+// Ô đang xem được tô teal, như thanh 5 bước trên slide
+const navLinks = [...document.querySelectorAll("#nav a")];
+function spy() {
+  let cur = sections[0][0];
+  for (const [id] of sections) {
+    const el = document.getElementById(id);
+    if (el.offsetParent && el.getBoundingClientRect().top < 90) cur = id;   // bỏ qua mục đang ẩn
+  }
+  navLinks.forEach((a) => a.classList.toggle("on", a.dataset.s === cur));
+}
+addEventListener("scroll", spy, {passive: true});
+
+(function kpis() {
+  const S = D.samples, one = S.length === 1;
+  const sum = (f) => S.reduce((a, s) => a + (f(s) || 0), 0);
+  const avg = (f) => sum(f) / S.length;
+  const pairs = sum((s) => s.fastp && s.fastp.raw_reads / 2);
+  const k = [
+    {v: fmt(S.length), l: "Mẫu", s: S.map((s) => s.id).join(", ")},
+    {v: fmt(pairs), l: "Cặp đọc thô", s: one && S[0].fastp ? `${fmt(S[0].fastp.read_len)} nt/đọc sau lọc` : "tổng các mẫu"},
+    {v: pct(avg((s) => s.flagstat && s.flagstat.mapped_pct), 2), l: "Tỉ lệ ánh xạ", s: one ? "" : "trung bình"},
+    {v: fmt(avg((s) => s.depth), 1) + "×", l: "Độ sâu trung bình", s: S[0].depth_basis},
+    {v: fmt(sum((s) => s.vcf_pass && s.vcf_pass.records)), l: "Biến thể PASS", s: one ? `Ts/Tv ${fmt(S[0].vcf_pass && S[0].vcf_pass.tstv, 2)}` : "tổng các mẫu"},
+  ];
+  if (hasBench) {
+    const b = S[0].benchmark.filter((r) => r.stage === "pass");
+    for (const t of ["SNP", "INDEL"]) {
+      const r = b.find((x) => x.type === t);
+      if (r) k.push({v: fmt(r.f1 * 100, 2) + "%", l: `F1 ${t} (sau lọc)`, s: `P ${fmt(r.precision * 100, 2)}% · R ${fmt(r.recall * 100, 2)}%`});
+    }
+  }
+  $("#kpis").innerHTML = k.map((x) => `<div class="kpi"><div class="v">${x.v}</div><div class="l">${x.l}</div>${x.s ? `<div class="s">${esc(x.s)}</div>` : ""}</div>`).join("");
+  if (D.dataset) {
+    const d = D.dataset;
+    const rows = [["Mẫu", d.sample], ["Nguồn đọc", d.source_reads], ["Vùng", d.region], ["Cửa sổ đánh giá", d.evaluation_window],
+      ["Số cặp đọc", fmt(d.read_pairs)], ["Tham chiếu", d.reference], ["Chú giải", d.annotation], ["Bộ chuẩn vàng", d.truth_set],
+      ["Biến thể chuẩn trong vùng", fmt(d.truth_records_in_region)], ["Vùng tin cậy cao", d.highconf_bp_in_window ? fmt(d.highconf_bp_in_window) + " bp" : null]];
+    $("#dataset").innerHTML = rows.filter((r) => r[1]).map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join("");
+    $("#dataset-card").style.display = "";
+  }
+})();
+
+// ---------- QC table ----------
+$("#qc-table").innerHTML = `<thead><tr><th>Mẫu</th><th class="num">Đọc thô</th><th class="num">Q30 thô</th><th class="num">GC</th>
+  <th class="num">Giữ lại sau lọc</th><th class="num">Q30 sau lọc</th><th class="num">Ánh xạ</th><th class="num">Cặp đúng</th>
+  <th class="num">Trùng lặp</th><th class="num">Độ sâu</th><th class="num">MAPQ TB</th><th class="num">Insert size</th></tr></thead><tbody>` +
+  D.samples.map((s) => { const f = s.fastp || {}, g = s.flagstat || {}; return `<tr><td>${esc(s.id)}</td>
+  <td class="num">${fmt(f.raw_reads)}</td><td class="num">${pct(f.raw_q30)}</td><td class="num">${pct(f.gc)}</td>
+  <td class="num">${pct(f.retained)}</td><td class="num">${pct(f.trim_q30)}</td><td class="num">${pct(g.mapped_pct)}</td>
+  <td class="num">${pct(g.paired_pct)}</td><td class="num">${pct(s.dup_pct)}</td><td class="num">${fmt(s.depth, 1)}×</td>
+  <td class="num">${fmt(s.mapq, 1)}</td><td class="num">${fmt(s.insert_size, 0)}</td></tr>`; }).join("") + "</tbody>";
+
+// ---------- variant counts ----------
+$("#var-table").innerHTML = `<thead><tr><th>Mẫu</th><th>Mức</th><th class="num">Bản ghi</th><th class="num">SNP</th>
+  <th class="num">Indel</th><th class="num">Ts/Tv</th></tr></thead><tbody>` +
+  D.samples.flatMap((s) => [["Tất cả", s.vcf_all], ["PASS", s.vcf_pass]].map(([lab, v], i) => v ? `<tr>
+  <td>${i ? "" : esc(s.id)}</td><td>${lab}</td><td class="num">${fmt(v.records)}</td><td class="num">${fmt(v.snps)}</td>
+  <td class="num">${fmt(v.indels)}</td><td class="num">${fmt(v.tstv, 2)}</td></tr>` : "")).join("") + "</tbody>";
+
+// ---------- benchmark ----------
+if (hasBench) {
+  $("#benchmark").style.display = "";
+  const d = D.dataset || {};
+  $("#bench-lede").innerHTML = `rtg vcfeval so khớp theo haplotype với ${esc(d.truth_set || "bộ chuẩn vàng")}, chỉ trong vùng tin cậy cao` +
+    (d.evaluation_window ? ` của ${esc(d.evaluation_window)}` : "") + `. <b>Precision</b> = TP / (TP + FP); <b>Recall</b> = TP / (TP + FN).`;
+  const meter = (v) => `<span class="meter"><span style="width:${(v * 100).toFixed(1)}%"></span></span>`;
+  $("#bench-table").innerHTML = `<thead><tr><th>Mẫu</th><th>Mức</th><th>Loại</th><th class="num">Chuẩn</th><th class="num">TP</th>
+    <th class="num">FP</th><th class="num">FN</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">F1</th></tr></thead><tbody>` +
+    D.samples.flatMap((s) => s.benchmark.map((r) => `<tr><td>${esc(r.sample)}</td><td>${r.stage === "pass" ? "Sau lọc (PASS)" : "Trước lọc"}</td>
+    <td>${esc(r.type)}</td><td class="num">${fmt(r.truth_total)}</td><td class="num">${fmt(r.tp_baseline)}</td><td class="num">${fmt(r.fp)}</td>
+    <td class="num">${fmt(r.fn)}</td><td class="num">${fmt(r.precision * 100, 2)}%${meter(r.precision)}</td>
+    <td class="num">${fmt(r.recall * 100, 2)}%${meter(r.recall)}</td><td class="num"><b>${fmt(r.f1 * 100, 2)}%</b></td></tr>`)).join("") + "</tbody>";
+  // Đánh đổi của lọc cứng: so mức "Trước lọc" và "PASS" cho SNP
+  const B = D.samples[0].benchmark, a = B.find((r) => r.stage === "all" && r.type === "SNP"), p = B.find((r) => r.stage === "pass" && r.type === "SNP");
+  if (a && p) {
+    const dFp = a.fp - p.fp, dTp = a.tp_baseline - p.tp_baseline;
+    $("#bench-note").innerHTML = `Lọc cứng SNP loại được ${fmt(dFp)} dương tính giả nhưng bỏ mất ${fmt(dTp)} biến thể đúng: F1 ${fmt(a.f1 * 100, 2)}% → ${fmt(p.f1 * 100, 2)}%.` +
+      `<span class="sub">Precision tăng ${fmt(a.precision * 100, 2)}% → ${fmt(p.precision * 100, 2)}%, Recall giảm ${fmt(a.recall * 100, 2)}% → ${fmt(p.recall * 100, 2)}%. Ngưỡng lọc là một lựa chọn đánh đổi, không phải “sự thật sinh học”.</span>`;
+    $("#bench-note").style.display = "";
+  }
+}
+
+// ---------- charts (redrawn on theme change) ----------
+let curSample = D.samples[0].id;
+function drawCharts() {
+  const impColors = ["--imp-1", "--imp-2", "--imp-3", "--imp-4"];
+  stackedH($("#impacts"), D.samples.map((s) => ({label: s.id, parts: s.impacts})), ["HIGH", "MODERATE", "LOW", "MODIFIER"], impColors, $("#imp-legend"));
+  const s = D.samples.find((x) => x.id === curSample);
+  $("#eff-sample").textContent = D.samples.length > 1 ? `· ${curSample}` : "";
+  $("#dens-sample").textContent = D.samples.length > 1 ? `· ${curSample}` : "";
+  barH($("#effects"), Object.entries(s.effects).slice(0, 10).map(([k, v]) => ({label: k.replace(/_/g, " "), value: v})),
+    {labelW: 230});
+  // mật độ
+  const vs = (D.variants[curSample] || []);
+  let lo, hi;
+  if (D.region) { lo = D.region.start; hi = D.region.end; }
+  else if (vs.length) { lo = Math.min(...vs.map((v) => v[VC.POS])); hi = Math.max(...vs.map((v) => v[VC.POS])) + 1; }
+  const n = 50, bins = [];
+  if (vs.length) {
+    const step = Math.max(1, Math.ceil((hi - lo + 1) / n));
+    for (let i = 0; i < n; i++) bins.push({value: 0, range: `${nf.format(lo + i * step)}–${nf.format(lo + (i + 1) * step - 1)}`});
+    for (const v of vs) { const i = Math.min(n - 1, Math.floor((v[VC.POS] - lo) / step)); if (i >= 0) bins[i].value++; }
+    const lab = (idx) => { const p = lo + idx * step; return p >= 1e6 ? fmt(p / 1e6, 1) + " Mb" : p >= 1e3 ? fmt(p / 1e3, 0) + " kb" : fmt(p); };
+    columns($("#density"), bins, {xLabel: lab});
+  } else columns($("#density"), []);
+  const dur = (sec) => sec >= 3600 ? `${Math.floor(sec / 3600)}h ${Math.round(sec % 3600 / 60)}m` : sec >= 60 ? `${Math.floor(sec / 60)}m ${Math.round(sec % 60)}s` : `${fmt(sec, 1)}s`;
+  barH($("#runtime"), D.trace.map((t) => ({label: t.process, value: t.seconds, tasks: t.tasks})),
+    {valueFmt: dur, labelW: 220, tipFmt: (d) => `<b>${esc(d.label)}</b><br>${dur(d.value)} · ${d.tasks} tác vụ`});
+}
+
+// ---------- versions / links ----------
+$("#ver-table").innerHTML = "<thead><tr><th>Công cụ</th><th>Phiên bản</th></tr></thead><tbody>" +
+  Object.entries(D.versions || {}).sort().map(([k, v]) => `<tr><td>${esc(k)}</td><td class="mono">${esc(v)}</td></tr>`).join("") + "</tbody>";
+$("#links").innerHTML = D.links.map((l) => `<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("");
+const P = D.provenance || {};
+$("#prov").innerHTML = [["Pipeline", P.pipeline && `${P.pipeline} v${P.pipeline_version}`], ["Nextflow", P.nextflow_version],
+  ["Tên lượt chạy", P.run_name], ["Thời điểm chạy (UTC)", P.generated_utc && P.generated_utc.slice(0, 19).replace("T", " ")]]
+  .filter((r) => r[1]).map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join("");
+$("#foot").innerHTML = (D.team ? `<div class="team">${esc(D.team)}</div>` : "") + `Sinh bởi web/build_dashboard.py · ${esc(D.generated)}`;
+
+// ---------- variant table ----------
+const fS = $("#f-sample"), fT = $("#f-type"), fI = $("#f-impact"), fG = $("#f-giab"), fQ = $("#f-q");
+fS.innerHTML = D.samples.map((s) => `<option>${esc(s.id)}</option>`).join("");
+if (hasBench) $("#f-giab-wrap").style.display = "";
+const cols = [
+  ["Vị trí", VC.POS, "num"], ["REF › ALT", null], ["Loại", VC.TYPE], ["QUAL", VC.QUAL, "num"], ["GT", VC.GT], ["DP", VC.DP, "num"],
+  ["Gen", VC.GENE], ["Hiệu ứng", VC.EFF], ["Tác động", VC.IMP], ["HGVS.p", VC.HP],
+].concat(hasBench ? [["GIAB", VC.GIAB]] : []);
+let sortCol = VC.POS, sortDir = 1, page = 0, rowsCur = [], selKey = null;
+const PAGE = 50;
+const impRank = {HIGH: 0, MODERATE: 1, LOW: 2, MODIFIER: 3, "": 4};
+function giabBadge(g, inBench) {
+  if (g === "TP") return '<span class="badge tp"><span class="dot"></span>TP</span>';
+  if (g === "FP") return '<span class="badge fp"><span class="dot"></span>FP</span>';
+  if (g === "FN") return '<span class="badge fn"><span class="dot"></span>FN</span>';
+  return inBench ? '<span class="muted" title="Ngoài vùng tin cậy cao">ngoài vùng</span>' : "";
+}
+function filterRows() {
+  const s = fS.value, t = fT.value, imp = fI.value, g = fG.value, q = fQ.value.trim().toUpperCase();
+  let rows;
+  if (g === "FN") rows = ((D.fn || {})[s] || []).map((k) => [k[0], k[1], k[2], k[3], k[4], null, "", null, "", "", "", "", "", "FN"]);
+  else rows = (D.variants[s] || []).filter((v) => !g || (g === "NA" ? !v[VC.GIAB] : v[VC.GIAB] === g));
+  rows = rows.filter((v) => (!t || v[VC.TYPE] === t) && (!imp || v[VC.IMP] === imp) &&
+    (!q || String(v[VC.GENE]).toUpperCase().includes(q) || String(v[VC.POS]).includes(q.replace(/[.,\s]/g, ""))));
+  const c = sortCol;
+  rows.sort((a, b) => {
+    let x = a[c], y = b[c];
+    if (c === VC.IMP) { x = impRank[x] ?? 5; y = impRank[y] ?? 5; }
+    if (x == null || y == null) return ((x == null) - (y == null)) || a[VC.POS] - b[VC.POS];   // ô trống luôn xếp cuối
+    return (x < y ? -1 : x > y ? 1 : a[VC.POS] - b[VC.POS]) * sortDir;
+  });
+  rowsCur = rows; page = 0; renderTable();
+}
+function renderTable() {
+  const total = rowsCur.length, pages = Math.max(1, Math.ceil(total / PAGE));
+  page = Math.min(page, pages - 1);
+  const slice = rowsCur.slice(page * PAGE, page * PAGE + PAGE);
+  const head = "<thead><tr>" + cols.map(([n, c, cls]) => `<th class="${c != null ? "sortable " : ""}${cls || ""}" data-c="${c ?? ""}">${n}${c === sortCol ? (sortDir > 0 ? " ▲" : " ▼") : ""}</th>`).join("") + "</tr></thead>";
+  const body = slice.map((v) => {
+    const key = `${v[0]}:${v[1]}:${v[2]}:${v[3]}`;
+    const ra = `${v[VC.REF]} › ${v[VC.ALT]}`;
+    return `<tr data-k="${esc(key)}" data-pos="${v[VC.POS]}" data-chr="${esc(v[VC.CHROM])}" class="${key === selKey ? "sel" : ""}">
+      <td class="num mono">${esc(v[VC.CHROM])}:${nf.format(v[VC.POS])}</td>
+      <td class="mono trunc" title="${esc(ra)}">${esc(ra.length > 24 ? ra.slice(0, 23) + "…" : ra)}</td>
+      <td>${v[VC.TYPE] === "SPANDEL" ? "*" : esc(v[VC.TYPE])}</td><td class="num">${fmt(v[VC.QUAL], 1)}</td>
+      <td class="mono">${esc(v[VC.GT])}</td><td class="num">${fmt(v[VC.DP])}</td>
+      <td>${esc(v[VC.GENE])}</td><td class="trunc" title="${esc(v[VC.EFF])}">${esc(v[VC.EFF]).replace(/_/g, " ")}</td>
+      <td>${esc(v[VC.IMP])}</td><td class="mono trunc" title="${esc(v[VC.HP])}">${esc(v[VC.HP])}</td>
+      ${hasBench ? `<td>${giabBadge(v[VC.GIAB], true)}</td>` : ""}</tr>`;
+  }).join("");
+  $("#vt").innerHTML = head + "<tbody>" + (body || `<tr><td colspan="${cols.length}" class="muted">Không có biến thể khớp bộ lọc.</td></tr>`) + "</tbody>";
+  $("#f-count").textContent = `${nf.format(total)} biến thể`;
+  $("#pg-info").textContent = `Trang ${page + 1}/${pages}`;
+  $("#pg-prev").disabled = page === 0; $("#pg-next").disabled = page >= pages - 1;
+}
+$("#vt").addEventListener("click", (e) => {
+  const th = e.target.closest("th.sortable");
+  if (th) { const c = +th.dataset.c; sortDir = c === sortCol ? -sortDir : 1; sortCol = c; filterRows(); return; }
+  const tr = e.target.closest("tr[data-k]");
+  if (!tr) return;
+  selKey = tr.dataset.k;
+  document.querySelectorAll("#vt tr.sel").forEach((r) => r.classList.remove("sel"));
+  tr.classList.add("sel");
+  igvGoto(tr.dataset.chr, +tr.dataset.pos);
+});
+$("#pg-prev").onclick = () => { page--; renderTable(); };
+$("#pg-next").onclick = () => { page++; renderTable(); };
+[fT, fI, fG].forEach((el) => el.addEventListener("change", filterRows));
+fQ.addEventListener("input", () => { clearTimeout(fQ._t); fQ._t = setTimeout(filterRows, 150); });
+fS.addEventListener("change", () => { curSample = fS.value; filterRows(); drawCharts(); igvSample(); });
+
+// ---------- IGV ----------
+const IGV_SRC = "https://cdn.jsdelivr.net/npm/igv@3.8.10/dist/igv.min.js";
+let browser = null, igvLoading = null;
+const G = D.igv || {};
+if (G.truth) $("#truth-hint").textContent = " và bộ chuẩn GIAB";
+function igvNotice(html) { $("#igv-box").innerHTML = `<div class="notice">${html}</div>`; }
+function defaultLocus() {
+  if (D.region) {
+    const mid = Math.round((D.region.start + D.region.end) / 2);
+    return `${D.region.chrom}:${mid - 1500}-${mid + 1500}`;
+  }
+  const v = (D.variants[curSample] || [])[0];
+  return v ? `${v[0]}:${Math.max(1, v[1] - 1500)}-${v[1] + 1500}` : undefined;
+}
+function sampleTracks() {
+  const t = (G.tracks || []).find((x) => x.sample === curSample) || {};
+  const out = [];
+  if (t.vcf) out.push({id: "s-vcf", name: `${curSample} · VCF chú giải`, type: "variant", format: "vcf", url: t.vcf, indexURL: t.vcf + ".tbi", displayMode: "EXPANDED", order: 2});
+  if (t.bam) out.push({id: "s-bam", name: `${curSample} · BAM`, type: "alignment", format: "bam", url: t.bam, indexURL: t.bam + ".bai", height: 320, order: 4});
+  return out;
+}
+function ensureIgv() {
+  if (browser) return Promise.resolve(browser);
+  if (igvLoading) return igvLoading;
+  if (location.protocol === "file:") {
+    igvNotice("Trình duyệt gen IGV cần máy chủ có HTTP Range để đọc BAM/VCF. Chạy <code>python web/serve.py --outdir &lt;thư mục kết quả&gt;</code> rồi mở địa chỉ nó in ra.");
+    return Promise.reject(new Error("file protocol"));
+  }
+  if (!G.fasta) { igvNotice("Không tìm thấy reference/reference.fasta(.fai) trong thư mục kết quả."); return Promise.reject(new Error("no ref")); }
+  igvNotice("Đang tải IGV…");
+  igvLoading = new Promise((res, rej) => {
+    const sc = document.createElement("script");
+    sc.src = IGV_SRC; sc.onload = res; sc.onerror = () => rej(new Error("cdn"));
+    document.head.appendChild(sc);
+  }).then(() => {
+    $("#igv-box").innerHTML = "";
+    const tracks = [];
+    if (G.genes) tracks.push({name: "Gen", type: "annotation", format: "bed", url: G.genes, displayMode: "EXPANDED", height: 120, order: 1});
+    if (G.truth) tracks.push({name: "GIAB HG001 (chuẩn vàng)", type: "variant", format: "vcf", url: G.truth, indexURL: G.truth + ".tbi", order: 3});
+    return igv.createBrowser($("#igv-box"), {
+      reference: {id: "ref", name: "Tham chiếu", fastaURL: G.fasta, indexURL: G.fai},
+      locus: defaultLocus(), tracks: tracks.concat(sampleTracks()),
+    });
+  }).then((b) => { browser = b; return b; })
+    .catch((e) => { if (e.message === "cdn") igvNotice("Không tải được igv.js từ CDN (cần Internet)."); igvLoading = null; throw e; });
+  return igvLoading;
+}
+function igvGoto(chr, pos) {
+  ensureIgv().then((b) => b.search(`${chr}:${Math.max(1, pos - 60)}-${pos + 60}`)).catch(() => {});
+  $("#igv-box").scrollIntoView({behavior: "smooth", block: "nearest"});
+}
+function igvSample() {
+  if (!browser) return;
+  for (const id of ["s-vcf", "s-bam"]) for (const t of browser.findTracks("id", id)) browser.removeTrack(t);
+  for (const cfg of sampleTracks()) browser.loadTrack(cfg);
+}
+new IntersectionObserver((ents, obs) => {
+  if (ents.some((e) => e.isIntersecting)) { obs.disconnect(); ensureIgv().catch(() => {}); }
+}, {rootMargin: "200px"}).observe($("#igv-box"));
+
+drawCharts();
+filterRows();
+spy();
+let rsz; addEventListener("resize", () => { clearTimeout(rsz); rsz = setTimeout(drawCharts, 150); });
+</script>
+</body>
+</html>
