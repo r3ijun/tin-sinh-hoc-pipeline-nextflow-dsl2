@@ -50,7 +50,7 @@ Bên cạnh các con số đạt được, báo cáo nêu rõ những chỗ pipe
 ## Danh mục từ viết tắt
 
 | Viết tắt | Tiếng Anh | Ý nghĩa |
-|–-|–-|–-|
+|---|---|---|
 | NGS | Next-Generation Sequencing | Giải trình tự thế hệ mới |
 | SNP | Single Nucleotide Polymorphism | Biến thể một nucleotide |
 | Indel | Insertion/Deletion | Chèn hoặc mất đoạn ngắn |
@@ -91,7 +91,7 @@ Nhóm dùng khung “sáu câu hỏi kiểm soát” của học phần để đ
 **Bảng 1: Sáu câu hỏi kiểm soát áp dụng cho đề tài**
 
 | Câu hỏi | Nội dung | Trả lời trong đề tài |
-|–-|–-|–-|
+|---|---|---|
 | 1. Câu hỏi | Muốn biết điều gì? | Mẫu mang những SNP/Indel nào so với hệ gen tham chiếu GRCh38? |
 | 2. Dữ liệu | Đoạn đọc dài bao nhiêu? Độ phủ? | Illumina paired-end; bộ kiểm thử 3 mẫu `chr22`; NA12878 2×150 nt, khoảng 35× trên 5 Mb `chr20`. |
 | 3. Chất lượng | Đoạn đọc có đáng tin? | `FastQC` trước và sau lọc, `fastp`, tỉ lệ ánh xạ, tỉ lệ trùng lặp, MAPQ (Mục 4.2, 4.3). |
@@ -122,17 +122,17 @@ Mã nguồn theo cấu trúc chuẩn Nextflow DSL2 (`main.nf`, `workflows/`, `mo
 **Bảng 2: Phân công nhiệm vụ và sản phẩm bàn giao**
 
 | Thành viên | Vai trò chính | Mô-đun / thành phần | Sản phẩm bàn giao |
-|–-|–-|–-|–-|
-| Thành viên 1 | Tải dữ liệu, QC và gióng hàng | `FETCH_REFERENCE`, `FETCH_FASTQ`, `FASTQC`, `FASTP`, `BWA_INDEX`, `REFERENCE_PREP`, `BWA_MEM`, `GATK_MARKDUPLICATES`, `SAMTOOLS_STATS` | Mã băm SHA-256, báo cáo QC, BAM đã sắp xếp và đánh dấu trùng lặp, thống kê ánh xạ và độ phủ |
-| Thành viên 2 | Gọi biến thể, lọc và chú giải | `GATK_HAPLOTYPECALLER`, `BCFTOOLS_NORM`, `GATK_VARIANTFILTRATION`, `BCFTOOLS_POSTFILTER`, `SNPEFF_BUILD`, `SNPEFF_ANN`, `BENCHMARK_VCFEVAL` | VCF thô, chuẩn hóa và `PASS`, Ts/Tv, VCF chú giải, bảng đối chuẩn GIAB |
-| Thành viên 3 | Kiến trúc Nextflow, MultiQC, CI, báo cáo | `main.nf`, `workflows/`, `conf/*`, `docker/`, `MULTIQC`, `tests/*`, CI, `web/` | Tích hợp DSL2, Docker, kiểm chứng tái lập, dashboard, báo cáo |
+|---|---|---|---|
+| Nguyễn Khắc Huy | Câu hỏi đề tài, dữ liệu, kiến trúc pipeline | `main.nf`, `workflows/`, `conf/*`, `FETCH_REFERENCE`, `FETCH_FASTQ`, `FASTQC`, `FASTP`, `BWA_INDEX`, `REFERENCE_PREP`, `BWA_MEM`, `GATK_MARKDUPLICATES`, `SAMTOOLS_STATS` | Khung DSL2, mã băm SHA-256, báo cáo QC, BAM đã đánh dấu trùng lặp, thống kê ánh xạ và độ phủ |
+| Nguyễn Hữu An | Quyết định kỹ thuật, gọi biến thể, kiểm chứng tái lập, đối chuẩn GIAB | `GATK_HAPLOTYPECALLER`, `BCFTOOLS_NORM`, `BENCHMARK_VCFEVAL`, cấu hình `giab` và `prepare_giab_chr20.sh`, `docker/`, `tests/*`, CI | VCF thô và chuẩn hóa, kiểm chứng tái lập, tích hợp liên tục, bảng đối chuẩn GIAB |
+| Lê Thái Hùng Anh | Lọc cứng, chú giải, phân tích lỗi, dashboard | `GATK_VARIANTFILTRATION`, `BCFTOOLS_POSTFILTER`, `SNPEFF_BUILD`, `SNPEFF_ANN`, `MULTIQC`, `web/` | VCF `PASS`, Ts/Tv, VCF chú giải, phân tích dương tính giả, báo cáo MultiQC, dashboard |
 
-Phần thuyết trình được chia đều thành ba phần nói nối tiếp nhau (Bảng 3); kịch bản chi tiết từng slide nằm trong tệp `slides/script.md` của kho mã nguồn.
+Báo cáo và slide do cả nhóm cùng soạn. Phần thuyết trình được chia đều thành ba phần nói nối tiếp nhau, mỗi người trình bày đúng mảng mình phụ trách (Bảng 3); kịch bản chi tiết từng slide nằm trong tệp `slides/script.md` của kho mã nguồn.
 
 **Bảng 3: Phân công thuyết trình**
 
 | Người trình bày | MSV | Slide | Nội dung |
-|–-|–-|–-|–-|
+|---|---|---|---|
 | Nguyễn Khắc Huy | 23001525 | 1–6 | Câu hỏi, sáu câu hỏi kiểm soát, hai bộ dữ liệu, kiến trúc pipeline |
 | Nguyễn Hữu An | 23001493 | 7–11 | Quyết định kỹ thuật, kiểm chứng tầng kỹ thuật, NA12878 và đối chuẩn GIAB |
 | Lê Thái Hùng Anh | 23001494 | 12–17 | Lọc cứng, phân tích lỗi, dashboard, giới hạn, câu hỏi kiểm tra, tổng kết |
@@ -321,7 +321,7 @@ Các lần chạy được thực hiện trong image Docker `germline-nf-runner:
 **Bảng 4: Phiên bản phần mềm ghi nhận tự động (`software_versions.yml`)**
 
 | Công cụ | Phiên bản | Chức năng |
-|–-|–-|–-|
+|---|---|---|
 | `Nextflow` | `24.10.4` | Điều phối luồng, `-resume`, báo cáo trace/DAG |
 | `FastQC` /`fastp` | `0.12.1` /`0.23.4` | Đánh giá và lọc chất lượng đoạn đọc |
 | `BWA` | `0.7.18-r1243-dirty` | Lập chỉ mục, gióng hàng BWA-MEM |
@@ -343,7 +343,7 @@ Bộ dữ liệu dòng mầm người từ `nf-core/test-datasets` (nhánh `modu
 **Bảng 5: Tiền xử lý (`fastp`), gióng hàng (`BWA-MEM`) và thống kê BAM trên 3 mẫu kiểm thử**
 
 | Chỉ số | `SAMPLE_01` | `SAMPLE_02` | `SAMPLE_03` |
-|–-|–-|–-|–-|
+|---|---|---|---|
 | Số đoạn đọc thô | 533.472 | 535.442 | 374.690 |
 | Tổng số base thô (bp) | 53.374.665 | 53.571.425 | 46.086.870 |
 | Hàm lượng GC (%) | 49,23 | 49,32 | 52,58 |
@@ -364,7 +364,7 @@ Bộ dữ liệu dòng mầm người từ `nf-core/test-datasets` (nhánh `modu
 **Bảng 6: Biến thể qua các bước gọi, chuẩn hóa, lọc cứng và chú giải SnpEff trên bộ kiểm thử**
 
 | Chỉ số biến thể | `SAMPLE_01` | `SAMPLE_02` | `SAMPLE_03` |
-|–-|–-|–-|–-|
+|---|---|---|---|
 | Biến thể thô (`HaplotypeCaller`) | 71 | 59 | 504 |
 | Bản ghi sau chuẩn hóa (`bcftools norm`)^a^ | 71 | 62 | 530 |
 | SNP / Indel trước lọc | 67 / 4 | 60 / 1 | 468 / 53 |
@@ -379,7 +379,7 @@ Bộ dữ liệu dòng mầm người từ `nf-core/test-datasets` (nhánh `modu
 **Bảng 7: Biến thể `PASS` có tác động `HIGH`/`MODERATE` trên gen `CCT8L2` (`ENST00000359963.4`)**
 
 | Mẫu | Vị trí | REF → ALT | QUAL | Hiệu ứng | Tác động | Protein |
-|–-|–-|–-|–-|–-|–-|–-|
+|---|---|---|---|---|---|---|
 | `SAMPLE_02` | chr22:18848 | `GGTGGTGGACA` → `G` | 64,60 | `frameshift` | HIGH | `p.Val556fs` |
 | `SAMPLE_03` | chr22:18953 | `GGTGCCTGGGC` → `G` | 391,01 | `frameshift` | HIGH | `p.Gly521fs` |
 | `SAMPLE_03` | chr22:18970 | `AGTCACTAT` → `A` | 291,97 | `frameshift` | HIGH | `p.His516fs` |
@@ -409,7 +409,7 @@ Bảng 8 tóm tắt bộ dữ liệu thật, được chuẩn bị bằng kịch
 **Bảng 8: Bộ dữ liệu thật dùng để đối chuẩn**
 
 | Thành phần | Giá trị |
-|–-|–-|
+|---|---|
 | Mẫu | NA12878 = GIAB HG001 (nữ, Utah, CEPH) |
 | Đoạn đọc | 1000 Genomes high-coverage, NYGC [2]; `ERR3239334`, Illumina NovaSeq 2×150 nt, khoảng 30× toàn hệ gen |
 | Vùng | `chr20:10.000.001–15.000.000` (5 Mb); 595.646 cặp đoạn đọc |
@@ -431,7 +431,7 @@ Trước lọc có 8.254 bản ghi (6.503 SNP, 1.714 Indel, 37 alen `*`), Ts/Tv 
 **Bảng 9: Kết quả `rtg vcfeval` của NA12878 so với GIAB HG001 v4.2.1, trong vùng tin cậy cao**
 
 | Mức | Loại | Chuẩn | TP | FP | FN | Precision | Recall | F1 |
-|–-|–-|–-|–-|–-|–-|–-|–-|–-|
+|---|---|---|---|---|---|---|---|---|
 | Trước lọc | SNP | 6.077 | 6.051 | 16 | 26 | 99,74% | 99,57% | 99,65% |
 | Trước lọc | Indel | 981 | 973 | 5 | 8 | 99,52% | 99,18% | 99,35% |
 | **Sau lọc (`PASS`)** | **SNP** | 6.077 | 6.014 | 3 | 63 | **99,95%** | 98,96% | **99,45%** |
@@ -446,7 +446,7 @@ So hai mức trong Bảng 9: lọc cứng **loại được 13 dương tính gi�
 **Bảng 10: Tiêu chí lọc đã loại các SNP đúng (TP) và dương tính giả (FP); một biến thể có thể vi phạm nhiều tiêu chí**
 
 | Nhãn `FILTER` | TP bị loại | FP bị loại |
-|–-|–-|–-|
+|---|---|---|
 | `HighSOR` (SOR > 3) | 23 | 7 |
 | `LowMQ` (MQ < 40) | 9 | 3 |
 | `HighSOR;LowMQ` | 2 | 1 |

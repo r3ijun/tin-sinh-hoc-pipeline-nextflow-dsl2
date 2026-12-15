@@ -23,6 +23,7 @@
 \usepackage{array}
 \usepackage{tabularx}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
 \usepackage{booktabs}
 \usepackage{multirow}
 \usepackage{geometry}
@@ -357,7 +358,7 @@ Nhóm dùng khung ``sáu câu hỏi kiểm soát'' của học phần để đ�
 \label{tab:six}
 \small
 \renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{@{}p{2.4cm} p{3.6cm} Y@{}}
+\begin{tabularx}{\textwidth}{@{}P{2.4cm} P{3.6cm} Y@{}}
 \toprule
 \textbf{Câu hỏi} & \textbf{Nội dung} & \textbf{Trả lời trong đề tài} \\
 \midrule
@@ -399,20 +400,20 @@ Mã nguồn theo cấu trúc chuẩn Nextflow DSL2 (\texttt{main.nf}, \texttt{wo
 \label{tab:team}
 \small
 \renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{@{}p{2.3cm} p{3.0cm} Y p{3.4cm}@{}}
+\begin{tabularx}{\textwidth}{@{}P{2.2cm} P{3.0cm} Y P{3.4cm}@{}}
 \toprule
 \textbf{Thành viên} & \textbf{Vai trò chính} & \textbf{Mô-đun / thành phần} & \textbf{Sản phẩm bàn giao} \\
 \midrule
-Thành viên 1 & Tải dữ liệu, QC và gióng hàng & \texttt{FETCH\_REFERENCE}, \texttt{FETCH\_FASTQ}, \texttt{FASTQC}, \texttt{FASTP}, \texttt{BWA\_INDEX}, \texttt{REFERENCE\_PREP}, \texttt{BWA\_MEM}, \texttt{GATK\_MARKDUPLICATES}, \texttt{SAMTOOLS\_STATS} & Mã băm SHA-256, báo cáo QC, BAM đã sắp xếp và đánh dấu trùng lặp, thống kê ánh xạ và độ phủ \\
+Nguyễn Khắc Huy & Câu hỏi đề tài, dữ liệu, kiến trúc pipeline & \texttt{main.nf}, \texttt{workflows/}, \texttt{conf/*}, \texttt{FETCH\_REFERENCE}, \texttt{FETCH\_FASTQ}, \texttt{FASTQC}, \texttt{FASTP}, \texttt{BWA\_INDEX}, \texttt{REFERENCE\_PREP}, \texttt{BWA\_MEM}, \texttt{GATK\_MARKDUPLICATES}, \texttt{SAMTOOLS\_STATS} & Khung DSL2, mã băm SHA-256, báo cáo QC, BAM đã đánh dấu trùng lặp, thống kê ánh xạ và độ phủ \\
 \addlinespace
-Thành viên 2 & Gọi biến thể, lọc và chú giải & \texttt{GATK\_HAPLOTYPECALLER}, \texttt{BCFTOOLS\_NORM}, \texttt{GATK\_VARIANTFILTRATION}, \texttt{BCFTOOLS\_POSTFILTER}, \texttt{SNPEFF\_BUILD}, \texttt{SNPEFF\_ANN}, \texttt{BENCHMARK\_VCFEVAL} & VCF thô, chuẩn hóa và \texttt{PASS}, Ts/Tv, VCF chú giải, bảng đối chuẩn GIAB \\
+Nguyễn Hữu An & Quyết định kỹ thuật, gọi biến thể, kiểm chứng tái lập, đối chuẩn GIAB & \texttt{GATK\_HAPLOTYPECALLER}, \texttt{BCFTOOLS\_NORM}, \texttt{BENCHMARK\_VCFEVAL}, cấu hình \texttt{giab} và \texttt{prepare\_giab\_chr20.sh}, \texttt{docker/}, \texttt{tests/*}, CI & VCF thô và chuẩn hóa, kiểm chứng tái lập, tích hợp liên tục, bảng đối chuẩn GIAB \\
 \addlinespace
-Thành viên 3 & Kiến trúc Nextflow, MultiQC, CI, báo cáo & \texttt{main.nf}, \texttt{workflows/}, \texttt{conf/*}, \texttt{docker/}, \texttt{MULTIQC}, \texttt{tests/*}, CI, \texttt{web/} & Tích hợp DSL2, Docker, kiểm chứng tái lập, dashboard, báo cáo \\
+Lê Thái Hùng Anh & Lọc cứng, chú giải, phân tích lỗi, dashboard & \texttt{GATK\_VARIANTFILTRATION}, \texttt{BCFTOOLS\_POSTFILTER}, \texttt{SNPEFF\_BUILD}, \texttt{SNPEFF\_ANN}, \texttt{MULTIQC}, \texttt{web/} & VCF \texttt{PASS}, Ts/Tv, VCF chú giải, phân tích dương tính giả, báo cáo MultiQC, dashboard \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Phần thuyết trình được chia đều thành ba phần nói nối tiếp nhau (Bảng~\ref{tab:talk}); kịch bản chi tiết từng slide nằm trong tệp \texttt{slides/script.md} của kho mã nguồn.
+Báo cáo và slide do cả nhóm cùng soạn. Phần thuyết trình được chia đều thành ba phần nói nối tiếp nhau, mỗi người trình bày đúng mảng mình phụ trách (Bảng~\ref{tab:talk}); kịch bản chi tiết từng slide nằm trong tệp \texttt{slides/script.md} của kho mã nguồn.
 
 \begin{table}[H]
 \centering
@@ -420,7 +421,7 @@ Phần thuyết trình được chia đều thành ba phần nói nối tiếp n
 \label{tab:talk}
 \small
 \renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{@{}p{3.4cm} p{1.8cm} p{1.3cm} Y@{}}
+\begin{tabularx}{\textwidth}{@{}P{3.4cm} P{1.8cm} P{1.3cm} Y@{}}
 \toprule
 \textbf{Người trình bày} & \textbf{MSV} & \textbf{Slide} & \textbf{Nội dung} \\
 \midrule
@@ -815,7 +816,7 @@ Bảng~\ref{tab:giab-data} tóm tắt bộ dữ liệu thật, được chuẩn 
 \label{tab:giab-data}
 \small
 \renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{@{}p{3.3cm} Y@{}}
+\begin{tabularx}{\textwidth}{@{}P{3.3cm} Y@{}}
 \toprule
 \textbf{Thành phần} & \textbf{Giá trị} \\
 \midrule
