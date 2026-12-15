@@ -84,7 +84,7 @@ bảng benchmark GIAB, bảng tra cứu biến thể (lọc theo gen / loại / 
 chuẩn); IGV.js tải từ CDN jsDelivr nên cần Internet.
 
 Giao diện bám theo theme slide bài giảng MAT3390 (dải teal, thanh điều hướng dạng các bước, breadcrumb, hộp ghi chú vàng, có chế độ tối).
-Thêm `--team "Nhóm 09: A · B · C"` để in tên nhóm ở trang bìa và chân trang.
+Thêm `--team "Nhóm 08: A · B · C"` để in tên nhóm ở trang bìa và chân trang.
 
 ![Tra cứu biến thể và IGV trên dashboard (NA12878, ca dương tính giả so với GIAB)](docs/images/dashboard_igv.png)
 

@@ -6,7 +6,7 @@ Trường Đại học Khoa học Tự nhiên, ĐHQGHN · Khoa Toán - Cơ - Tin
 
 **Giảng viên:** PGS.TS. Nguyễn Thị Hồng Minh
 
-**Nhóm sinh viên thực hiện (Nhóm 09)**
+**Nhóm sinh viên thực hiện (Nhóm 08)**
 
 | Họ và tên | MSV |
 |---|---|

@@ -256,7 +256,7 @@ def main():
     ap.add_argument("--intervals", help="BED vùng gọi biến thể (tính độ sâu theo vùng)")
     ap.add_argument("--truth-vcf", help="VCF chuẩn vàng (.vcf.gz + .tbi) để hiển thị trong IGV")
     ap.add_argument("--title", default="Pipeline gọi biến thể dòng mầm — Dashboard kết quả")
-    ap.add_argument("--team", default="", help="Dòng tên nhóm hiển thị ở trang bìa và chân trang, vd. \"Nhóm 09: A · B · C\"")
+    ap.add_argument("--team", default="", help="Dòng tên nhóm hiển thị ở trang bìa và chân trang, vd. \"Nhóm 08: A · B · C\"")
     args = ap.parse_args()
     for opt, path in [("--dataset-info", args.dataset_info), ("--intervals", args.intervals),
                       ("--truth-vcf", args.truth_vcf),

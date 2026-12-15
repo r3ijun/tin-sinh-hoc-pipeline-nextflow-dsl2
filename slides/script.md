@@ -1,4 +1,4 @@
-# Kịch bản thuyết trình: Đồ án cuối kì (Nhóm 09)
+# Kịch bản thuyết trình: Đồ án cuối kì (Nhóm 08)
 
 **Slide:** `docs/DO_AN_CUOI_KI_slides.pdf`, gồm 17 slide tỉ lệ 16:9. File PDF có 18 trang vì slide Checkpoint hiện đáp án ở bước thứ hai. Muốn biên dịch lại, nhấp đúp `render.exe`.
 **Báo cáo:** `docs/BAO_CAO_CUOI_KI.pdf`. Dẫn chiếu trong file này có dạng **§mục, tr. số trang**, theo số trang in ở chân trang của báo cáo (trang bìa không đánh số). Nếu sửa báo cáo, cần kiểm tra lại số trang.
@@ -25,7 +25,7 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
 ## Slide 1 · Trang bìa (15 giây)
 
 **Ý chính**
-- Chào cô và các bạn, giới thiệu nhóm 09 với ba thành viên.
+- Chào cô và các bạn, giới thiệu nhóm 08 với ba thành viên.
 - Nêu tên đề tài.
 - Nêu mạch câu chuyện: Reads → Mapping → Biến thể → **Đối chuẩn**.
 
@@ -34,7 +34,7 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
 - **Nextflow DSL2:** ngôn ngữ điều phối pipeline. Mỗi bước là một `process`; dữ liệu chảy giữa các bước qua `channel`; các bước được gom thành `workflow` và tái sử dụng được. Xem §2.8, tr. 16.
 
 **Script**
-> "Em chào cô và các bạn. Nhóm 09 gồm em, Khắc Huy, bạn Hữu An và bạn Hùng Anh, xin trình bày đồ án: *Pipeline gọi biến thể dòng mầm bằng Nextflow DSL2*. Khung bên phải là toàn bộ câu chuyện hôm nay: đọc mảnh, ghép, tìm khác biệt, như ở Bài 12. Ô cuối màu vàng là phần nhóm làm thêm: **kiểm chứng xem kết quả có đúng không**."
+> "Em chào cô và các bạn. Nhóm 08 gồm em, Khắc Huy, bạn Hữu An và bạn Hùng Anh, xin trình bày đồ án: *Pipeline gọi biến thể dòng mầm bằng Nextflow DSL2*. Khung bên phải là toàn bộ câu chuyện hôm nay: đọc mảnh, ghép, tìm khác biệt, như ở Bài 12. Ô cuối màu vàng là phần nhóm làm thêm: **kiểm chứng xem kết quả có đúng không**."
 
 ## Slide 2 · Nội dung chính (25 giây)
 
