@@ -125,8 +125,8 @@
 {\normalsize\color{ink}\textbf{Nhóm 09:}}\par\vspace{1mm}
 \begin{tabular}{@{}ll@{}}
   Nguyễn Khắc Huy & MSSV: 23001525 \\
-  Nguyễn Hữu An & MSSV: \dots \\
-  Lê Thái Hùng Anh & MSSV: \dots \\
+  Nguyễn Hữu An & MSSV: 23001493 \\
+  Lê Thái Hùng Anh & MSSV: 23001494 \\
 \end{tabular}\par\vspace{6mm}
 {\small\color{muted}Mã nguồn: \url{https://github.com/r3ijun/tin-sinh-hoc-pipeline-nextflow-dsl2}}\par
 {\small\color{muted}Hà Nội, tháng 12/2026}
@@ -197,6 +197,22 @@ Mã nguồn theo cấu trúc chuẩn Nextflow DSL2 (\texttt{main.nf}, \texttt{wo
 Thành viên 1 & Ingestion, QC \& Alignment & \texttt{FETCH\_REFERENCE}, \texttt{FETCH\_FASTQ}, \texttt{FASTQC}, \texttt{FASTP}, \texttt{BWA\_INDEX}, \texttt{REFERENCE\_PREP}, \texttt{BWA\_MEM}, \texttt{GATK\_MARKDUPLICATES}, \texttt{SAMTOOLS\_STATS} & Checksum SHA-256, báo cáo QC, BAM đã sắp xếp/markdup, thống kê ánh xạ \& độ phủ \\
 Thành viên 2 & Variant Calling, Filtering \& Annotation & \texttt{GATK\_HAPLOTYPECALLER}, \texttt{BCFTOOLS\_NORM}, \texttt{GATK\_VARIANTFILTRATION}, \texttt{BCFTOOLS\_POSTFILTER}, \texttt{SNPEFF\_BUILD}, \texttt{SNPEFF\_ANN}, \texttt{BENCHMARK\_VCFEVAL} & VCF thô/chuẩn hóa/\texttt{PASS}, Ts/Tv, VCF chú giải, bảng đối chuẩn GIAB \\
 Thành viên 3 & Kiến trúc Nextflow, MultiQC, CI, báo cáo & \texttt{main.nf}, \texttt{workflows/}, \texttt{conf/*}, \texttt{docker/}, \texttt{MULTIQC}, \texttt{tests/*}, CI, \texttt{web/} & Tích hợp DSL2, Docker, kiểm chứng tái lập, dashboard, báo cáo \\
+\end{tabularx}
+\end{table}
+
+Phần thuyết trình được chia đều thành ba phần nói nối tiếp nhau (Bảng~\ref{tab:talk}); kịch bản chi tiết từng slide nằm trong \texttt{slides/script.md}.
+
+\begin{table}[H]
+\centering
+\caption{Phân công thuyết trình.}
+\label{tab:talk}
+\small
+\rowcolors{2}{tealbg}{white}
+\begin{tabularx}{\textwidth}{p{3.6cm} p{1.9cm} p{1.4cm} X}
+\hrow \hc{Người trình bày} & \hc{MSSV} & \hc{Slide} & \hc{Nội dung} \\
+Nguyễn Khắc Huy & 23001525 & 1--6 & Câu hỏi, sáu câu hỏi kiểm soát, hai bộ dữ liệu, kiến trúc pipeline (Mục~1, 3.1, 4.1, 5.1) \\
+Nguyễn Hữu An & 23001493 & 7--11 & Quyết định kỹ thuật, kiểm chứng tầng 1, NA12878 và đối chuẩn GIAB (Mục~3.2--3.3, 4, 5.1--5.4, 7) \\
+Lê Thái Hùng Anh & 23001494 & 12--17 & Lọc cứng, phân tích lỗi, dashboard, giới hạn, checkpoint, tổng kết (Mục~5.5--5.6, 6, 8, 9) \\
 \end{tabularx}
 \end{table}
 

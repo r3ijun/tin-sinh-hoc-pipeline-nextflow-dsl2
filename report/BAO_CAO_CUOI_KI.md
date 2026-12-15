@@ -2,7 +2,7 @@
 
 ## Pipeline gọi biến thể dòng mầm bằng Nextflow DSL2: từ FASTQ đến VCF chú giải, đối chuẩn GIAB và dashboard web
 
-**Nhóm 09:** Nguyễn Khắc Huy (MSSV 23001525) · Nguyễn Hữu An (MSSV …) · Lê Thái Hùng Anh (MSSV …)
+**Nhóm 09:** Nguyễn Khắc Huy (MSSV 23001525) · Nguyễn Hữu An (MSSV 23001493) · Lê Thái Hùng Anh (MSSV 23001494)
 **Mã nguồn:** <https://github.com/r3ijun/tin-sinh-hoc-pipeline-nextflow-dsl2> · Hà Nội, tháng 12/2026
 
 > Bản Markdown này có cùng nội dung với `BAO_CAO_CUOI_KI.tex` (bản PDF chính thức).
@@ -68,6 +68,14 @@ Mã nguồn theo cấu trúc chuẩn Nextflow DSL2 (`main.nf`, `workflows/`, `mo
 | Thành viên 1 | Ingestion, QC & Alignment | `FETCH_REFERENCE`, `FETCH_FASTQ`, `FASTQC`, `FASTP`, `BWA_INDEX`, `REFERENCE_PREP`, `BWA_MEM`, `GATK_MARKDUPLICATES`, `SAMTOOLS_STATS` | Checksum SHA-256, báo cáo QC, BAM đã sắp xếp/markdup, thống kê ánh xạ & độ phủ |
 | Thành viên 2 | Variant Calling, Filtering & Annotation | `GATK_HAPLOTYPECALLER`, `BCFTOOLS_NORM`, `GATK_VARIANTFILTRATION`, `BCFTOOLS_POSTFILTER`, `SNPEFF_BUILD`, `SNPEFF_ANN`, `BENCHMARK_VCFEVAL` | VCF thô/chuẩn hóa/`PASS`, Ts/Tv, VCF chú giải, bảng đối chuẩn GIAB |
 | Thành viên 3 | Kiến trúc Nextflow, MultiQC, CI, báo cáo | `main.nf`, `workflows/`, `conf/*`, `docker/`, `MULTIQC`, `tests/*`, CI, `web/` | Tích hợp DSL2, Docker, kiểm chứng tái lập, dashboard, báo cáo |
+
+Phần thuyết trình chia đều thành ba phần nói nối tiếp nhau; kịch bản chi tiết từng slide nằm trong `slides/script.md`.
+
+| Người trình bày | MSSV | Slide | Nội dung |
+|---|---|---|---|
+| Nguyễn Khắc Huy | 23001525 | 1–6 | Câu hỏi, sáu câu hỏi kiểm soát, hai bộ dữ liệu, kiến trúc pipeline (Mục 1, 3.1, 4.1, 5.1) |
+| Nguyễn Hữu An | 23001493 | 7–11 | Quyết định kỹ thuật, kiểm chứng tầng 1, NA12878 và đối chuẩn GIAB (Mục 3.2–3.3, 4, 5.1–5.4, 7) |
+| Lê Thái Hùng Anh | 23001494 | 12–17 | Lọc cứng, phân tích lỗi, dashboard, giới hạn, checkpoint, tổng kết (Mục 5.5–5.6, 6, 8, 9) |
 
 ---
 

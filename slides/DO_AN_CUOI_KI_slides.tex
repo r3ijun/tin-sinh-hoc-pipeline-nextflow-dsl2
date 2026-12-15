@@ -142,7 +142,7 @@
       {\large\bfseries\color{redx}Đồ án cuối kì.}\\[1.5mm]
       {\Large\bfseries\color{teal}Pipeline gọi biến thể dòng mầm\\bằng Nextflow DSL2}\\[1.5mm]
       {\small\itshape\bfseries\color{ink}Từ FASTQ đến VCF chú giải,\\đối chuẩn GIAB và dashboard web}\\[6mm]
-      {\scriptsize\color{ink}\textbf{Nhóm 09:} Nguyễn Khắc Huy · Nguyễn Hữu An · Lê Thái Hùng Anh}};
+      {\scriptsize\color{ink}\textbf{Nhóm 09}}\\[0.6mm]{\tiny\color{ink}\begin{tabular}{@{}l@{\hspace{3mm}}l@{}}Nguyễn Khắc Huy & 23001525\\Nguyễn Hữu An & 23001493\\Lê Thái Hùng Anh & 23001494\end{tabular}}};
     \node[anchor=north east,fill=tealbg,draw=rule,rounded corners=3mm,minimum width=0.36\paperwidth,
           minimum height=0.66\paperheight] (panel) at ([xshift=-8mm,yshift=-10mm]current page.north east) {};
     \node[below=3.5mm of panel.north,font=\small\bfseries,text=ink] (ph) {Từ read thô đến bằng chứng};
@@ -160,9 +160,9 @@
 }
 
 % =====================================================================
-\crumb{Nội dung chính}\nav{0}
+\speaker{Trình bày: Nguyễn Khắc Huy}\crumb{Nội dung chính}\nav{0}
 \begin{frame}{Nội dung chính}
-  \centering\vspace{3mm}
+  \centering\vspace{0mm}
   \begin{tikzpicture}[
       part/.style={draw=teal,fill=tealbg,minimum width=30mm,minimum height=14mm,align=center,
                    text width=28mm,font=\scriptsize},
@@ -179,7 +179,15 @@
     \draw[-{Stealth},muted] (p4) -- (p5);
   \end{tikzpicture}
 
-  \vspace{5mm}
+  \vspace{3mm}
+  {\scriptsize
+  \begin{tabular}{@{}c@{\hspace{4mm}}c@{\hspace{4mm}}c@{}}
+    \colorbox{tealbg}{\color{teal}\textbf{Phần 1 · slide 1--6}~ Nguyễn Khắc Huy} &
+    \colorbox{tealbg}{\color{teal}\textbf{Phần 2 · slide 7--11}~ Nguyễn Hữu An} &
+    \colorbox{tealbg}{\color{teal}\textbf{Phần 3 · slide 12--17}~ Lê Thái Hùng Anh}
+  \end{tabular}}
+
+  \vspace{3mm}
   \begin{notebox}[width=0.8\textwidth]
     Nối với Bài 12: dựng lại toàn bộ quy trình ``Reads → Mapping → Biến thể'', rồi hỏi tiếp: \color{redx}kết quả có đúng không?
   \end{notebox}
@@ -294,7 +302,7 @@
 \end{frame}
 
 % =====================================================================
-\crumb{II. Pipeline > Quyết định kỹ thuật}\nav{4}
+\speaker{Trình bày: Nguyễn Hữu An}\crumb{II. Pipeline > Quyết định kỹ thuật}\nav{4}
 \begin{frame}{Bốn quyết định kỹ thuật đáng chú ý}
   \vspace{1mm}
   \begin{columns}[T,onlytextwidth]
@@ -453,7 +461,7 @@
 
 % =====================================================================
 \section{Diễn giải}
-\crumb{V. Diễn giải > Lọc cứng}
+\speaker{Trình bày: Lê Thái Hùng Anh}\crumb{V. Diễn giải > Lọc cứng}
 \begin{frame}{Lọc cứng: được gì, mất gì?}
   \begin{columns}[T,onlytextwidth]
     \column{0.5\textwidth}
