@@ -11,7 +11,7 @@
 | 2 | Nguyễn Hữu An | 23001493 | 7–11 | Quyết định kỹ thuật, kiểm chứng tầng 1, NA12878, đối chuẩn GIAB | ~4 phút |
 | 3 | Lê Thái Hùng Anh | 23001494 | 12–17 | Lọc cứng, phân tích lỗi, dashboard, giới hạn, checkpoint, tổng kết | ~4 phút |
 
-Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự người nói, sửa ba lệnh `\speaker{...}` trong file `.tex`, sửa dải "Phần 1/2/3" ở slide 2 và bảng 3 trong báo cáo (§2, tr. 4).
+Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự người nói, sửa ba lệnh `\speaker{...}` trong file `.tex`, sửa dải "Phần 1/2/3" ở slide 2 và bảng 3 trong báo cáo (§1.6, Bảng 3, tr. 11).
 
 **Cách đọc file này:** mỗi slide có ba phần:
 - **Ý chính:** những điều bắt buộc phải nói được.
@@ -30,8 +30,8 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
 - Nêu mạch câu chuyện: Reads → Mapping → Biến thể → **Đối chuẩn**.
 
 **Kiến thức cần ôn**
-- **Gọi biến thể dòng mầm (germline):** tìm SNP/Indel mà cá thể mang từ lúc sinh ra, có mặt ở mọi tế bào. Khác với biến thể soma (somatic), ví dụ đột biến chỉ có trong khối u. Vì vậy, với người, kiểu gen kỳ vọng là 0/0, 0/1 hoặc 1/1 (lưỡng bội, `--sample-ploidy 2`). Xem §1.1, tr. 3 và §3.2, tr. 5.
-- **Nextflow DSL2:** ngôn ngữ điều phối pipeline. Mỗi bước là một `process`; dữ liệu chảy giữa các bước qua `channel`; các bước được gom thành `workflow` và tái sử dụng được. Xem §1.1, tr. 3.
+- **Gọi biến thể dòng mầm (germline):** tìm SNP/Indel mà cá thể mang từ lúc sinh ra, có mặt ở mọi tế bào. Khác với biến thể soma (somatic), ví dụ đột biến chỉ có trong khối u. Vì vậy, với người, kiểu gen kỳ vọng là 0/0, 0/1 hoặc 1/1 (lưỡng bội, `--sample-ploidy 2`). Xem §1.1, tr. 8 và §3.2, tr. 17.
+- **Nextflow DSL2:** ngôn ngữ điều phối pipeline. Mỗi bước là một `process`; dữ liệu chảy giữa các bước qua `channel`; các bước được gom thành `workflow` và tái sử dụng được. Xem §2.8, tr. 16.
 
 **Script**
 > "Em chào cô và các bạn. Nhóm 09 gồm em, Khắc Huy, bạn Hữu An và bạn Hùng Anh, xin trình bày đồ án: *Pipeline gọi biến thể dòng mầm bằng Nextflow DSL2*. Khung bên phải là toàn bộ câu chuyện hôm nay: đọc mảnh, ghép, tìm khác biệt, như ở Bài 12. Ô cuối màu vàng là phần nhóm làm thêm: **kiểm chứng xem kết quả có đúng không**."
@@ -44,8 +44,8 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
 - Hộp vàng nối với Bài 12.
 
 **Kiến thức cần ôn**
-- Quy trình "Reads → Mapping → Biến thể" của Bài 12 là bộ khung của pipeline. Đồ án biến nó thành phần mềm chạy bằng một lệnh. Xem §1.3 (Mục tiêu), tr. 3.
-- Bốn mục tiêu của đồ án: xây pipeline; kiểm chứng kỹ thuật và tái lập; đo độ chính xác sinh học; trình bày kết quả. Xem §1.3, tr. 3.
+- Quy trình "Reads → Mapping → Biến thể" của Bài 12 là bộ khung của pipeline. Đồ án biến nó thành phần mềm chạy bằng một lệnh. Xem §1.4 (Mục tiêu), tr. 9.
+- Bốn mục tiêu của đồ án: xây pipeline; kiểm chứng kỹ thuật và tái lập; đo độ chính xác sinh học; trình bày kết quả. Xem §1.4, tr. 9.
 
 **Script**
 > "Bài trình bày có năm phần. Em nói phần câu hỏi, dữ liệu và kiến trúc. Bạn An nói phần kiểm chứng và đối chuẩn. Bạn Hùng Anh nói phần diễn giải, dashboard và tổng kết. Ở Bài 12, lớp mình đã đi qua quy trình *Reads, Mapping, Biến thể*. Nhóm dựng lại quy trình đó thành một phần mềm hoàn chỉnh, rồi hỏi tiếp một câu: **kết quả có đúng không?**"
@@ -60,13 +60,13 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
   - **Sinh học:** so với GIAB để đếm TP, FP, FN.
 
 **Kiến thức cần ôn**
-- **GIAB (Genome in a Bottle):** dự án của NIST, công bố bộ biến thể "chuẩn vàng" cho một số mẫu người (HG001 = NA12878, HG002…). Bộ chuẩn được lập bằng nhiều công nghệ giải trình tự và nhiều pipeline khác nhau, và chỉ cam kết đúng trong **vùng tin cậy cao**. Xem §1.1, tr. 3 và §5.1, tr. 8.
-- **GA4GH:** tổ chức đưa ra khuyến nghị chuẩn về cách so sánh kết quả với GIAB (Krusche et al., 2019). Xem §3.3, tr. 6.
+- **GIAB (Genome in a Bottle):** dự án của NIST, công bố bộ biến thể "chuẩn vàng" cho một số mẫu người (HG001 = NA12878, HG002…). Bộ chuẩn được lập bằng nhiều công nghệ giải trình tự và nhiều pipeline khác nhau, và chỉ cam kết đúng trong **vùng tin cậy cao**. Xem §2.7, tr. 15 và §4.3.1, tr. 24.
+- **GA4GH:** tổ chức đưa ra khuyến nghị chuẩn về cách so sánh kết quả với GIAB (Krusche et al., 2019). Xem §2.7, tr. 15.
 - **TP / FP / FN:**
   - TP: gọi ra và có trong đáp án.
   - FP: gọi ra nhưng không có trong đáp án (gọi thừa).
   - FN: có trong đáp án nhưng không gọi ra (bỏ sót).
-  - Xem §3.3, tr. 6.
+  - Xem §2.7, tr. 15.
 
 **Script**
 > "Câu hỏi mở đầu của nhóm là: *pipeline chạy xong rồi, vậy biến thể có đúng không?* Một pipeline chạy không lỗi mới chứng minh được nó **chạy**, chưa chứng minh được nó **đúng**. Bộ dữ liệu kiểm thử nhỏ không có đáp án, nên muốn chấm điểm từng biến thể thì phải dùng một mẫu mà đáp án đã biết trước. Vì vậy nhóm kiểm chứng ở hai tầng. Tầng một là kỹ thuật: pipeline có chạy trọn không, và chạy lại có ra đúng từng byte không. Tầng hai là sinh học: so với bộ chuẩn vàng GIAB thì bao nhiêu biến thể đúng, bao nhiêu thừa, bao nhiêu sót."
@@ -79,15 +79,15 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
 - **Câu 6:** nói trước giới hạn: 1 mẫu, 5 Mb, lọc cứng.
 
 **Kiến thức cần ôn**
-- Bảng sáu câu hỏi đầy đủ: §1.2, Bảng 1, tr. 3.
-- **Mapping hay de novo:** khi đã có hệ gen tham chiếu chất lượng cao thì gióng read vào tham chiếu (mapping) rẻ và chính xác hơn. Lắp ráp de novo dùng cho loài chưa có tham chiếu hoặc khi tìm biến thể cấu trúc lớn (kiến thức Bài 12).
-- **BWA-MEM:** tìm hạt giống (seed) là các đoạn khớp tối đa (SMEM) nhờ chỉ mục FM-index/BWT, rồi mở rộng bằng Smith–Waterman có giới hạn băng. Thuật toán chịu được read dài và read bị cắt mềm (soft-clip). Xem §3.2, tr. 5.
+- Bảng sáu câu hỏi đầy đủ: §1.3, Bảng 1, tr. 9.
+- **Mapping hay de novo:** khi đã có hệ gen tham chiếu chất lượng cao thì gióng read vào tham chiếu (mapping) rẻ và chính xác hơn. Lắp ráp de novo dùng cho loài chưa có tham chiếu hoặc khi tìm biến thể cấu trúc lớn (kiến thức Bài 12; §2.3, tr. 13).
+- **BWA-MEM:** tìm hạt giống (seed) là các đoạn khớp tối đa (SMEM) nhờ chỉ mục FM-index/BWT, rồi mở rộng bằng Smith–Waterman có giới hạn băng. Thuật toán chịu được read dài và read bị cắt mềm (soft-clip). Xem §2.3, tr. 13.
 - **HaplotypeCaller:**
   1. Tìm "vùng hoạt động" có dấu hiệu khác tham chiếu.
   2. Lắp ráp lại cục bộ các haplotype ứng viên bằng đồ thị De Bruijn.
   3. Tính xác suất mỗi read thuộc mỗi haplotype bằng PairHMM.
   4. Suy ra kiểu gen theo Bayes.
-  - Nhờ lắp ráp lại, thuật toán gọi Indel tốt hơn cách đếm từng cột pileup. Xem §1.2, Bảng 1, tr. 3 và §3.2, tr. 5.
+  - Nhờ lắp ráp lại, thuật toán gọi Indel tốt hơn cách đếm từng cột pileup. Xem §2.4, tr. 13.
 
 **Script**
 > "Để không đi lạc, nhóm dùng lại sáu câu hỏi kiểm soát của học phần. Câu hỏi là: mẫu mang những SNP và Indel nào so với GRCh38. Dữ liệu là read Illumina paired-end. Chất lượng được kiểm tra bằng FastQC, fastp, tỉ lệ ánh xạ, trùng lặp và MAPQ. Em nhấn câu bốn: nhóm chọn **mapping** bằng BWA-MEM chứ không lắp ráp de novo, vì người đã có hệ gen tham chiếu. Sau đó HaplotypeCaller lắp ráp lại cục bộ theo haplotype để gọi biến thể. Kết quả là VCF có QUAL, độ sâu, kiểu gen, cùng điểm F1 so với GIAB. Ở câu sáu, nhóm nói trước giới hạn: chỉ một mẫu, 5 Mb, và dùng lọc cứng."
@@ -100,14 +100,14 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
 - **Hộp vàng:** không tải cả tệp CRAM; dùng chỉ mục `.crai` để đọc từ xa đúng 5 Mb, rồi đổi về FASTQ.
 
 **Kiến thức cần ôn**
-- Dữ liệu bộ test: §4.1, tr. 6.
-- Bảng dữ liệu NA12878: §5.1, Bảng 7, tr. 8.
+- Dữ liệu bộ test: §4.2.1, tr. 21.
+- Bảng dữ liệu NA12878: §4.3.1, Bảng 8, tr. 24.
   - Vùng `chr20:10.000.001–15.000.000`.
   - Bộ chuẩn có 7.318 biến thể trong vùng; 4,86 Mb thuộc vùng tin cậy cao.
   - Cửa sổ đánh giá bỏ 2 kb ở mỗi đầu.
-- **CRAM và `.crai`:** CRAM là BAM nén theo tham chiếu, chỉ lưu phần khác tham chiếu nên nhỏ hơn BAM nhiều. `.crai` là chỉ mục cho phép `samtools` nhảy thẳng đến một vùng qua HTTP mà không tải cả tệp. Phải dùng đúng tham chiếu; nhóm kiểm tra MD5 của tham chiếu khớp trường `M5` trong header CRAM. Xem §5.1, tr. 8.
-- **Vì sao đổi lại thành FASTQ:** để pipeline chạy lại từ read thô (QC → gióng hàng → gọi biến thể), giống hệt một mẫu mới, chứ không dùng lại BAM đã gióng sẵn của 1000 Genomes. Xem §5.1, tr. 8.
-- **Tái lập dữ liệu:** script `scripts/prepare_giab_chr20.sh` ghi SHA-256 của từng tệp vào `dataset_info.json`. Xem §5.1, tr. 8.
+- **CRAM và `.crai`:** CRAM là BAM nén theo tham chiếu, chỉ lưu phần khác tham chiếu nên nhỏ hơn BAM nhiều. `.crai` là chỉ mục cho phép `samtools` nhảy thẳng đến một vùng qua HTTP mà không tải cả tệp. Phải dùng đúng tham chiếu; nhóm kiểm tra MD5 của tham chiếu khớp trường `M5` trong header CRAM. Xem §2.1, tr. 12 và §3.3, tr. 19.
+- **Vì sao đổi lại thành FASTQ:** để pipeline chạy lại từ read thô (QC → gióng hàng → gọi biến thể), giống hệt một mẫu mới, chứ không dùng lại BAM đã gióng sẵn của 1000 Genomes. Xem §3.3, tr. 19.
+- **Tái lập dữ liệu:** script `scripts/prepare_giab_chr20.sh` ghi SHA-256 của từng tệp vào `dataset_info.json`. Xem §3.3, tr. 19.
 
 **Script**
 > "Nhóm dùng hai bộ dữ liệu cho hai mục đích. Bộ thứ nhất là bộ kiểm thử của nf-core: ba mẫu người, tham chiếu chỉ là một đoạn 40 kb của nhiễm sắc thể 22. Bộ này chạy rất nhanh nên dùng cho CI, nhưng **không có đáp án**, nên chỉ kiểm chứng được mặt kỹ thuật. Bộ thứ hai là dữ liệu thật: mẫu NA12878, chính là mẫu chuẩn HG001 của GIAB, giải trình tự NovaSeq khoảng 30×. Nhóm lấy vùng 5 Mb trên nhiễm sắc thể 20, gần 600 nghìn cặp đọc, và bộ này **có đáp án**. Điểm đáng chú ý là cách lấy dữ liệu: tệp CRAM gốc nặng hàng chục GB, nhưng nhờ chỉ mục `.crai`, nhóm chỉ đọc từ xa đúng 5 Mb cần dùng, rồi đổi về FASTQ để pipeline chạy lại từ read thô."
@@ -121,8 +121,8 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
 - Chạy bằng **một lệnh**; có 4 cấu hình chạy.
 
 **Kiến thức cần ôn**
-- Sơ đồ DAG đầy đủ: §3.1, Hình 1, tr. 4–5. Lệnh chạy: §3.4, tr. 6.
-- Bảng phân công mô-đun (18 mô-đun trong `modules/local/`): §2, Bảng 2, tr. 4.
+- Sơ đồ DAG đầy đủ: §3.1, Hình 1, tr. 17–18. Lệnh chạy: §3.6, tr. 20.
+- Bảng phân công mô-đun (18 mô-đun trong `modules/local/`): §1.6, Bảng 2, tr. 10.
 - **Vai trò từng bước:**
   - `FASTQC` / `fastp`: đánh giá chất lượng; cắt adapter và đuôi chất lượng thấp.
   - `BWA_MEM`: gióng hàng.
@@ -132,7 +132,7 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
   - `bcftools norm` + `VariantFiltration`: chuẩn hóa và lọc.
   - `SnpEff`: chú giải.
   - `MultiQC`: gom báo cáo.
-- **Container:** mỗi bước chạy trong image Docker hoặc Singularity đã ghim phiên bản, nên máy nào cũng chạy cùng phần mềm. Bảng phiên bản: §7, Bảng 10, tr. 13.
+- **Container:** mỗi bước chạy trong image Docker hoặc Singularity đã ghim phiên bản, nên máy nào cũng chạy cùng phần mềm. Bảng phiên bản: §4.1, Bảng 4, tr. 21.
 - **Profile:** `test`, `giab` chọn dữ liệu; `docker`, `singularity`, `conda`, `local` chọn môi trường chạy.
 - Nextflow có `-resume`: chạy lại chỉ làm những bước có đầu vào thay đổi.
 
@@ -155,7 +155,7 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
 - Hộp vàng: "Hãy nhớ quyết định số 3."
 
 **Kiến thức cần ôn**
-- Danh sách quyết định: §3.2, tr. 5.
+- Danh sách quyết định: §3.2, tr. 17–18.
 - **`-K`:** mặc định BWA chia read thành lô theo số luồng, mà thống kê insert size lại ước lượng theo lô, nên số luồng khác nhau cho kết quả hơi khác nhau. Cố định `-K` (số base mỗi lô) thì kết quả tất định.
 - **Chuẩn hóa:** cùng một Indel trong vùng lặp có thể viết ở nhiều vị trí. *Căn trái* chọn một cách viết duy nhất. `-m -any` tách một dòng đa alen (`A→C,T`) thành nhiều dòng hai alen, để mỗi dòng một biến thể, dễ đếm và dễ so sánh.
 - **Ý nghĩa các ngưỡng lọc:**
@@ -165,8 +165,8 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
   - `DP`: độ sâu.
   - Ngưỡng SNP: `QD<2`, `QUAL<30`, `SOR>3`, `FS>60`, `MQ<40`, `DP<5`.
   - Ngưỡng Indel: `QD<2`, `QUAL<30`, `FS>200`, `DP<5`.
-  - Xem §3.2, tr. 5.
-- **`HIGH` / `MODERATE`** là phân loại mức tác động của SnpEff (ví dụ missense là MODERATE, splice donor là HIGH). Xem §5.3, tr. 9.
+  - Xem §2.5, tr. 14.
+- **`HIGH` / `MODERATE`** là phân loại mức tác động của SnpEff (ví dụ missense là MODERATE, splice donor là HIGH). Xem §2.6, tr. 15.
 
 **Script**
 > "Em xin trình bày tiếp bốn quyết định kỹ thuật. Thứ nhất, gióng hàng **tất định**: BWA-MEM ước lượng một số thống kê theo từng lô read, nên chạy 4 luồng hay 16 luồng có thể ra BAM khác nhau. Cố định kích thước lô bằng `-K` thì kết quả luôn giống nhau. Thứ hai, **chuẩn hóa trước khi lọc**: tách các vị trí đa alen và căn trái Indel, để mỗi dòng VCF chỉ là một biến thể và có một cách viết duy nhất, nhờ vậy mới so được với đáp án. Thứ ba, **lọc cứng** theo ngưỡng khuyến nghị của GATK: QD, QUAL, độ lệch mạch SOR và FS, chất lượng ánh xạ MQ, độ sâu DP. Các bạn nhớ giúp em quyết định số ba này, nó sẽ quay lại ở phần kết quả. Thứ tư, **truy xuất nguồn gốc**: mỗi bước ghi lại phiên bản phần mềm, và pipeline gộp chúng cùng mã băm đầu vào thành một tệp provenance."
@@ -180,16 +180,16 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
 - Bảng: hai mẫu chỉ ánh xạ được 1,9%; hộp đỏ giải thích lý do.
 
 **Kiến thức cần ôn**
-- Kiểm thử, tái lập, CI và mã băm từng mẫu: §7, tr. 12.
+- Kiểm thử, tái lập, CI và mã băm từng mẫu: §3.4, tr. 19 và §4.2.4, tr. 23.
 - `tests/verify_outputs.py` kiểm tra tệp đầu ra, số bản ghi, định dạng và phiên bản.
 - **Cách so SHA-256:** bỏ các dòng `##` chứa thời gian chạy trong VCF trước khi băm. Nếu không bỏ, mỗi lần chạy sẽ khác nhau dù dữ liệu giống hệt.
 - **CI (GitHub Actions):**
   - Mỗi PR đều dựng image Docker, chạy pipeline và chạy bộ kiểm thử.
   - Lỗi CI cũ là `history.lock`: container không ghi được vào thư mục mount. Lỗi được sửa bằng cách chạy container với UID của runner.
-- **Số liệu bộ test:** §4.2, Bảng 4, tr. 7.
+- **Số liệu bộ test:** §4.2.2, Bảng 5, tr. 22.
   - Hai mẫu đầu ánh xạ 1,90% và 1,84%, độ sâu 9,6×.
   - SAMPLE_03 ánh xạ 96,48%, độ sâu 489×.
-  - Số biến thể PASS lần lượt là 15, 13, 365 (§4.3, tr. 7).
+  - Số biến thể PASS lần lượt là 15, 13, 365 (§4.2.3, Bảng 6, tr. 23).
   - Lý do ánh xạ thấp: read của hai mẫu đầu lấy từ vùng rộng hơn đoạn tham chiếu 40 kb, nên phần lớn read không có chỗ để gióng.
 
 **Script**
@@ -208,19 +208,19 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
 - Có 9 biến thể tác động HIGH hoặc MODERATE, và **cả 9 đều là biến thể thật** theo GIAB.
 
 **Kiến thức cần ôn**
-- Chất lượng đọc và gióng hàng: §5.2, tr. 8.
+- Chất lượng đọc và gióng hàng: §4.3.2, tr. 24.
   - Q30: 97,39% trước lọc, 97,53% sau lọc.
   - fastp giữ lại 99,58% số đọc.
   - 99,92% read ghép cặp đúng.
   - MAPQ trung bình 59,8; insert size trung bình 440 bp.
-- Biến thể và chú giải: §5.3, tr. 9.
+- Biến thể và chú giải: §4.3.3, tr. 24.
   - Trước lọc có 8.254 bản ghi (6.503 SNP, 1.714 Indel, 37 alen `*`), Ts/Tv 2,03.
-- **Q30:** tỉ lệ base có xác suất sai ≤ 1/1000 (Phred 30).
-- **Ts/Tv:** transition (A↔G, C↔T) chia cho transversion.
+- **Q30:** tỉ lệ base có xác suất sai ≤ 1/1000 (Phred 30). Xem §2.1, tr. 12.
+- **Ts/Tv:** transition (A↔G, C↔T) chia cho transversion. Xem §2.5, tr. 14.
   - Lỗi ngẫu nhiên cho Ts/Tv ≈ 0,5, vì có 2 kiểu transition và 4 kiểu transversion.
   - Hệ gen người toàn bộ có Ts/Tv khoảng 2,0–2,1; vùng exome khoảng 3.
   - Ts/Tv gần 2 nghĩa là tập SNP ít lẫn lỗi.
-- **Alen `*`:** ký hiệu "bị một mất đoạn phía trên che mất". Alen này xuất hiện khi tách các vị trí đa alen, nên số SNP cộng số Indel không bằng tổng số bản ghi (chú thích dưới Bảng 5, §4.3, tr. 7).
+- **Alen `*`:** ký hiệu "bị một mất đoạn phía trên che mất". Alen này xuất hiện khi tách các vị trí đa alen, nên số SNP cộng số Indel không bằng tổng số bản ghi (chú thích dưới Bảng 6, §4.2.3, tr. 23).
 - **Gen có biến thể HIGH/MODERATE:**
   - HIGH: `splice_donor` trong *LINC01722*.
   - MODERATE (missense): *ANKEF1*, *SLX4IP*, *SPTLC3*, *ESF1*, *SEL1L2*, *FLRT3*.
@@ -238,14 +238,14 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
 - Bước chấm đã được **tự kiểm tra**: lấy chính VCF làm đáp án thì ra 100%.
 
 **Kiến thức cần ôn**
-- Phương pháp và công thức: §3.3, tr. 6. Điểm tinh tế:
+- Phương pháp và công thức: §2.7, tr. 15. Điểm tinh tế:
   - `TP_call` đếm theo VCF của pipeline, còn `TP_truth` đếm theo bộ chuẩn.
   - Hai số có thể lệch nhẹ khi một biến thể được biểu diễn bằng số dòng khác nhau ở hai phía.
   - Vì vậy Precision dùng `TP_call`, còn Recall dùng `TP_truth`.
 - **So theo haplotype:** vcfeval áp các biến thể lên trình tự tham chiếu để tạo haplotype, rồi so trình tự kết quả chứ không so chuỗi ký tự trong VCF. Hai cách viết khác nhau nhưng cho cùng trình tự thì vẫn tính là khớp.
 - **So cả kiểu gen:** gọi `0/1` trong khi đáp án là `1/1` thì bị tính là sai. Xem câu hỏi 2 ở slide Checkpoint.
-- **Vùng tin cậy cao:** 4,86 Mb trong cửa sổ đánh giá. Bỏ 2 kb ở mỗi đầu vì read ở rìa bị cắt cụt khi trích vùng. Xem §5.1, Bảng 7, tr. 8.
-- **Tự kiểm tra:** chạy vcfeval với VCF PASS của SAMPLE_03 làm cả "đáp án" lẫn "kết quả" thì ra P = R = F1 = 100%, chứng tỏ bước chấm không tự sinh lỗi. Xem §5.4, tr. 9.
+- **Vùng tin cậy cao:** 4,86 Mb trong cửa sổ đánh giá. Bỏ 2 kb ở mỗi đầu vì read ở rìa bị cắt cụt khi trích vùng. Xem §4.3.1, Bảng 8, tr. 24.
+- **Tự kiểm tra:** chạy vcfeval với VCF PASS của SAMPLE_03 làm cả "đáp án" lẫn "kết quả" thì ra P = R = F1 = 100%, chứng tỏ bước chấm không tự sinh lỗi. Xem §4.3.4, tr. 25.
 
 **Script**
 > "Đây là cách nhóm chấm điểm. Vòng xanh dương là đáp án của GIAB, vòng xanh lá là những gì pipeline gọi ra. Phần giao là TP, gọi đúng. Phần chỉ có trong pipeline là FP, gọi thừa. Phần chỉ có trong đáp án là FN, bỏ sót. Precision trả lời câu *gọi ra có đúng không*, Recall trả lời câu *có bỏ sót không*, còn F1 gộp hai số đó lại. Công cụ chấm là `rtg vcfeval`, theo chuẩn GA4GH. Nó so theo **haplotype**: cùng một Indel trong vùng lặp có thể viết ở hai vị trí khác nhau, nếu so từng dòng thì bị tính sai, còn vcfeval dựng lại trình tự nên vẫn tính là khớp. Nhóm chỉ chấm trong vùng mà GIAB tin cậy cao. Trước khi tin con số, nhóm cũng tự kiểm tra bước chấm: lấy chính một VCF làm đáp án cho nó thì kết quả ra đúng 100%."
@@ -259,13 +259,13 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
 - **Hộp vàng:** F1 của SNP **giảm** sau khi lọc (99,65% → 99,45%). Câu hỏi để ngỏ: bộ lọc đang làm hại?
 
 **Kiến thức cần ôn**
-- Bảng kết quả: §5.4, Bảng 8, tr. 9.
+- Bảng kết quả: §4.3.4, Bảng 9, tr. 25.
   - Bộ chuẩn có 6.077 SNP và 981 Indel.
   - SNP trước lọc: TP 6.051, FP 16, FN 26.
   - SNP sau lọc: TP 6.014, FP 3, FN 63.
   - Indel không đổi giữa hai mức: TP 973, FP 5, FN 8.
 - **Tự tính lại để trả lời khi bị hỏi:** Precision SNP sau lọc = 6.014 / (6.014 + 3) = 99,95%; Recall = 6.014 / (6.014 + 63) = 98,96%.
-- **Mức 99% có bất thường không:** không. Kết quả tương đương mức thường được báo cáo cho pipeline GATK ở độ phủ khoảng 30×, và đây chỉ là vùng tin cậy cao, tức phần "dễ" của hệ gen. Xem §5.4, tr. 9 và §8, tr. 13.
+- **Mức 99% có bất thường không:** không. Kết quả tương đương mức thường được báo cáo cho pipeline GATK ở độ phủ khoảng 30×, và đây chỉ là vùng tin cậy cao, tức phần "dễ" của hệ gen. Xem §4.3.4, tr. 25 và §5.2, tr. 29.
 
 **Script**
 > "Và đây là kết quả tầng hai. Sau khi lọc, F1 đạt **99,45%** với SNP và **99,35%** với Indel. Precision của SNP là 99,95%: trong hơn sáu nghìn SNP gọi ra chỉ có 3 cái sai. Recall là 98,96%, tức còn sót 63 SNP. Nhưng các bạn để ý hộp vàng: F1 của SNP **trước khi lọc** là 99,65%, cao hơn **sau khi lọc**. Tức là bước lọc, vốn để làm sạch kết quả, lại làm điểm tổng thể đi xuống."
@@ -285,7 +285,7 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
 - **Thông điệp:** ngưỡng lọc là lựa chọn đánh đổi Precision ↔ Recall; có bộ chuẩn vàng mới **đo** được cái giá của lựa chọn đó.
 
 **Kiến thức cần ôn**
-- Phân tích lọc cứng và bảng theo từng nhãn: §5.5, Bảng 9, tr. 9.
+- Phân tích lọc cứng và bảng theo từng nhãn: §4.3.5, Bảng 10, tr. 25.
 
   | Nhãn lọc | SNP đúng bị mất | SNP sai được loại |
   |---|---|---|
@@ -298,8 +298,8 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
 
   - Trên slide, mỗi nhãn được cộng cả các tổ hợp có chứa nó: SOR = 23 + 2 = **25 / 8**; MQ = 9 + 2 + 1 = 12 / 4; QD = 2 + 1 = 3 / 2.
   - Vì một biến thể có thể mang nhiều nhãn, tổng của ba thanh lớn hơn 37 / 13.
-- **Kiểm tra chéo với Bảng 8:** FP từ 16 xuống 3 (loại được 13); TP từ 6.051 xuống 6.014 (mất 37). Kết quả: Precision tăng, Recall giảm, F1 giảm. Indel không đổi.
-- **SOR:** đo xem alen thay thế có bị dồn về một mạch DNA không, so với alen tham chiếu. SOR được thiết kế để ít bị phóng đại ở độ sâu cao hơn FS. Ngưỡng 3 là mặc định chung; dữ liệu chất lượng cao có thể nới ngưỡng **có căn cứ**, tức là dùng chính bộ chuẩn để chọn. Xem §8, tr. 13.
+- **Kiểm tra chéo với Bảng 9:** FP từ 16 xuống 3 (loại được 13); TP từ 6.051 xuống 6.014 (mất 37). Kết quả: Precision tăng, Recall giảm, F1 giảm. Indel không đổi.
+- **SOR:** đo xem alen thay thế có bị dồn về một mạch DNA không, so với alen tham chiếu. SOR được thiết kế để ít bị phóng đại ở độ sâu cao hơn FS. Ngưỡng 3 là mặc định chung; dữ liệu chất lượng cao có thể nới ngưỡng **có căn cứ**, tức là dùng chính bộ chuẩn để chọn. Xem §2.5, tr. 14 và §5.3, tr. 29.
 - **PCR-free:** thư viện không khuếch đại PCR nên ít lỗi do PCR. Cũng vì vậy mà các ngưỡng thiết kế cho dữ liệu nhiều nhiễu trở nên quá chặt.
 
 **Script**
@@ -315,7 +315,7 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
 - Ảnh IGV: `chr20:10.153.762`.
 
 **Kiến thức cần ôn**
-- Danh sách từng ca: §5.6, tr. 10. Tám FP gồm 3 SNP và 5 Indel.
+- Danh sách từng ca: §4.3.6, tr. 26. Tám FP gồm 3 SNP và 5 Indel.
   - Sai kiểu gen:
     - `12.804.219`: gọi 0/1, chuẩn là 1/1.
     - `13.998.954`: gọi 1/1, chuẩn là 0/1.
@@ -331,7 +331,7 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
   - Aligner khó đặt đúng vị trí Indel trong chuỗi lặp.
   - Kết quả là Indel giả hoặc sai độ dài.
 - **Vì sao sai kiểu gen vẫn tính FP:** vcfeval so cả kiểu gen, nên một lần gọi sai kiểu gen bị tính vừa là FP (phía pipeline) vừa là FN (phía đáp án).
-- Hình IGV trong báo cáo: §6, Hình 3, tr. 12.
+- Hình IGV trong báo cáo: §4.4, Hình 3, tr. 28.
 
 **Script**
 > "Sau khi lọc còn 8 dương tính giả. Nhóm không dừng ở con số mà mở từng ca ra soát trên IGV. Kết quả khá thú vị: một nửa, **4 trên 8**, thật ra là biến thể có thật, chỉ sai kiểu gen, ví dụ gọi dị hợp trong khi đáp án là đồng hợp. Còn **6 trên 8** nằm trong vùng lặp ngắn hoặc độ phức tạp thấp: chuỗi poly-A dài 18 nucleotide, poly-T, đoạn lặp AAAG. Đây đúng là các nguồn sai số đã học ở Bài 12: polymerase trượt trên chuỗi lặp, và aligner khó đặt đúng vị trí Indel. Hai nhóm này chồng lấn, có 3 ca thuộc cả hai. Ảnh bên phải là ca ở vị trí 10.153.762: các read có mất đoạn trong vùng lặp AAAG, GIAB ghi đây là vị trí hai alen, còn pipeline chỉ gọi được một. Về phía bỏ sót, 63 SNP bị sót thì có 37 là do bộ lọc, tức hơn một nửa."
@@ -344,12 +344,12 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
 - Thao tác chính: **lọc FP → bấm một dòng → IGV** hiện read BAM, VCF và đáp án cạnh nhau.
 
 **Kiến thức cần ôn**
-- Dashboard: §6, tr. 10–12 (Hình 2 tr. 11, Hình 3 tr. 12).
+- Dashboard: §3.5, tr. 19 và §4.4, tr. 26–28 (Hình 2 tr. 27, Hình 3 tr. 28).
 - **Cách hoạt động:**
   - `web/build_dashboard.py` đọc thư mục kết quả và **nhúng toàn bộ số liệu vào một tệp HTML tĩnh** (chỉ dùng thư viện chuẩn của Python).
   - `web/serve.py` là máy chủ cục bộ hỗ trợ HTTP Range, để igv.js đọc từng đoạn BAM/VCF theo chỉ mục thay vì tải cả tệp.
   - igv.js tải từ CDN, nên phần IGV cần Internet.
-- **Lệnh chạy:** `python web/serve.py --outdir results_giab`. Xem §3.4, tr. 6.
+- **Lệnh chạy:** `python web/serve.py --outdir results_giab`. Xem §3.6, tr. 20.
 
 **Script**
 > "Để đi ngược từ con số thống kê về bằng chứng, nhóm làm một dashboard web, thiết kế theo đúng phong cách slide bài giảng của cô. Dashboard có 8 mục, từ tổng quan, QC, biến thể, chú giải, benchmark, đến bảng tra cứu kèm trình duyệt gen IGV. Thao tác quan trọng nhất là: lọc bảng theo nhãn GIAB, chọn FP, bấm vào một dòng, và IGV mở đúng vị trí đó, hiện read, biến thể của pipeline và đáp án của GIAB cạnh nhau. Ảnh IGV ở slide trước được chụp từ chính dashboard này."
@@ -371,7 +371,7 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
   - thêm gnomAD và ClinVar.
 
 **Kiến thức cần ôn**
-- Giới hạn và hướng phát triển: §8, tr. 13.
+- Giới hạn và hướng phát triển: §5.2–5.3, tr. 29.
 - **BQSR:** hiệu chỉnh lại điểm chất lượng base dựa trên các vị trí đã biết là biến thể (dbSNP, Mills) để sửa sai lệch hệ thống của máy giải trình tự.
 - **Joint genotyping qua gVCF:** gọi nhiều mẫu cùng lúc (`GenomicsDBImport` + `GenotypeGVCFs`), giúp phân biệt "không có biến thể" với "không đủ dữ liệu". Cần thiết cho nghiên cứu quần thể.
 - **VQSR / CNNScoreVariants:** lọc bằng mô hình học từ dữ liệu thay vì ngưỡng cố định. VQSR cần nhiều biến thể (nhiều mẫu hoặc toàn hệ gen) để học, nên không phù hợp với 5 Mb.
@@ -387,9 +387,9 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
 - Hỏi lần lượt từng câu, chờ lớp trả lời khoảng 10–15 giây, rồi bấm sang để hiện đáp án. Slide này có 2 bước hiển thị.
 
 **Kiến thức cần ôn**
-- **Câu 1:** sót nhiều hơn thừa: 63 FN so với 3 FP, và phần lớn số sót đến từ bộ lọc. Xem §5.4–5.6, tr. 9–10.
-- **Câu 2:** tính là sai, cụ thể là một FP cộng một FN, vì vcfeval so cả kiểu gen dù vị trí đó có biến thể thật. Xem §3.3, tr. 6 và §5.6, tr. 10.
-- **Câu 3:** chạy lại phải ra đúng từng byte để mọi khác biệt sau này chỉ có thể đến từ dữ liệu hoặc tham số, không phải từ môi trường chạy. Có tính tất định thì mới so sánh được hai lần chạy, và mới dùng mã băm làm bằng chứng được. Xem §7, tr. 12.
+- **Câu 1:** sót nhiều hơn thừa: 63 FN so với 3 FP, và phần lớn số sót đến từ bộ lọc. Xem §4.3.4–4.3.6, tr. 25–26.
+- **Câu 2:** tính là sai, cụ thể là một FP cộng một FN, vì vcfeval so cả kiểu gen dù vị trí đó có biến thể thật. Xem §2.7, tr. 15 và §4.3.6, tr. 26.
+- **Câu 3:** chạy lại phải ra đúng từng byte để mọi khác biệt sau này chỉ có thể đến từ dữ liệu hoặc tham số, không phải từ môi trường chạy. Có tính tất định thì mới so sánh được hai lần chạy, và mới dùng mã băm làm bằng chứng được. Xem §2.8, tr. 16 và §4.2.4, tr. 23.
 
 **Script**
 > "Trước khi tổng kết, nhóm có ba câu hỏi nhanh. Câu một: Precision 99,95% nhưng Recall 98,96%, vậy pipeline đang thừa hay sót nhiều hơn?" *(chờ)* "Sót nhiều hơn: 63 so với 3, và phần lớn do bộ lọc. Câu hai: gọi `0/1` trong khi GIAB ghi `1/1`, tính là đúng hay sai?" *(chờ)* "Sai, vì vcfeval so cả kiểu gen. Câu ba: vì sao chạy lại phải ra đúng từng byte?" *(chờ)* "Để nếu kết quả thay đổi thì ta biết chắc là do dữ liệu hoặc tham số, chứ không phải do máy chạy."
@@ -402,7 +402,7 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
 - Cảm ơn và mời đặt câu hỏi.
 
 **Kiến thức cần ôn**
-- Kết luận: §9, tr. 13. Tóm tắt toàn bộ: phần Tóm tắt ở đầu báo cáo.
+- Kết luận: §5.1, tr. 29. Tóm tắt toàn bộ: Lời nói đầu, tr. 2.
 
 **Script**
 > "Tóm lại, nhóm đã xây một pipeline Nextflow hoàn chỉnh, chạy trong Docker ghim phiên bản, từ FASTQ đến VCF chú giải. Về kỹ thuật, pipeline đạt 96 trên 96 tiêu chí và chạy lại ra đúng từng byte. Về sinh học, trên dữ liệu thật NA12878, F1 so với GIAB đạt 99,45% cho SNP và 99,35% cho Indel. Phân tích lỗi chỉ ra một điểm cải tiến cụ thể là ngưỡng SOR, và cho thấy lỗi tập trung ở vùng lặp ngắn. Quay lại câu hỏi mở đầu: pipeline chạy xong có đúng không? **Đúng hơn 99% trong vùng đã đo**, và quan trọng hơn, giờ nhóm biết nó sai ở đâu và vì sao. Nhóm em xin cảm ơn cô và các bạn đã lắng nghe, mời cô và các bạn đặt câu hỏi."
@@ -420,7 +420,7 @@ Người phụ trách phần nào trả lời câu hỏi thuộc phần đó; ha
   - Pipeline tự sinh trace và DAG.
 - *Vì sao chỉ 5 Mb?*
   - Để pipeline chạy khoảng 3 phút trên laptop mà vẫn có hơn 7.000 biến thể chuẩn để chấm.
-  - Muốn đổi vùng thì đặt `GIAB_START` và `GIAB_END` trong script chuẩn bị dữ liệu. Xem §5.1, tr. 8 và §7, tr. 12.
+  - Muốn đổi vùng thì đặt `GIAB_START` và `GIAB_END` trong script chuẩn bị dữ liệu. Xem §3.3, tr. 19 và §4.3.7, tr. 26.
 - *Lấy dữ liệu NA12878 ở đâu, có tái lập được không?*
   - Đọc từ CRAM `ERR3239334` của 1000 Genomes qua chỉ mục `.crai`.
   - SHA-256 của mọi tệp được ghi trong `dataset_info.json`.
@@ -432,7 +432,7 @@ Người phụ trách phần nào trả lời câu hỏi thuộc phần đó; ha
 - *F1 99% có cao bất thường không?*
   - Không. Đây là vùng tin cậy cao, tức phần dễ, và kết quả tương đương mức thường báo cáo cho GATK ở khoảng 30×.
 - *Precision và Recall dùng hai loại TP khác nhau?*
-  - Đúng. `TP_call` đếm theo phía pipeline, `TP_truth` đếm theo phía bộ chuẩn. Xem §3.3, tr. 6.
+  - Đúng. `TP_call` đếm theo phía pipeline, `TP_truth` đếm theo phía bộ chuẩn. Xem §2.7, tr. 15.
 - *Ts/Tv nói lên điều gì?*
   - Lỗi ngẫu nhiên kéo Ts/Tv về khoảng 0,5; hệ gen người toàn bộ khoảng 2,0–2,1.
   - Ts/Tv bằng 2,05 nghĩa là tập SNP ít nhiễu. Đây chỉ là dấu hiệu gián tiếp, nên nhóm vẫn chấm điểm với GIAB.
@@ -451,7 +451,7 @@ Người phụ trách phần nào trả lời câu hỏi thuộc phần đó; ha
 
 # Chuẩn bị trước buổi thuyết trình
 
-- [ ] Mỗi người đọc phần báo cáo được dẫn chiếu trong phần của mình, và ít nhất đọc lướt §5.4–5.6 (tr. 9–10), vì câu hỏi hay rơi vào đó.
+- [ ] Mỗi người đọc phần báo cáo được dẫn chiếu trong phần của mình, và ít nhất đọc lướt §4.3.4–4.3.6 (tr. 25–26), vì câu hỏi hay rơi vào đó.
 - [ ] Tập nói một lượt có bấm giờ: mỗi phần không quá 4 phút 15 giây.
 - [ ] Tập hai câu chuyển (cuối slide 6 và cuối slide 11) để chuyển người nói không bị ngắt quãng.
 - [ ] Tập phần dashboard (slide 14) bằng bản xem sẵn: nhấp đúp `examples/demo_dashboard/na12878/dashboard/index.html`, không cần chạy pipeline. Bản này không có IGV; hôm thuyết trình dùng máy của Huy có bản đầy đủ.
