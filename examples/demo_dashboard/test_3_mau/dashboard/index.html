@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipeline gọi biến thể dòng mầm — Dashboard kết quả</title>
+<style>
+/* Theme bám theo slide bài giảng MAT3390: dải teal trên/dưới, tiêu đề teal, ô điều hướng
+   dạng thanh 5 bước, hộp ghi chú vàng, thẻ nền teal nhạt. */
+.viz-root {
+  color-scheme: light;
+  --surface-0: #ffffff; --surface-1: #ffffff; --surface-2: #eef5f4;
+  --border: #e6ebeb; --grid: #edf1f1;
+  --text-primary: #1f2a2e; --text-secondary: #5f6b6e; --text-link: #0e7c74;
+  --teal: #0e7c74; --teal-dark: #0a4f4a; --teal-soft: #b0d4d1; --teal-bg: #eef5f4; --on-teal: #ffffff;
+  --red: #cc534a; --red-bg: #fbeae8; --blue: #3a70b6; --blue-bg: #eaf1fb;
+  --note-bg: #fff4da; --note-line: #e3b651;
+  --series-1: #0e7c74;
+  --imp-1: #073f3a; --imp-2: #0e7c74; --imp-3: #3daa9e; --imp-4: #a9dcd5;
+  --good: #1e9e57; --good-text: #12703c; --critical: #cc534a; --critical-text: #b0392f;
+  --shadow: 0 1px 2px rgba(14,124,116,.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface-0: #0c1615; --surface-1: #12201f; --surface-2: #182b29;
+    --border: #26403d; --grid: #1d3230;
+    --text-primary: #e6efee; --text-secondary: #9fb3b0; --text-link: #6fd0c4;
+    --teal: #3fb5a8; --teal-dark: #8fe0d6; --teal-soft: #2a5a55; --teal-bg: #15302d; --on-teal: #06201d;
+    --red: #e9867e; --red-bg: #3a1f1d; --blue: #8fb6ea; --blue-bg: #1a2638;
+    --note-bg: #352b16; --note-line: #b8902f;
+    --series-1: #3fb5a8;
+    --imp-1: #cfefea; --imp-2: #7ccfc4; --imp-3: #2a9d90; --imp-4: #125e57;
+    --good: #3ccf7a; --good-text: #6fe0a0; --critical: #e9867e; --critical-text: #f2a49d;
+    --shadow: none;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --surface-0: #0c1615; --surface-1: #12201f; --surface-2: #182b29;
+  --border: #26403d; --grid: #1d3230;
+  --text-primary: #e6efee; --text-secondary: #9fb3b0; --text-link: #6fd0c4;
+  --teal: #3fb5a8; --teal-dark: #8fe0d6; --teal-soft: #2a5a55; --teal-bg: #15302d; --on-teal: #06201d;
+  --red: #e9867e; --red-bg: #3a1f1d; --blue: #8fb6ea; --blue-bg: #1a2638;
+  --note-bg: #352b16; --note-line: #b8902f;
+  --series-1: #3fb5a8;
+  --imp-1: #cfefea; --imp-2: #7ccfc4; --imp-3: #2a9d90; --imp-4: #125e57;
+  --good: #3ccf7a; --good-text: #6fe0a0; --critical: #e9867e; --critical-text: #f2a49d;
+  --shadow: none;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body.viz-root { background: var(--surface-0); color: var(--text-primary);
+  font: 14px/1.5 Arial, "Helvetica Neue", Helvetica, system-ui, sans-serif;
+  border-top: 6px solid var(--teal); border-bottom: 6px solid var(--teal); min-height: 100vh; }
+a { color: var(--text-link); }
+code { font-family: Consolas, ui-monospace, monospace; font-size: .92em; }
+
+/* ---- trang bìa: bố cục như slide tiêu đề ---- */
+.hero { max-width: 1240px; margin: 0 auto; padding: 26px 24px 18px; display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(280px, 1fr); gap: 28px; align-items: center; }
+.hero .course { font-size: 12px; font-weight: 700; color: var(--teal); letter-spacing: .02em; }
+.hero .subject { font-size: 26px; font-weight: 700; margin: 4px 0 0; letter-spacing: .01em; }
+.hero .rule { width: 64px; height: 2px; background: var(--teal); margin: 6px 0 6px; }
+.hero .tagline { font-size: 12.5px; font-weight: 700; }
+.hero .lesson { color: var(--red); font-weight: 700; font-size: 17px; margin-top: 22px; }
+.hero h1 { color: var(--teal); font-size: 25px; line-height: 1.25; margin: 4px 0 4px; }
+.hero .en { font-style: italic; font-weight: 700; font-size: 13.5px; }
+.hero .team { font-size: 12.5px; margin-top: 14px; }
+.flow { background: var(--teal-bg); border: 1px solid var(--border); border-radius: 18px; padding: 18px 20px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.flow .fh { font-weight: 700; font-size: 13.5px; margin-bottom: 4px; }
+.flow .st { width: 100%; max-width: 270px; text-align: center; background: var(--surface-1); border: 1.5px solid var(--teal);
+  color: var(--teal); border-radius: 6px; padding: 7px 10px; font-weight: 700; font-size: 13px; }
+.flow .st.hl { background: var(--note-bg); border-color: var(--note-line); color: var(--text-primary); }
+.flow .ar { color: var(--teal); font-size: 15px; line-height: 1; }
+.flow .ft { color: var(--teal); font-weight: 700; font-size: 12.5px; margin-top: 6px; text-align: center; }
+
+/* ---- thanh điều hướng: như thanh "Câu hỏi · Dữ liệu · Mô hình · Thuật toán · Diễn giải" ---- */
+header.top { position: sticky; top: 0; z-index: 20; background: var(--surface-0); border-bottom: 1px solid var(--border); }
+.top-inner { max-width: 1240px; margin: 0 auto; padding: 8px 24px; display: flex; gap: 8px; align-items: center; }
+.top nav { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; flex: 1; }
+.top nav a { text-decoration: none; text-align: center; background: var(--teal-bg); color: var(--text-primary);
+  font-weight: 700; font-size: 12px; padding: 6px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top nav a:hover { background: var(--teal-soft); }
+.top nav a.on { background: var(--teal); color: var(--on-teal); }
+button, select, input { font: inherit; color: var(--text-primary); background: var(--surface-1);
+  border: 1px solid var(--border); border-radius: 6px; padding: 5px 9px; }
+button { cursor: pointer; }
+button:hover { background: var(--surface-2); }
+button:disabled { opacity: .45; cursor: default; }
+#theme { border-color: var(--teal-soft); color: var(--teal); }
+main { max-width: 1240px; margin: 0 auto; padding: 18px 24px 8px; }
+section { margin-bottom: 34px; scroll-margin-top: 60px; }
+.crumb { font-size: 11.5px; font-weight: 700; color: var(--teal); padding-bottom: 4px; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
+section > h2 { color: var(--teal); font-size: 22px; margin: 0 0 4px; display: flex; align-items: center; gap: 10px; }
+section > h2 .no { background: var(--teal); color: var(--on-teal); font-size: 13px; min-width: 24px; height: 24px;
+  display: inline-flex; align-items: center; justify-content: center; }
+.lede { color: var(--text-primary); margin: 0 0 12px; max-width: 920px; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 16px; box-shadow: var(--shadow); }
+.card.soft { background: var(--teal-bg); border-color: var(--teal-soft); }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }
+.card h3 { font-size: 14.5px; margin: 0 0 10px; font-weight: 700; color: var(--teal); }
+.note { background: var(--note-bg); border: 1px solid var(--note-line); border-radius: 8px; padding: 9px 14px;
+  font-weight: 700; font-size: 13.5px; text-align: center; margin-top: 14px; }
+.note .sub { display: block; font-weight: 400; font-size: 12.5px; color: var(--text-secondary); margin-top: 2px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.kpi { background: var(--teal-bg); border: 1px solid var(--teal-soft); border-radius: 10px; padding: 12px 14px; }
+.kpi .v { font-size: 26px; font-weight: 700; color: var(--teal); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.kpi .l { font-weight: 700; font-size: 12.5px; }
+.kpi .s { color: var(--text-secondary); font-size: 12px; margin-top: 2px; }
+.meta { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; font-size: 13px; }
+.meta dt { color: var(--teal); font-weight: 700; }
+.meta dd { margin: 0; }
+.tbl-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 13px; }
+th, td { padding: 6px 10px; border-bottom: 1px solid var(--grid); text-align: left; white-space: nowrap; }
+th { color: var(--on-teal); background: var(--teal); font-weight: 700; font-size: 12px; position: sticky; top: 0; }
+tbody tr:nth-child(even) { background: var(--teal-bg); }
+td.num, th.num { text-align: right; }
+tbody tr:hover { background: var(--teal-soft); }
+th.sortable { cursor: pointer; user-select: none; }
+th.sortable:hover { background: var(--teal-dark); }
+:root[data-theme="dark"] th.sortable:hover { color: var(--surface-0); }
+.vt tbody tr { cursor: pointer; }
+.vt tbody tr.sel { background: var(--note-bg); outline: 2px solid var(--note-line); outline-offset: -2px; }
+.mono { font-family: Consolas, ui-monospace, SFMono-Regular, monospace; font-size: 12.5px; }
+.trunc { max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
+.badge { display: inline-flex; gap: 4px; align-items: center; font-size: 12px; font-weight: 700; }
+.badge .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.tp { color: var(--good-text); } .tp .dot { background: var(--good); }
+.fp { color: var(--critical-text); } .fp .dot { background: var(--critical); }
+.fn { color: var(--text-secondary); } .fn .dot { background: transparent; border: 2px solid var(--text-secondary); width: 9px; height: 9px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.filters label { font-size: 12.5px; font-weight: 700; color: var(--teal); display: flex; gap: 6px; align-items: center; }
+.pager { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 8px; color: var(--text-secondary); font-size: 13px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--text-secondary); margin: 4px 0 8px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.chart svg { display: block; overflow: visible; }
+.chart text { fill: var(--text-secondary); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.chart text.lbl { fill: var(--text-primary); }
+.chart .gridline { stroke: var(--grid); stroke-width: 1; }
+.chart .axis { stroke: var(--border); stroke-width: 1; }
+.chart .hit { fill: transparent; }
+.chart .mark { transition: opacity .1s; }
+.chart:has(.hit:hover) .mark { opacity: .55; }
+.chart .hit:hover + .mark, .chart .mark.on { opacity: 1 !important; }
+#tip { position: fixed; pointer-events: none; z-index: 50; background: var(--surface-1); color: var(--text-primary);
+  border: 1px solid var(--teal-soft); border-radius: 8px; padding: 6px 9px; font-size: 12.5px; box-shadow: 0 4px 14px rgba(0,0,0,.15);
+  display: none; max-width: 320px; }
+#tip b { font-weight: 700; color: var(--teal); }
+.meter { display: inline-block; width: 70px; height: 6px; background: var(--grid); border-radius: 3px; vertical-align: middle; margin-left: 8px; overflow: hidden; }
+.meter > span { display: block; height: 100%; background: var(--series-1); border-radius: 3px; }
+#igv-box { min-height: 120px; }
+.notice { background: var(--note-bg); border: 1px dashed var(--note-line); border-radius: 8px; padding: 12px 14px; }
+.links { display: flex; flex-wrap: wrap; gap: 8px; }
+.links a { text-decoration: none; border: 1.5px solid var(--teal); color: var(--teal); font-weight: 700; border-radius: 6px; padding: 5px 10px; background: var(--surface-1); font-size: 13px; }
+.links a:hover { background: var(--teal-bg); }
+.muted { color: var(--text-secondary); }
+footer { color: var(--text-secondary); font-size: 12px; text-align: center; padding: 16px 20px 20px; }
+footer .team { color: var(--text-primary); }
+@media (max-width: 860px) { .hero { grid-template-columns: 1fr; } .top nav { grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body class="viz-root">
+<div class="hero">
+  <div>
+    <div class="course">MAT3390</div>
+    <div class="subject">NHẬP MÔN TIN SINH HỌC</div>
+    <div class="rule"></div>
+    <div class="tagline">Sinh học dưới góc nhìn dữ liệu và thuật toán</div>
+    <div class="lesson">Đồ án cuối kì.</div>
+    <h1 id="title"></h1>
+    <div class="en" id="subtitle"></div>
+    <div class="team" id="team"></div>
+  </div>
+  <div class="flow" id="flow"></div>
+</div>
+<header class="top"><div class="top-inner">
+  <nav id="nav"></nav>
+  <button id="theme" title="Đổi giao diện sáng/tối" aria-label="Đổi giao diện sáng/tối">◐</button>
+</div></header>
+<main>
+  <section id="tong-quan" data-crumb="Câu hỏi">
+    <h2>Tổng quan</h2>
+    <p class="lede" id="question"></p>
+    <div class="kpis" id="kpis"></div>
+    <div class="card" id="dataset-card" style="margin-top:14px;display:none"><h3>Bộ dữ liệu</h3><dl class="meta" id="dataset"></dl></div>
+  </section>
+
+  <section id="qc" data-crumb="Dữ liệu > QC đọc và gióng hàng">
+    <h2>Chất lượng đọc &amp; gióng hàng</h2>
+    <p class="lede">fastp (lọc Q15, độ dài ≥ 30 nt) → BWA-MEM → GATK MarkDuplicates → samtools stats.</p>
+    <div class="card tbl-wrap"><table id="qc-table"></table></div>
+  </section>
+
+  <section id="bien-the" data-crumb="Thuật toán > Gọi biến thể">
+    <h2>Biến thể</h2>
+    <p class="lede">GATK HaplotypeCaller → bcftools norm (tách đa alen, căn trái) → lọc cứng GATK. “Tất cả” là trước lọc, “PASS” là sau lọc.</p>
+    <div class="grid2">
+      <div class="card tbl-wrap"><h3>Số lượng theo loại</h3><table id="var-table"></table>
+        <p class="muted" style="font-size:12px;margin:8px 0 0">SNP + Indel có thể nhỏ hơn tổng bản ghi: phần chênh là các bản ghi alen <code>*</code> (spanning deletion) sinh ra khi tách vị trí đa alen; bcftools không xếp chúng vào SNP hay Indel.</p></div>
+      <div class="card"><h3>Mật độ biến thể PASS dọc vùng <span class="muted" id="dens-sample"></span></h3><div class="chart" id="density"></div></div>
+    </div>
+  </section>
+
+  <section id="chu-giai" data-crumb="Diễn giải > Chú giải">
+    <h2>Chú giải chức năng (SnpEff)</h2>
+    <p class="lede">Mỗi biến thể PASS được tính theo chú giải nặng nhất (ANN đầu tiên).</p>
+    <div class="grid2">
+      <div class="card"><h3>Mức độ tác động</h3><div class="legend" id="imp-legend"></div><div class="chart" id="impacts"></div></div>
+      <div class="card"><h3>Loại hiệu ứng thường gặp <span class="muted" id="eff-sample"></span></h3><div class="chart" id="effects"></div></div>
+    </div>
+  </section>
+
+  <section id="benchmark" style="display:none" data-crumb="Diễn giải > Đối chuẩn GIAB">
+    <h2>Độ chính xác so với bộ chuẩn vàng GIAB</h2>
+    <p class="lede" id="bench-lede"></p>
+    <div class="card tbl-wrap"><table id="bench-table"></table></div>
+    <div class="note" id="bench-note" style="display:none"></div>
+  </section>
+
+  <section id="tra-cuu" data-crumb="Diễn giải > Bằng chứng từng biến thể">
+    <h2>Tra cứu biến thể &amp; trình duyệt gen</h2>
+    <p class="lede">Nhấp một dòng để mở vị trí đó trong IGV (đọc BAM, VCF đã chú giải<span id="truth-hint"></span>).</p>
+    <div class="card">
+      <div class="filters">
+        <label>Mẫu <select id="f-sample"></select></label>
+        <label>Loại <select id="f-type"><option value="">Tất cả</option><option>SNP</option><option>INDEL</option><option>MNP</option><option value="SPANDEL">* (spanning)</option></select></label>
+        <label>Tác động <select id="f-impact"><option value="">Tất cả</option><option>HIGH</option><option>MODERATE</option><option>LOW</option><option>MODIFIER</option></select></label>
+        <label id="f-giab-wrap" style="display:none">GIAB <select id="f-giab"><option value="">Tất cả</option><option value="TP">TP – đúng</option><option value="FP">FP – dương tính giả</option><option value="NA">Ngoài vùng đánh giá</option><option value="FN">FN – bị bỏ sót</option></select></label>
+        <label>Gen / vị trí <input id="f-q" type="search" placeholder="vd. PROKR2 hoặc 10500000" size="22"></label>
+        <span class="muted" id="f-count" style="margin-left:auto;font-size:13px"></span>
+      </div>
+      <div class="tbl-wrap" style="max-height:440px;overflow:auto"><table class="vt" id="vt"></table></div>
+      <div class="pager"><button id="pg-prev">‹ Trước</button><span id="pg-info"></span><button id="pg-next">Sau ›</button></div>
+    </div>
+    <div class="card" style="margin-top:14px"><div id="igv-box"></div></div>
+  </section>
+
+  <section id="hieu-nang" data-crumb="Tái lập > Hiệu năng">
+    <h2>Thời gian chạy</h2>
+    <p class="lede">Tổng thời gian thực theo tiến trình (cộng mọi tác vụ), từ execution_trace của Nextflow.</p>
+    <div class="card"><div class="chart" id="runtime"></div></div>
+  </section>
+
+  <section id="phien-ban" data-crumb="Tái lập > Phiên bản">
+    <h2>Phiên bản &amp; báo cáo chi tiết</h2>
+    <div class="grid2">
+      <div class="card tbl-wrap"><h3>Phần mềm</h3><table id="ver-table"></table></div>
+      <div class="card"><h3>Báo cáo gốc</h3><div class="links" id="links"></div><dl class="meta" id="prov" style="margin-top:14px"></dl></div>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<div id="tip" role="tooltip"></div>
+
+<script id="data" type="application/json">{"title":"Pipeline gọi biến thể dòng mầm — Dashboard kết quả","team":"Nhóm 09: Nguyễn Khắc Huy · Nguyễn Hữu An · Lê Thái Hùng Anh","samples":[{"id":"SAMPLE_01","fastp":{"raw_reads":533472,"raw_bases":53374665,"raw_q30":0,"gc":49.23,"trim_reads":533472,"trim_q30":0,"retained":100.0,"read_len":99},"flagstat":{"mapped_pct":1.9,"paired_pct":0.17},"dup_pct":38.46,"depth":9.6,"depth_basis":"toàn bộ chr22","mapq":17.4,"error_rate":0.08325981,"insert_size":2208.3,"vcf_all":{"records":71,"snps":67,"indels":4,"others":0,"tstv":3.47},"vcf_pass":{"records":15,"snps":15,"indels":0,"others":0,"tstv":14.0},"impacts":{"HIGH":0,"MODERATE":0,"LOW":0,"MODIFIER":15},"effects":{"upstream_gene_variant":15},"benchmark":[]},{"id":"SAMPLE_02","fastp":{"raw_reads":535442,"raw_bases":53571425,"raw_q30":0,"gc":49.32,"trim_reads":535442,"trim_q30":0,"retained":100.0,"read_len":99},"flagstat":{"mapped_pct":1.84,"paired_pct":0.24},"dup_pct":36.85,"depth":9.6,"depth_basis":"toàn bộ chr22","mapq":18.0,"error_rate":0.08325751,"insert_size":955.2,"vcf_all":{"records":62,"snps":60,"indels":1,"others":0,"tstv":3.62},"vcf_pass":{"records":13,"snps":12,"indels":1,"others":0,"tstv":5.0},"impacts":{"HIGH":1,"MODERATE":0,"LOW":0,"MODIFIER":12},"effects":{"intergenic_region":7,"upstream_gene_variant":5,"frameshift_variant":1},"benchmark":[]},{"id":"SAMPLE_03","fastp":{"raw_reads":374690,"raw_bases":46086870,"raw_q30":91.1,"gc":52.58,"trim_reads":373760,"trim_q30":92.03,"retained":99.75,"read_len":120},"flagstat":{"mapped_pct":96.48,"paired_pct":83.77},"dup_pct":32.44,"depth":489.2,"depth_basis":"toàn bộ chr22","mapq":31.1,"error_rate":0.08547518,"insert_size":781.2,"vcf_all":{"records":530,"snps":468,"indels":53,"others":0,"tstv":2.87},"vcf_pass":{"records":365,"snps":328,"indels":33,"others":0,"tstv":3.21},"impacts":{"HIGH":3,"MODERATE":13,"LOW":6,"MODIFIER":339},"effects":{"upstream_gene_variant":216,"intergenic_region":58,"downstream_gene_variant":26,"5_prime_UTR_variant":19,"intron_variant":17,"missense_variant":13,"synonymous_variant":5,"3_prime_UTR_variant":3,"frameshift_variant":3,"5_prime_UTR_premature_start_codon_gain_variant":1},"benchmark":[]}],"variants":{"SAMPLE_01":[["chr22",15042,"C","T","SNP",135.7,"0/1",5,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-4466G>A","",""],["chr22",15227,"A","G","SNP",122.0,"1/1",5,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-4651T>C","",""],["chr22",17566,"C","T","SNP",64.6,"0/1",6,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3303C>T","",""],["chr22",17567,"C","T","SNP",64.6,"0/1",6,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3302C>T","",""],["chr22",17570,"G","A","SNP",67.6,"0/1",5,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3299G>A","",""],["chr22",23330,"A","G","SNP",328.6,"0/1",23,"CCT8L2","upstream_gene_variant","MODIFIER","c.-2806T>C","",""],["chr22",23331,"G","A","SNP",328.6,"0/1",23,"CCT8L2","upstream_gene_variant","MODIFIER","c.-2807C>T","",""],["chr22",23342,"T","C","SNP",358.6,"0/1",28,"CCT8L2","upstream_gene_variant","MODIFIER","c.-2818A>G","",""],["chr22",23343,"T","C","SNP",358.6,"0/1",28,"CCT8L2","upstream_gene_variant","MODIFIER","c.-2819A>G","",""],["chr22",28006,"A","G","SNP",285.1,"1/1",9,"AP000547.3","upstream_gene_variant","MODIFIER","n.-1879A>G","",""],["chr22",28018,"C","T","SNP",192.6,"0/1",6,"AP000547.3","upstream_gene_variant","MODIFIER","n.-1867C>T","",""],["chr22",28020,"T","C","SNP",192.6,"0/1",6,"AP000547.3","upstream_gene_variant","MODIFIER","n.-1865T>C","",""],["chr22",28026,"T","C","SNP",192.6,"0/1",6,"AP000547.3","upstream_gene_variant","MODIFIER","n.-1859T>C","",""],["chr22",28027,"G","T","SNP",192.6,"0/1",6,"AP000547.3","upstream_gene_variant","MODIFIER","n.-1858G>T","",""],["chr22",28043,"C","T","SNP",45.6,"0/1",4,"AP000547.3","upstream_gene_variant","MODIFIER","n.-1842C>T","",""]],"SAMPLE_02":[["chr22",12902,"C","T","SNP",30.6,"0/1",10,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-2326G>A","",""],["chr22",12912,"G","A","SNP",30.6,"0/1",10,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-2336C>T","",""],["chr22",12938,"G","A","SNP",35.6,"0/1",9,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-2362C>T","",""],["chr22",18556,"C","T","SNP",49.6,"0/1",7,"AP000547.4","upstream_gene_variant","MODIFIER","n.-2313C>T","",""],["chr22",18848,"GGTGGTGGACA","G","INDEL",64.6,"0/1",6,"CCT8L2","frameshift_variant","HIGH","c.1667_*2delTGTCCACCAC","p.Val556fs",""],["chr22",23366,"A","G","SNP",35.5,"1/1",1,"CCT8L2","upstream_gene_variant","MODIFIER","c.-2842T>C","",""],["chr22",38085,"G","A","SNP",112.6,"0/1",5,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.38085G>A","",""],["chr22",38091,"A","T","SNP",193.1,"1/0",5,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.38091A>T","",""],["chr22",38091,"A","G","SNP",193.1,"0/1",5,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.38091A>G","",""],["chr22",38094,"G","A","SNP",193.1,"1/0",5,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.38094G>A","",""],["chr22",38094,"G","T","SNP",193.1,"0/1",5,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.38094G>T","",""],["chr22",38102,"C","T","SNP",112.6,"0/1",5,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.38102C>T","",""],["chr22",38107,"C","T","SNP",112.6,"0/1",5,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.38107C>T","",""]],"SAMPLE_03":[["chr22",5267,"T","C","SNP",606.6,"0/1",20,"KCNMB3P1","downstream_gene_variant","MODIFIER","n.*3784A>G","",""],["chr22",5304,"A","G","SNP",37.6,"0/1",4,"KCNMB3P1","downstream_gene_variant","MODIFIER","n.*3747T>C","",""],["chr22",10225,"C","CCA","INDEL",47.6,"0/1",16,"KCNMB3P1","intron_variant","MODIFIER","n.96+255_96+256insTG","",""],["chr22",10227,"G","C","SNP",146.6,"0/1",19,"KCNMB3P1","intron_variant","MODIFIER","n.96+254C>G","",""],["chr22",10230,"TAC","T","INDEL",79.6,"0/1",16,"KCNMB3P1","intron_variant","MODIFIER","n.96+249_96+250delGT","",""],["chr22",10231,"A","*","SPANDEL",352.0,"1/0",17,"","","","","",""],["chr22",10231,"A","C","SNP",352.0,"0/1",17,"KCNMB3P1","intron_variant","MODIFIER","n.96+250T>G","",""],["chr22",10232,"C","*","SPANDEL",273.0,"1/0",15,"","","","","",""],["chr22",10232,"C","T","SNP",273.0,"0/1",15,"KCNMB3P1","intron_variant","MODIFIER","n.96+249G>A","",""],["chr22",10243,"T","C","SNP",396.1,"0/1",14,"KCNMB3P1","intron_variant","MODIFIER","n.96+238A>G","",""],["chr22",10249,"T","A","SNP",40.6,"0/1",14,"KCNMB3P1","intron_variant","MODIFIER","n.96+232A>T","",""],["chr22",10252,"G","A","SNP",91.4,"0/1",12,"KCNMB3P1","intron_variant","MODIFIER","n.96+229C>T","",""],["chr22",10258,"C","T","SNP",85.6,"0/1",14,"KCNMB3P1","intron_variant","MODIFIER","n.96+223G>A","",""],["chr22",10259,"G","A","SNP",397.6,"0/1",15,"KCNMB3P1","intron_variant","MODIFIER","n.96+222C>T","",""],["chr22",10260,"T","A","SNP",37.6,"0/1",15,"KCNMB3P1","intron_variant","MODIFIER","n.96+221A>T","",""],["chr22",10271,"A","G","SNP",246.6,"0/1",17,"KCNMB3P1","intron_variant","MODIFIER","n.96+210T>C","",""],["chr22",10290,"T","C","SNP",192.6,"0/1",23,"KCNMB3P1","intron_variant","MODIFIER","n.96+191A>G","",""],["chr22",10291,"A","G","SNP",598.6,"0/1",23,"KCNMB3P1","intron_variant","MODIFIER","n.96+190T>C","",""],["chr22",10295,"A","G","SNP",734.6,"0/1",24,"KCNMB3P1","intron_variant","MODIFIER","n.96+186T>C","",""],["chr22",10301,"A","G","SNP",1003.0,"1/1",27,"KCNMB3P1","intron_variant","MODIFIER","n.96+180T>C","",""],["chr22",10312,"T","C","SNP",166.6,"0/1",27,"KCNMB3P1","intron_variant","MODIFIER","n.96+169A>G","",""],["chr22",12860,"G","GTTTCACCA","INDEL",595.4,"1/1",16,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-2285_-2284insTGGTGAAA","",""],["chr22",12874,"C","G","SNP",1912.1,"1/1",43,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-2298G>C","",""],["chr22",12880,"C","G","SNP",1832.1,"1/0",52,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-2304G>C","",""],["chr22",12880,"C","A","SNP",1832.1,"0/1",52,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-2304G>T","",""],["chr22",12895,"A","G","SNP",982.6,"0/1",87,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-2319T>C","",""],["chr22",12907,"A","G","SNP",282.6,"0/1",99,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-2331T>C","",""],["chr22",12911,"T","C","SNP",611.6,"0/1",107,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-2335A>G","",""],["chr22",13520,"A","G","SNP",395.6,"0/1",37,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-2944T>C","",""],["chr22",13524,"A","G","SNP",195.6,"0/1",35,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-2948T>C","",""],["chr22",13532,"C","A","SNP",1456.1,"1/1",34,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-2956G>T","",""],["chr22",13544,"T","C","SNP",568.6,"0/1",31,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-2968A>G","",""],["chr22",13564,"T","C","SNP",336.8,"0/1",24,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-2988A>G","",""],["chr22",13565,"G","A","SNP",190.6,"0/1",22,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-2989C>T","",""],["chr22",13566,"A","G","SNP",856.1,"1/1",21,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-2990T>C","",""],["chr22",13573,"A","C","SNP",781.1,"1/1",18,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-2997T>G","",""],["chr22",13575,"G","C","SNP",660.2,"0/1",18,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-2999C>G","",""],["chr22",13576,"G","A","SNP",67.6,"0/1",20,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-3000C>T","",""],["chr22",13580,"C","G","SNP",44.6,"0/1",21,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-3004G>C","",""],["chr22",13584,"T","TA","INDEL",106.6,"0/1",22,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-3009_-3008insT","",""],["chr22",13590,"T","C","SNP",92.6,"0/1",25,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-3014A>G","",""],["chr22",13605,"A","G","SNP",337.6,"0/1",26,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-3029T>C","",""],["chr22",13608,"C","T","SNP",52.6,"0/1",25,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-3032G>A","",""],["chr22",13609,"A","G","SNP",404.6,"0/1",21,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-3033T>C","",""],["chr22",13617,"A","G","SNP",100.1,"0/1",23,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-3041T>C","",""],["chr22",13618,"C","G","SNP",267.1,"0/1",20,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-3042G>C","",""],["chr22",13620,"T","C","SNP",170.6,"0/1",21,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-3044A>G","",""],["chr22",13628,"G","A","SNP",209.6,"0/1",29,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-3052C>T","",""],["chr22",13641,"G","A","SNP",58.8,"0/1",7,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-3065C>T","",""],["chr22",13652,"G","A","SNP",61.6,"0/1",7,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-3076C>T","",""],["chr22",13658,"A","G","SNP",151.6,"0/1",7,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-3082T>C","",""],["chr22",13680,"T","A","SNP",142.4,"0/1",8,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-3104A>T","",""],["chr22",13684,"G","C","SNP",38.2,"0/1",8,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-3108C>G","",""],["chr22",13973,"A","G","SNP",224.0,"0/1",40,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-3397T>C","",""],["chr22",13987,"G","A","SNP",172.6,"0/1",28,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-3411C>T","",""],["chr22",13996,"C","T","SNP",126.6,"0/1",26,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-3420G>A","",""],["chr22",14004,"G","A","SNP",180.6,"0/1",26,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-3428C>T","",""],["chr22",14020,"T","C","SNP",65.6,"0/1",24,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-3444A>G","",""],["chr22",14026,"T","C","SNP",202.6,"0/1",17,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-3450A>G","",""],["chr22",14035,"T","G","SNP",414.1,"1/1",10,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-3459A>C","",""],["chr22",14036,"T","C","SNP",414.1,"1/1",10,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-3460A>G","",""],["chr22",14047,"A","G","SNP",256.0,"1/1",6,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-3471T>C","",""],["chr22",14448,"T","C","SNP",1621.2,"1/1",40,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-3872A>G","",""],["chr22",14461,"T","C","SNP",1285.6,"0/1",45,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-3885A>G","",""],["chr22",14470,"T","C","SNP",826.6,"0/1",46,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-3894A>G","",""],["chr22",14477,"T","C","SNP",1083.6,"0/1",47,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-3901A>G","",""],["chr22",14502,"T","C","SNP",280.6,"0/1",47,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-3926A>G","",""],["chr22",14509,"C","A","SNP",190.6,"0/1",47,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-3933G>T","",""],["chr22",14520,"CCCGT","C","INDEL",1557.0,"1/1",40,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-3948_-3945delACGG","",""],["chr22",14548,"AG","A","INDEL",97.6,"0/1",25,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-3973delC","",""],["chr22",14570,"A","G","SNP",925.0,"1/0",28,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-3994T>C","",""],["chr22",14570,"A","*","SPANDEL",925.0,"0/1",28,"","","","","",""],["chr22",14571,"G","C","SNP",914.6,"0/1",28,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-3995C>G","",""],["chr22",14579,"A","G","SNP",521.1,"1/1",13,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-4003T>C","",""],["chr22",14623,"T","C","SNP",182.6,"0/1",8,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-4047A>G","",""],["chr22",14628,"G","A","SNP",134.6,"0/1",9,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-4052C>T","",""],["chr22",14656,"A","G","SNP",181.1,"1/1",9,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-4080T>C","",""],["chr22",14660,"G","C","SNP",256.0,"1/1",6,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-4084C>G","",""],["chr22",14668,"T","C","SNP",256.0,"1/1",6,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-4092A>G","",""],["chr22",14685,"G","T","SNP",154.7,"0/1",6,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-4109C>A","",""],["chr22",15053,"A","C","SNP",1207.1,"1/0",26,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-4477T>G","",""],["chr22",15053,"A","T","SNP",1207.1,"0/1",26,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-4477T>A","",""],["chr22",15058,"C","T","SNP",175.6,"0/1",29,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-4482G>A","",""],["chr22",15059,"A","G","SNP",175.6,"0/1",29,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-4483T>C","",""],["chr22",15062,"C","T","SNP",758.6,"0/1",29,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-4486G>A","",""],["chr22",15070,"T","C","SNP",233.6,"0/1",31,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-4494A>G","",""],["chr22",15114,"T","C","SNP",95.6,"0/1",27,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-4538A>G","",""],["chr22",15117,"A","G","SNP",88.6,"0/1",28,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-4541T>C","",""],["chr22",15148,"T","C","SNP",67.6,"0/1",5,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-4572A>G","",""],["chr22",15192,"A","G","SNP",6080.1,"1/1",165,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-4616T>C","",""],["chr22",15213,"A","G","SNP",171.6,"0/1",81,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-4637T>C","",""],["chr22",15219,"T","C","SNP",854.6,"0/1",45,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-4643A>G","",""],["chr22",15220,"G","A","SNP",828.6,"0/1",44,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-4644C>T","",""],["chr22",15227,"A","G","SNP",548.6,"0/1",33,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-4651T>C","",""],["chr22",15492,"T","G","SNP",49.6,"0/1",9,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-4916A>C","",""],["chr22",15501,"A","G","SNP",678.1,"1/1",17,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-4925T>C","",""],["chr22",15506,"A","G","SNP",371.6,"0/1",28,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-4930T>C","",""],["chr22",15521,"G","A","SNP",128.6,"0/1",54,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-4945C>T","",""],["chr22",15532,"T","C","SNP",437.6,"0/1",53,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-4956A>G","",""],["chr22",15536,"C","T","SNP",1902.0,"1/1",57,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-4960G>A","",""],["chr22",15537,"T","C","SNP",257.6,"0/1",58,"KCNMB3P1","upstream_gene_variant","MODIFIER","n.-4961A>G","",""],["chr22",16930,"G","A","SNP",37.6,"0/1",15,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3939G>A","",""],["chr22",16932,"T","C","SNP",128.6,"0/1",15,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3937T>C","",""],["chr22",16940,"T","G","SNP",85.6,"0/1",12,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3929T>G","",""],["chr22",16941,"G","A","SNP",40.6,"0/1",14,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3928G>A","",""],["chr22",16949,"G","A","SNP",40.6,"0/1",14,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3920G>A","",""],["chr22",16950,"C","T","SNP",43.6,"0/1",13,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3919C>T","",""],["chr22",16967,"C","T","SNP",49.6,"0/1",11,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3902C>T","",""],["chr22",16970,"C","T","SNP",58.6,"0/1",8,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3899C>T","",""],["chr22",16971,"A","G","SNP",58.6,"0/1",8,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3898A>G","",""],["chr22",16973,"C","G","SNP",58.6,"0/1",8,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3896C>G","",""],["chr22",16977,"T","C","SNP",58.6,"0/1",8,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3892T>C","",""],["chr22",16978,"C","T","SNP",58.6,"0/1",8,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3891C>T","",""],["chr22",16980,"G","A","SNP",58.6,"0/1",8,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3889G>A","",""],["chr22",16995,"T","C","SNP",61.6,"0/1",7,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3874T>C","",""],["chr22",17001,"CTGGGTT","C","INDEL",64.6,"0/1",6,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3867_-3862delTGGGTT","",""],["chr22",17511,"C","T","SNP",71.6,"0/1",19,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3358C>T","",""],["chr22",17515,"C","T","SNP",143.6,"0/1",21,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3354C>T","",""],["chr22",17521,"C","A","SNP",528.1,"1/1",13,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3348C>A","",""],["chr22",17530,"T","C","SNP",235.2,"0/1",9,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3339T>C","",""],["chr22",17531,"G","A","SNP",94.6,"0/1",11,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3338G>A","",""],["chr22",17535,"G","T","SNP",43.6,"0/1",13,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3334G>T","",""],["chr22",17538,"C","T","SNP",184.6,"0/1",11,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3331C>T","",""],["chr22",17540,"A","G","SNP",97.6,"0/1",10,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3329A>G","",""],["chr22",17546,"G","A","SNP",43.6,"0/1",13,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3323G>A","",""],["chr22",17551,"A","G","SNP",178.6,"0/1",13,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3318A>G","",""],["chr22",17561,"A","T","SNP",172.6,"0/1",15,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3308A>T","",""],["chr22",17569,"C","T","SNP",34.6,"0/1",16,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3300C>T","",""],["chr22",17570,"G","A","SNP",79.6,"0/1",16,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3299G>A","",""],["chr22",17596,"T","C","SNP",176.6,"0/1",14,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3273T>C","",""],["chr22",17600,"T","C","SNP",230.0,"0/1",12,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3269T>C","",""],["chr22",17605,"T","A","SNP",37.6,"0/1",15,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3264T>A","",""],["chr22",17606,"G","A","SNP",172.6,"0/1",15,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3263G>A","",""],["chr22",17608,"C","T","SNP",127.6,"0/1",15,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3261C>T","",""],["chr22",17609,"A","G","SNP",350.6,"0/1",16,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3260A>G","",""],["chr22",17623,"C","A","SNP",67.6,"0/1",20,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3246C>A","",""],["chr22",17627,"C","A","SNP",68.6,"0/1",20,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3242C>A","",""],["chr22",17632,"A","C","SNP",506.1,"1/0",18,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3237A>C","",""],["chr22",17632,"A","T","SNP",506.1,"0/1",18,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3237A>T","",""],["chr22",17633,"G","A","SNP",207.6,"0/1",20,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3236G>A","",""],["chr22",17649,"G","A","SNP",6100.1,"1/1",139,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3220G>A","",""],["chr22",17655,"G","A","SNP",1055.6,"0/1",83,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3214G>A","",""],["chr22",17664,"T","C","SNP",664.6,"0/1",46,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3205T>C","",""],["chr22",17665,"G","A","SNP",133.6,"0/1",50,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3204G>A","",""],["chr22",17672,"G","A","SNP",208.6,"0/1",31,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3197G>A","",""],["chr22",17680,"C","T","SNP",55.6,"0/1",24,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3189C>T","",""],["chr22",17681,"G","A","SNP",404.6,"0/1",25,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3188G>A","",""],["chr22",17689,"A","G","SNP",747.6,"0/1",25,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3180A>G","",""],["chr22",17694,"T","C","SNP",552.6,"0/1",21,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3175T>C","",""],["chr22",17695,"A","G","SNP",388.6,"0/1",22,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3174A>G","",""],["chr22",17696,"T","C","SNP",95.6,"0/1",24,"AP000547.4","upstream_gene_variant","MODIFIER","n.-3173T>C","",""],["chr22",18309,"G","T","SNP",880.1,"1/1",22,"AP000547.4","upstream_gene_variant","MODIFIER","n.-2560G>T","",""],["chr22",18311,"T","G","SNP",880.1,"1/1",22,"AP000547.4","upstream_gene_variant","MODIFIER","n.-2558T>G","",""],["chr22",18336,"G","A","SNP",157.6,"0/1",5,"AP000547.4","upstream_gene_variant","MODIFIER","n.-2533G>A","",""],["chr22",18337,"G","A","SNP",115.7,"0/1",4,"AP000547.4","upstream_gene_variant","MODIFIER","n.-2532G>A","",""],["chr22",18341,"C","G","SNP",67.6,"0/1",5,"AP000547.4","upstream_gene_variant","MODIFIER","n.-2528C>G","",""],["chr22",18361,"A","G","SNP",157.6,"0/1",5,"AP000547.4","upstream_gene_variant","MODIFIER","n.-2508A>G","",""],["chr22",18372,"T","G","SNP",106.1,"1/0",5,"AP000547.4","upstream_gene_variant","MODIFIER","n.-2497T>G","",""],["chr22",18372,"T","A","SNP",106.1,"0/1",5,"AP000547.4","upstream_gene_variant","MODIFIER","n.-2497T>A","",""],["chr22",18381,"T","C","SNP",173.6,"0/1",6,"AP000547.4","upstream_gene_variant","MODIFIER","n.-2488T>C","",""],["chr22",18382,"G","A","SNP",74.6,"0/1",6,"AP000547.4","upstream_gene_variant","MODIFIER","n.-2487G>A","",""],["chr22",18842,"A","G","SNP",294.6,"0/1",29,"CCT8L2","3_prime_UTR_variant","MODIFIER","c.*9T>C","",""],["chr22",18845,"C","T","SNP",211.6,"0/1",32,"CCT8L2","3_prime_UTR_variant","MODIFIER","c.*6G>A","",""],["chr22",18846,"A","G","SNP",332.6,"0/1",31,"CCT8L2","3_prime_UTR_variant","MODIFIER","c.*5T>C","",""],["chr22",18853,"T","C","SNP",257.6,"0/1",28,"CCT8L2","missense_variant","MODERATE","c.1672A>G","p.Thr558Ala",""],["chr22",18855,"G","C","SNP",362.9,"0/1",23,"CCT8L2","missense_variant","MODERATE","c.1670C>G","p.Ser557Cys",""],["chr22",18856,"A","G","SNP",319.8,"0/1",24,"CCT8L2","missense_variant","MODERATE","c.1669T>C","p.Ser557Pro",""],["chr22",18865,"G","A","SNP",901.6,"0/1",32,"CCT8L2","synonymous_variant","LOW","c.1660C>T","p.Leu554Leu",""],["chr22",18877,"C","T","SNP",165.6,"0/1",35,"CCT8L2","missense_variant","MODERATE","c.1648G>A","p.Glu550Lys",""],["chr22",18878,"A","G","SNP",165.6,"0/1",35,"CCT8L2","synonymous_variant","LOW","c.1647T>C","p.Pro549Pro",""],["chr22",18900,"A","G","SNP",209.6,"0/1",21,"CCT8L2","missense_variant","MODERATE","c.1625T>C","p.Met542Thr",""],["chr22",18901,"T","C","SNP",133.6,"0/1",13,"CCT8L2","missense_variant","MODERATE","c.1624A>G","p.Met542Val",""],["chr22",18953,"GGTGCCTGGGC","G","INDEL",391.0,"1/1",9,"CCT8L2","frameshift_variant","HIGH","c.1562_1571delGCCCAGGCAC","p.Gly521fs",""],["chr22",18970,"AGTCACTAT","A","INDEL",292.0,"1/1",7,"CCT8L2","frameshift_variant","HIGH","c.1547_1554delATAGTGAC","p.His516fs",""],["chr22",20468,"A","C","SNP",259.1,"1/0",9,"CCT8L2","synonymous_variant","LOW","c.57T>G","p.Pro19Pro",""],["chr22",20468,"A","T","SNP",259.1,"0/1",9,"CCT8L2","synonymous_variant","LOW","c.57T>A","p.Pro19Pro",""],["chr22",20474,"A","ACC","INDEL",165.6,"0/1",11,"CCT8L2","frameshift_variant","HIGH","c.50_51insGG","p.His17fs",""],["chr22",20475,"T","C","SNP",91.6,"0/1",12,"CCT8L2","missense_variant","MODERATE","c.50A>G","p.His17Arg",""],["chr22",20483,"G","A","SNP",49.6,"0/1",11,"CCT8L2","synonymous_variant","LOW","c.42C>T","p.Ser14Ser",""],["chr22",20502,"G","A","SNP",94.2,"0/1",11,"CCT8L2","missense_variant","MODERATE","c.23C>T","p.Thr8Ile",""],["chr22",20503,"T","C","SNP",441.6,"0/1",13,"CCT8L2","missense_variant","MODERATE","c.22A>G","p.Thr8Ala",""],["chr22",20507,"T","C","SNP",437.6,"0/1",15,"CCT8L2","missense_variant","MODERATE","c.18A>G","p.Ile6Met",""],["chr22",20509,"T","G","SNP",34.6,"0/1",16,"CCT8L2","missense_variant","MODERATE","c.16A>C","p.Ile6Leu",""],["chr22",20511,"G","C","SNP",34.6,"0/1",16,"CCT8L2","missense_variant","MODERATE","c.14C>G","p.Thr5Ser",""],["chr22",20523,"C","T","SNP",52.6,"0/1",25,"CCT8L2","missense_variant","MODERATE","c.2G>A","p.Arg1Lys",""],["chr22",20525,"C","T","SNP",52.6,"0/1",25,"CCT8L2","5_prime_UTR_variant","MODIFIER","c.-1G>A","",""],["chr22",20537,"C","T","SNP",226.6,"0/1",27,"CCT8L2","5_prime_UTR_variant","MODIFIER","c.-13G>A","",""],["chr22",20543,"A","T","SNP",946.1,"1/0",23,"CCT8L2","5_prime_UTR_variant","MODIFIER","c.-19T>A","",""],["chr22",20543,"A","G","SNP",946.1,"0/1",23,"CCT8L2","5_prime_UTR_variant","MODIFIER","c.-19T>C","",""],["chr22",20548,"T","C","SNP",265.6,"0/1",29,"CCT8L2","5_prime_UTR_variant","MODIFIER","c.-24A>G","",""],["chr22",20549,"G","A","SNP",130.6,"0/1",29,"CCT8L2","5_prime_UTR_variant","MODIFIER","c.-25C>T","",""],["chr22",20552,"C","T","SNP",220.6,"0/1",29,"CCT8L2","5_prime_UTR_variant","MODIFIER","c.-28G>A","",""],["chr22",20553,"G","A","SNP",175.6,"0/1",29,"CCT8L2","5_prime_UTR_premature_start_codon_gain_variant","LOW","c.-29C>T","",""],["chr22",20561,"G","A","SNP",222.6,"0/1",28,"CCT8L2","5_prime_UTR_variant","MODIFIER","c.-37C>T","",""],["chr22",20562,"C","G","SNP",367.6,"0/1",25,"CCT8L2","5_prime_UTR_variant","MODIFIER","c.-38G>C","",""],["chr22",20563,"G","A","SNP",119.6,"0/1",32,"CCT8L2","5_prime_UTR_variant","MODIFIER","c.-39C>T","",""],["chr22",20565,"A","G","SNP",394.6,"0/1",31,"CCT8L2","5_prime_UTR_variant","MODIFIER","c.-41T>C","",""],["chr22",20572,"G","A","SNP",568.6,"0/1",33,"CCT8L2","5_prime_UTR_variant","MODIFIER","c.-48C>T","",""],["chr22",20576,"C","T","SNP",103.6,"0/1",38,"CCT8L2","5_prime_UTR_variant","MODIFIER","c.-52G>A","",""],["chr22",20582,"T","C","SNP",1059.0,"0/1",35,"CCT8L2","5_prime_UTR_variant","MODIFIER","c.-58A>G","",""],["chr22",20585,"A","G","SNP",393.0,"0/1",33,"CCT8L2","5_prime_UTR_variant","MODIFIER","c.-61T>C","",""],["chr22",20602,"A","G","SNP",14484.1,"1/1",357,"CCT8L2","5_prime_UTR_variant","MODIFIER","c.-78T>C","",""],["chr22",20606,"C","T","SNP",773.6,"0/1",287,"CCT8L2","5_prime_UTR_variant","MODIFIER","c.-82G>A","",""],["chr22",20616,"T","C","SNP",3189.6,"0/1",264,"CCT8L2","5_prime_UTR_variant","MODIFIER","c.-92A>G","",""],["chr22",20624,"G","A","SNP",931.6,"0/1",233,"CCT8L2","5_prime_UTR_variant","MODIFIER","c.-100C>T","",""],["chr22",23167,"G","A","SNP",35.5,"1/1",1,"CCT8L2","upstream_gene_variant","MODIFIER","c.-2643C>T","",""],["chr22",23517,"ATGGTT","A","INDEL",277.6,"0/1",11,"CCT8L2","upstream_gene_variant","MODIFIER","c.-2998_-2994delAACCA","",""],["chr22",23525,"CCAGGT","C","INDEL",317.6,"0/1",13,"CCT8L2","upstream_gene_variant","MODIFIER","c.-3006_-3002delACCTG","",""],["chr22",23532,"A","G","SNP",338.6,"0/1",14,"CCT8L2","upstream_gene_variant","MODIFIER","c.-3008T>C","",""],["chr22",23538,"A","G","SNP",70.6,"0/1",17,"CCT8L2","upstream_gene_variant","MODIFIER","c.-3014T>C","",""],["chr22",23547,"G","A","SNP",221.6,"0/1",21,"CCT8L2","upstream_gene_variant","MODIFIER","c.-3023C>T","",""],["chr22",23553,"A","G","SNP",72.6,"0/1",27,"CCT8L2","upstream_gene_variant","MODIFIER","c.-3029T>C","",""],["chr22",23560,"C","T","SNP",247.6,"0/1",28,"CCT8L2","upstream_gene_variant","MODIFIER","c.-3036G>A","",""],["chr22",23561,"G","A","SNP",114.6,"0/1",28,"CCT8L2","upstream_gene_variant","MODIFIER","c.-3037C>T","",""],["chr22",23570,"G","A","SNP",177.6,"0/1",33,"CCT8L2","upstream_gene_variant","MODIFIER","c.-3046C>T","",""],["chr22",24552,"A","G","SNP",98.6,"0/1",4,"CCT8L2","upstream_gene_variant","MODIFIER","c.-4028T>C","",""],["chr22",24620,"T","C","SNP",138.6,"0/1",15,"CCT8L2","upstream_gene_variant","MODIFIER","c.-4096A>G","",""],["chr22",24646,"AC","A","INDEL",59.6,"0/1",6,"CCT8L2","upstream_gene_variant","MODIFIER","c.-4123delG","",""],["chr22",24716,"A","G","SNP",905.6,"0/1",34,"CCT8L2","upstream_gene_variant","MODIFIER","c.-4192T>C","",""],["chr22",24731,"A","G","SNP",287.6,"0/1",41,"CCT8L2","upstream_gene_variant","MODIFIER","c.-4207T>C","",""],["chr22",24748,"G","T","SNP",2120.1,"1/1",49,"CCT8L2","upstream_gene_variant","MODIFIER","c.-4224C>A","",""],["chr22",24757,"C","T","SNP",310.6,"0/1",47,"CCT8L2","upstream_gene_variant","MODIFIER","c.-4233G>A","",""],["chr22",24770,"CA","C","INDEL",1989.0,"1/1",47,"CCT8L2","upstream_gene_variant","MODIFIER","c.-4247delT","",""],["chr22",26252,"T","A","SNP",78.3,"1/1",2,"AP000547.3","upstream_gene_variant","MODIFIER","n.-3633T>A","",""],["chr22",26934,"C","T","SNP",129.6,"0/1",32,"AP000547.3","upstream_gene_variant","MODIFIER","n.-2951C>T","",""],["chr22",26939,"C","T","SNP",1029.1,"1/1",24,"AP000547.3","upstream_gene_variant","MODIFIER","n.-2946C>T","",""],["chr22",26940,"T","C","SNP",251.6,"0/1",22,"AP000547.3","upstream_gene_variant","MODIFIER","n.-2945T>C","",""],["chr22",26941,"G","A","SNP",83.6,"0/1",23,"AP000547.3","upstream_gene_variant","MODIFIER","n.-2944G>A","",""],["chr22",26954,"C","A","SNP",64.6,"0/1",21,"AP000547.3","upstream_gene_variant","MODIFIER","n.-2931C>A","",""],["chr22",26965,"T","G","SNP",702.1,"1/0",14,"AP000547.3","upstream_gene_variant","MODIFIER","n.-2920T>G","",""],["chr22",26965,"T","A","SNP",702.1,"0/1",14,"AP000547.3","upstream_gene_variant","MODIFIER","n.-2920T>A","",""],["chr22",26967,"A","G","SNP",637.1,"1/1",16,"AP000547.3","upstream_gene_variant","MODIFIER","n.-2918A>G","",""],["chr22",26975,"A","G","SNP",127.6,"0/1",15,"AP000547.3","upstream_gene_variant","MODIFIER","n.-2910A>G","",""],["chr22",26986,"T","C","SNP",364.6,"0/1",11,"AP000547.3","upstream_gene_variant","MODIFIER","n.-2899T>C","",""],["chr22",26993,"T","C","SNP",49.6,"0/1",11,"AP000547.3","upstream_gene_variant","MODIFIER","n.-2892T>C","",""],["chr22",26995,"C","CCA","INDEL",49.6,"0/1",11,"AP000547.3","upstream_gene_variant","MODIFIER","n.-2890_-2889insCA","",""],["chr22",26997,"GAA","G","INDEL",94.5,"0/1",11,"AP000547.3","upstream_gene_variant","MODIFIER","n.-2887_-2886delAA","",""],["chr22",27012,"C","CA","INDEL",358.6,"0/1",13,"AP000547.3","upstream_gene_variant","MODIFIER","n.-2873_-2872insA","",""],["chr22",27013,"G","A","SNP",133.6,"0/1",13,"AP000547.3","upstream_gene_variant","MODIFIER","n.-2872G>A","",""],["chr22",27014,"G","GC","INDEL",361.6,"0/1",12,"AP000547.3","upstream_gene_variant","MODIFIER","n.-2871_-2870insC","",""],["chr22",27017,"GCC","G","INDEL",241.6,"0/1",7,"AP000547.3","upstream_gene_variant","MODIFIER","n.-2867_-2866delCC","",""],["chr22",27023,"T","C","SNP",211.0,"1/1",5,"AP000547.3","upstream_gene_variant","MODIFIER","n.-2862T>C","",""],["chr22",27068,"A","G","SNP",40.6,"0/1",14,"AP000547.3","upstream_gene_variant","MODIFIER","n.-2817A>G","",""],["chr22",27070,"C","T","SNP",544.6,"0/1",19,"AP000547.3","upstream_gene_variant","MODIFIER","n.-2815C>T","",""],["chr22",27078,"T","C","SNP",1389.6,"0/1",41,"AP000547.3","upstream_gene_variant","MODIFIER","n.-2807T>C","",""],["chr22",27106,"A","G","SNP",1109.6,"0/1",87,"AP000547.3","upstream_gene_variant","MODIFIER","n.-2779A>G","",""],["chr22",27117,"T","C","SNP",1322.6,"0/1",87,"AP000547.3","upstream_gene_variant","MODIFIER","n.-2768T>C","",""],["chr22",27118,"A","G","SNP",1117.6,"0/1",84,"AP000547.3","upstream_gene_variant","MODIFIER","n.-2767A>G","",""],["chr22",27596,"A","G","SNP",38.6,"0/1",5,"AP000547.3","upstream_gene_variant","MODIFIER","n.-2289A>G","",""],["chr22",27629,"C","CAG","INDEL",64.6,"0/1",6,"AP000547.3","upstream_gene_variant","MODIFIER","n.-2256_-2255insAG","",""],["chr22",27636,"C","T","SNP",106.6,"0/1",7,"AP000547.3","upstream_gene_variant","MODIFIER","n.-2249C>T","",""],["chr22",27637,"T","G","SNP",207.0,"0/1",6,"AP000547.3","upstream_gene_variant","MODIFIER","n.-2248T>G","",""],["chr22",27639,"T","C","SNP",221.6,"0/1",7,"AP000547.3","upstream_gene_variant","MODIFIER","n.-2246T>C","",""],["chr22",27641,"A","G","SNP",61.6,"0/1",7,"AP000547.3","upstream_gene_variant","MODIFIER","n.-2244A>G","",""],["chr22",27645,"C","T","SNP",56.6,"0/1",7,"AP000547.3","upstream_gene_variant","MODIFIER","n.-2240C>T","",""],["chr22",27647,"T","G","SNP",277.1,"1/1",6,"AP000547.3","upstream_gene_variant","MODIFIER","n.-2238T>G","",""],["chr22",28071,"T","C","SNP",157.6,"0/1",5,"AP000547.3","upstream_gene_variant","MODIFIER","n.-1814T>C","",""],["chr22",28133,"T","A","SNP",50.6,"0/1",12,"AP000547.3","upstream_gene_variant","MODIFIER","n.-1752T>A","",""],["chr22",28146,"C","T","SNP",88.6,"0/1",12,"AP000547.3","upstream_gene_variant","MODIFIER","n.-1739C>T","",""],["chr22",28151,"G","T","SNP",1120.1,"1/1",26,"AP000547.3","upstream_gene_variant","MODIFIER","n.-1734G>T","",""],["chr22",28168,"C","G","SNP",2188.1,"1/1",51,"AP000547.3","upstream_gene_variant","MODIFIER","n.-1717C>G","",""],["chr22",28177,"C","T","SNP",314.6,"0/1",63,"AP000547.3","upstream_gene_variant","MODIFIER","n.-1708C>T","",""],["chr22",28201,"G","A","SNP",1201.6,"0/1",64,"AP000547.3","upstream_gene_variant","MODIFIER","n.-1684G>A","",""],["chr22",28209,"T","C","SNP",396.6,"0/1",60,"AP000547.3","upstream_gene_variant","MODIFIER","n.-1676T>C","",""],["chr22",28479,"C","G","SNP",8439.1,"1/1",192,"AP000547.3","upstream_gene_variant","MODIFIER","n.-1406C>G","",""],["chr22",28490,"A","T","SNP",10663.1,"1/1",238,"AP000547.3","upstream_gene_variant","MODIFIER","n.-1395A>T","",""],["chr22",28498,"C","T","SNP",11501.1,"1/1",262,"AP000547.3","upstream_gene_variant","MODIFIER","n.-1387C>T","",""],["chr22",28518,"G","A","SNP",2867.6,"0/1",275,"AP000547.3","upstream_gene_variant","MODIFIER","n.-1367G>A","",""],["chr22",28538,"A","G","SNP",9778.1,"1/1",253,"AP000547.3","upstream_gene_variant","MODIFIER","n.-1347A>G","",""],["chr22",28541,"T","C","SNP",8157.0,"1/1",214,"AP000547.3","upstream_gene_variant","MODIFIER","n.-1344T>C","",""],["chr22",28546,"G","C","SNP",9198.8,"1/1",207,"AP000547.3","upstream_gene_variant","MODIFIER","n.-1339G>C","",""],["chr22",28547,"C","T","SNP",1167.6,"0/1",200,"AP000547.3","upstream_gene_variant","MODIFIER","n.-1338C>T","",""],["chr22",28548,"A","G","SNP",3982.6,"0/1",202,"AP000547.3","upstream_gene_variant","MODIFIER","n.-1337A>G","",""],["chr22",28560,"C","T","SNP",8212.0,"1/1",198,"AP000547.3","upstream_gene_variant","MODIFIER","n.-1325C>T","",""],["chr22",28567,"C","T","SNP",9029.5,"1/1",204,"AP000547.3","upstream_gene_variant","MODIFIER","n.-1318C>T","",""],["chr22",28583,"A","G","SNP",7248.1,"1/1",198,"AP000547.3","upstream_gene_variant","MODIFIER","n.-1302A>G","",""],["chr22",28594,"G","T","SNP",2042.6,"0/1",173,"AP000547.3","upstream_gene_variant","MODIFIER","n.-1291G>T","",""],["chr22",28639,"G","C","SNP",94.6,"0/1",11,"AP000547.3","upstream_gene_variant","MODIFIER","n.-1246G>C","",""],["chr22",28642,"T","G","SNP",94.6,"0/1",11,"AP000547.3","upstream_gene_variant","MODIFIER","n.-1243T>G","",""],["chr22",28643,"T","C","SNP",94.6,"0/1",11,"AP000547.3","upstream_gene_variant","MODIFIER","n.-1242T>C","",""],["chr22",28650,"T","C","SNP",103.6,"0/1",8,"AP000547.3","upstream_gene_variant","MODIFIER","n.-1235T>C","",""],["chr22",28667,"T","C","SNP",278.6,"0/1",29,"AP000547.3","upstream_gene_variant","MODIFIER","n.-1218T>C","",""],["chr22",31325,"CAT","C","INDEL",241.6,"0/1",7,"AP000547.3","downstream_gene_variant","MODIFIER","n.*1137_*1138delAT","",""],["chr22",31327,"T","TGGG","INDEL",241.6,"0/1",7,"AP000547.3","downstream_gene_variant","MODIFIER","n.*1138_*1139insGGG","",""],["chr22",31386,"T","G","SNP",506.6,"0/1",15,"AP000547.3","downstream_gene_variant","MODIFIER","n.*1197T>G","",""],["chr22",31387,"T","G","SNP",506.6,"0/1",15,"AP000547.3","downstream_gene_variant","MODIFIER","n.*1198T>G","",""],["chr22",31453,"A","T","SNP",375.2,"1/1",21,"AP000547.3","downstream_gene_variant","MODIFIER","n.*1264A>T","",""],["chr22",31946,"T","G","SNP",50814.6,"0/1",2108,"AP000547.3","downstream_gene_variant","MODIFIER","n.*1757T>G","",""],["chr22",31962,"T","G","SNP",60523.6,"0/1",2617,"AP000547.3","downstream_gene_variant","MODIFIER","n.*1773T>G","",""],["chr22",31989,"A","AGCAGCG","INDEL",55896.6,"0/1",3502,"AP000547.3","downstream_gene_variant","MODIFIER","n.*1800_*1801insGCAGCG","",""],["chr22",32025,"A","G","SNP",76143.6,"0/1",4100,"AP000547.3","downstream_gene_variant","MODIFIER","n.*1836A>G","",""],["chr22",32081,"A","G","SNP",90632.6,"0/1",3986,"AP000547.3","downstream_gene_variant","MODIFIER","n.*1892A>G","",""],["chr22",32087,"T","A","SNP",94477.6,"0/1",4056,"AP000547.3","downstream_gene_variant","MODIFIER","n.*1898T>A","",""],["chr22",32103,"A","AGCCGCC","INDEL",90953.6,"0/1",3900,"AP000547.3","downstream_gene_variant","MODIFIER","n.*1914_*1915insGCCGCC","",""],["chr22",32147,"C","G","SNP",68905.6,"0/1",3836,"AP000547.3","downstream_gene_variant","MODIFIER","n.*1958C>G","",""],["chr22",32184,"A","AAGAT","INDEL",83203.6,"0/1",3145,"AP000547.3","downstream_gene_variant","MODIFIER","n.*1995_*1996insAGAT","",""],["chr22",32275,"C","T","SNP",16612.6,"0/1",760,"AP000547.3","downstream_gene_variant","MODIFIER","n.*2086C>T","",""],["chr22",32302,"A","G","SNP",11377.6,"0/1",399,"AP000547.3","downstream_gene_variant","MODIFIER","n.*2113A>G","",""],["chr22",32307,"T","C","SNP",10926.6,"0/1",368,"AP000547.3","downstream_gene_variant","MODIFIER","n.*2118T>C","",""],["chr22",32308,"T","C","SNP",10790.6,"0/1",363,"AP000547.3","downstream_gene_variant","MODIFIER","n.*2119T>C","",""],["chr22",32325,"A","G","SNP",4531.6,"0/1",170,"AP000547.3","downstream_gene_variant","MODIFIER","n.*2136A>G","",""],["chr22",34861,"C","T","SNP",67.6,"0/1",5,"AP000547.3","downstream_gene_variant","MODIFIER","n.*4672C>T","",""],["chr22",34862,"A","G","SNP",67.6,"0/1",5,"AP000547.3","downstream_gene_variant","MODIFIER","n.*4673A>G","",""],["chr22",34864,"C","T","SNP",67.6,"0/1",5,"AP000547.3","downstream_gene_variant","MODIFIER","n.*4675C>T","",""],["chr22",34932,"C","T","SNP",74.6,"0/1",7,"AP000547.3","downstream_gene_variant","MODIFIER","n.*4743C>T","",""],["chr22",34933,"A","G","SNP",77.6,"0/1",6,"AP000547.3","downstream_gene_variant","MODIFIER","n.*4744A>G","",""],["chr22",36282,"G","A","SNP",64.6,"0/1",6,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.36282G>A","",""],["chr22",36311,"TCA","T","INDEL",49.6,"0/1",11,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.36312_36313delCA","",""],["chr22",36315,"C","T","SNP",49.6,"0/1",11,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.36315C>T","",""],["chr22",36321,"AAGTAGCTGG","A","INDEL",180.6,"0/1",11,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.36322_36330delAGTAGCTGG","",""],["chr22",36352,"GTA","G","INDEL",112.6,"0/1",5,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.36353_36354delTA","",""],["chr22",36361,"T","C","SNP",96.6,"0/1",5,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.36361T>C","",""],["chr22",36365,"T","C","SNP",112.6,"0/1",5,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.36365T>C","",""],["chr22",36366,"G","A","SNP",112.6,"0/1",5,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.36366G>A","",""],["chr22",36367,"A","G","SNP",157.6,"0/1",5,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.36367A>G","",""],["chr22",36373,"T","C","SNP",100.6,"0/1",9,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.36373T>C","",""],["chr22",36377,"G","A","SNP",82.6,"0/1",15,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.36377G>A","",""],["chr22",36380,"T","C","SNP",124.6,"0/1",16,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.36380T>C","",""],["chr22",36386,"G","A","SNP",250.6,"0/1",19,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.36386G>A","",""],["chr22",36405,"G","A","SNP",386.6,"0/1",17,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.36405G>A","",""],["chr22",36410,"A","G","SNP",298.6,"0/1",16,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.36410A>G","",""],["chr22",36422,"C","CTT","INDEL",99.6,"0/1",24,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.36422_36423insTT","",""],["chr22",36423,"G","T","SNP",1203.1,"0/1",26,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.36423G>T","",""],["chr22",36423,"GCA","G","INDEL",1203.1,"1/0",26,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.36424_36425delCA","",""],["chr22",36425,"A","G","SNP",306.0,"0/1",25,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.36425A>G","",""],["chr22",36431,"T","C","SNP",778.6,"0/1",40,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.36431T>C","",""],["chr22",36439,"A","G","SNP",1270.6,"0/1",51,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.36439A>G","",""],["chr22",36445,"T","C","SNP",153.6,"0/1",74,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.36445T>C","",""],["chr22",36449,"T","C","SNP",827.6,"0/1",77,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.36449T>C","",""],["chr22",36454,"T","C","SNP",817.6,"0/1",85,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.36454T>C","",""],["chr22",37850,"C","T","SNP",142.6,"0/1",10,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.37850C>T","",""],["chr22",37851,"A","G","SNP",173.6,"0/1",10,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.37851A>G","",""],["chr22",37857,"C","G","SNP",55.6,"0/1",9,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.37857C>G","",""],["chr22",37867,"T","C","SNP",58.6,"0/1",8,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.37867T>C","",""],["chr22",37868,"G","A","SNP",148.6,"0/1",8,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.37868G>A","",""],["chr22",37875,"G","A","SNP",58.6,"0/1",8,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.37875G>A","",""],["chr22",37877,"A","G","SNP",58.6,"0/1",8,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.37877A>G","",""],["chr22",37878,"G","T","SNP",58.6,"0/1",8,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.37878G>T","",""],["chr22",37882,"T","C","SNP",230.0,"0/1",11,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.37882T>C","",""],["chr22",37886,"TG","T","INDEL",818.1,"1/0",25,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.37887delG","",""],["chr22",37886,"T","G","SNP",818.1,"0/1",25,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.37886T>G","",""],["chr22",37887,"G","*","SPANDEL",1087.0,"1/0",35,"","","","","",""],["chr22",37887,"G","T","SNP",1087.0,"0/1",35,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.37887G>T","",""],["chr22",37946,"C","G","SNP",2947.1,"1/1",69,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.37946C>G","",""],["chr22",37948,"CA","C","INDEL",3001.0,"1/1",67,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.37949delA","",""],["chr22",37973,"A","G","SNP",126.6,"0/1",9,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.37973A>G","",""],["chr22",37985,"A","G","SNP",126.6,"0/1",9,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.37985A>G","",""],["chr22",37986,"T","C","SNP",126.6,"0/1",9,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.37986T>C","",""],["chr22",38166,"T","C","SNP",170.6,"0/1",7,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.38166T>C","",""],["chr22",38180,"G","A","SNP",181.6,"0/1",10,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.38180G>A","",""],["chr22",38188,"C","T","SNP",326.7,"0/1",10,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.38188C>T","",""],["chr22",38213,"T","G","SNP",55.6,"0/1",9,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.38213T>G","",""],["chr22",38214,"A","G","SNP",173.6,"0/1",8,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.38214A>G","",""],["chr22",38221,"G","T","SNP",61.6,"0/1",7,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.38221G>T","",""],["chr22",38228,"A","G","SNP",148.0,"0/1",6,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.38228A>G","",""],["chr22",38230,"A","C","SNP",55.6,"0/1",9,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.38230A>C","",""],["chr22",38231,"G","A","SNP",125.6,"0/1",9,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.38231G>A","",""],["chr22",38238,"T","C","SNP",235.6,"0/1",9,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.38238T>C","",""],["chr22",38239,"G","T","SNP",277.6,"0/1",10,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.38239G>T","",""],["chr22",38243,"C","T","SNP",139.6,"0/1",11,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.38243C>T","",""],["chr22",38248,"A","G","SNP",585.6,"0/1",18,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.38248A>G","",""],["chr22",38309,"CTAT","C","INDEL",168.6,"0/1",9,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.38310_38312delTAT","",""],["chr22",38313,"T","C","SNP",146.0,"0/1",7,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.38313T>C","",""],["chr22",38321,"A","T","SNP",251.6,"0/1",10,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.38321A>T","",""],["chr22",38359,"G","A","SNP",38.6,"0/1",13,"TPTEP1-CHR_END","intergenic_region","MODIFIER","n.38359G>A","",""]]},"generated":"2026-12-14T04:09:43+00:00","provenance":{"pipeline":"bioinfo-germline-nf","pipeline_version":"1.0.0","nextflow_version":"24.10.4","run_name":"awesome_brazil","generated_utc":"2026-12-13T14:54:24.936301+00:00"},"versions":{"bcftools":"1.20","bwa":"0.7.18-r1243-dirty","samtools":"1.20","fastp":"0.23.4","fastqc":"0.12.1","curl":"8.24.0","gatk4":"4.5.0.0","snpeff":"5.2","Nextflow":"24.10.4","bioinfo-germline-nf":"1.0.0"},"trace":[{"process":"GATK_HAPLOTYPECALLER","tasks":3,"seconds":141.8,"peak_rss":"516.9 MB"},{"process":"FETCH_FASTQ","tasks":3,"seconds":66.4,"peak_rss":"17.8 MB"},{"process":"FASTQC_RAW","tasks":3,"seconds":34.599999999999994,"peak_rss":"409.4 MB"},{"process":"FASTQC_TRIM","tasks":3,"seconds":32.7,"peak_rss":"383.2 MB"},{"process":"BWA_MEM","tasks":3,"seconds":30.1,"peak_rss":"460.3 MB"},{"process":"GATK_VARIANTFILTRATION","tasks":3,"seconds":27.099999999999998,"peak_rss":"277.3 MB"},{"process":"FASTP","tasks":3,"seconds":26.700000000000003,"peak_rss":"1.4 GB"},{"process":"GATK_MARKDUPLICATES","tasks":3,"seconds":18.4,"peak_rss":"1.9 GB"},{"process":"SAMTOOLS_STATS","tasks":3,"seconds":9.4,"peak_rss":"8 MB"},{"process":"MULTIQC","tasks":1,"seconds":4.5,"peak_rss":"116.9 MB"},{"process":"REFERENCE_PREP","tasks":1,"seconds":3.4,"peak_rss":"259 MB"},{"process":"SNPEFF_ANN","tasks":3,"seconds":2.3770000000000002,"peak_rss":"3.2 MB"},{"process":"FETCH_REFERENCE","tasks":1,"seconds":0.855,"peak_rss":"15 MB"},{"process":"BCFTOOLS_POSTFILTER","tasks":3,"seconds":0.48800000000000004,"peak_rss":"3.2 MB"},{"process":"SNPEFF_BUILD","tasks":1,"seconds":0.488,"peak_rss":"3.2 MB"},{"process":"BCFTOOLS_NORM","tasks":3,"seconds":0.275,"peak_rss":"3.1 MB"},{"process":"SOFTWARE_VERSIONS","tasks":1,"seconds":0.13,"peak_rss":"3.3 MB"},{"process":"BWA_INDEX","tasks":1,"seconds":0.107,"peak_rss":"3.2 MB"}],"dataset":null,"region":null,"igv":{"tracks":[{"sample":"SAMPLE_01","bam":"../alignment/markdup/SAMPLE_01.markdup.bam","vcf":"../annotation/snpeff/SAMPLE_01.annotated.vcf.gz"},{"sample":"SAMPLE_02","bam":"../alignment/markdup/SAMPLE_02.markdup.bam","vcf":"../annotation/snpeff/SAMPLE_02.annotated.vcf.gz"},{"sample":"SAMPLE_03","bam":"../alignment/markdup/SAMPLE_03.markdup.bam","vcf":"../annotation/snpeff/SAMPLE_03.annotated.vcf.gz"}],"fasta":"../reference/reference.fasta","fai":"../reference/reference.fasta.fai","genes":"genes.bed"},"links":[{"label":"MultiQC","href":"../multiqc/multiqc_report.html"},{"label":"Nextflow execution report","href":"../pipeline_info/execution_report.html"},{"label":"Nextflow timeline","href":"../pipeline_info/execution_timeline.html"},{"label":"Sơ đồ DAG","href":"../pipeline_info/pipeline_dag.html"},{"label":"SnpEff · SAMPLE_01","href":"../annotation/snpeff/SAMPLE_01.snpEff.html"},{"label":"fastp · SAMPLE_01","href":"../qc/fastp/SAMPLE_01.fastp.html"},{"label":"SnpEff · SAMPLE_02","href":"../annotation/snpeff/SAMPLE_02.snpEff.html"},{"label":"fastp · SAMPLE_02","href":"../qc/fastp/SAMPLE_02.fastp.html"},{"label":"SnpEff · SAMPLE_03","href":"../annotation/snpeff/SAMPLE_03.snpEff.html"},{"label":"fastp · SAMPLE_03","href":"../qc/fastp/SAMPLE_03.fastp.html"}]}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent);
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nf = new Intl.NumberFormat("vi-VN");
+const fmt = (v, d = 0) => v == null || Number.isNaN(v) ? "—" : nf.format(+(+v).toFixed(d));
+const pct = (v, d = 2) => v == null ? "—" : fmt(v, d) + "%";
+const cssVar = (n) => getComputedStyle(document.body).getPropertyValue(n).trim();
+const SVGNS = "http://www.w3.org/2000/svg";
+const VC = {CHROM:0, POS:1, REF:2, ALT:3, TYPE:4, QUAL:5, GT:6, DP:7, GENE:8, EFF:9, IMP:10, HC:11, HP:12, GIAB:13};
+
+// ---------- theme ----------
+$("#theme").onclick = () => {
+  const cur = document.documentElement.dataset.theme
+    || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  document.documentElement.dataset.theme = cur === "dark" ? "light" : "dark";
+  drawCharts();
+};
+
+// ---------- tooltip ----------
+const tip = $("#tip");
+function showTip(e, html) { tip.innerHTML = html; tip.style.display = "block"; moveTip(e); }
+function moveTip(e) {
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = e.clientX + 14, y = e.clientY + 14;
+  if (x + w > innerWidth - 8) x = e.clientX - w - 14;
+  if (y + h > innerHeight - 8) y = e.clientY - h - 14;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+function hideTip() { tip.style.display = "none"; }
+function bindTip(el, html) {
+  el.addEventListener("mouseenter", (e) => showTip(e, html));
+  el.addEventListener("mousemove", moveTip);
+  el.addEventListener("mouseleave", hideTip);
+}
+function svgEl(tag, attrs, parent) {
+  const el = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(el);
+  return el;
+}
+// Thanh có góc bo 4px ở đầu dữ liệu, gốc vuông ở trục
+function hbarPath(x, y, w, h, r = 4) {
+  r = Math.min(r, w / 2, h / 2); if (w <= 0) return "";
+  return `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x}Z`;
+}
+function vbarPath(x, y, w, h, r = 4) {
+  r = Math.min(r, w / 2, h / 2); if (h <= 0) return "";
+  return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+}
+const hostW = (host) => Math.max(320, Math.floor(host.clientWidth || 640));
+// Trần trục "đẹp", chia hết cho 4 vạch (tránh nhãn lẻ như 2,5 bị làm tròn)
+function niceMax(v) {
+  if (v <= 0) return 4;
+  if (v <= 20) return Math.max(4, Math.ceil(v / 4) * 4);
+  const p = Math.pow(10, Math.floor(Math.log10(v))), m = v / p;
+  return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 4 ? 4 : m <= 8 ? 8 : 10) * p;
+}
+
+// ---------- charts ----------
+function barH(host, items, {valueFmt = (v) => fmt(v), tipFmt, color = "--series-1", labelW = 190} = {}) {
+  host.innerHTML = "";
+  if (!items.length) { host.innerHTML = '<p class="muted">Không có dữ liệu.</p>'; return; }
+  const W = hostW(host), rowH = 22, gap = 6, top = 4, H = top + items.length * (rowH + gap) + 18;
+  const svg = svgEl("svg", {viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img"}, host);
+  const max = niceMax(Math.max(...items.map((d) => d.value)));
+  const x0 = labelW, plotW = W - labelW - 70;
+  for (let i = 0; i <= 4; i++) {
+    const x = x0 + plotW * i / 4;
+    svgEl("line", {x1: x, x2: x, y1: top, y2: H - 16, class: "gridline"}, svg);
+    svgEl("text", {x, y: H - 3, "text-anchor": "middle"}, svg).textContent = valueFmt(max * i / 4);
+  }
+  items.forEach((d, i) => {
+    const y = top + i * (rowH + gap), w = plotW * d.value / max;
+    const t = svgEl("text", {x: x0 - 8, y: y + rowH / 2 + 4, "text-anchor": "end", class: "lbl"}, svg);
+    t.textContent = d.label.length > 28 ? d.label.slice(0, 27) + "…" : d.label;
+    const hit = svgEl("rect", {x: 0, y: y - gap / 2, width: W, height: rowH + gap, class: "hit"}, svg);
+    svgEl("path", {d: hbarPath(x0, y, Math.max(w, 1.5), rowH), fill: cssVar(color), class: "mark"}, svg);
+    svgEl("text", {x: x0 + w + 6, y: y + rowH / 2 + 4}, svg).textContent = valueFmt(d.value);
+    bindTip(hit, tipFmt ? tipFmt(d) : `<b>${esc(d.label)}</b><br>${valueFmt(d.value)}`);
+  });
+}
+
+function stackedH(host, rows, keys, colors, legendHost) {
+  host.innerHTML = "";
+  legendHost.innerHTML = keys.map((k, i) => `<span><i style="background:${cssVar(colors[i])}"></i>${esc(k)}</span>`).join("");
+  const W = hostW(host), rowH = 24, gap = 10, labelW = 110, H = rows.length * (rowH + gap) + 18;
+  const svg = svgEl("svg", {viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img"}, host);
+  const plotW = W - labelW - 10;
+  for (let i = 0; i <= 4; i++) {
+    const x = labelW + plotW * i / 4;
+    svgEl("line", {x1: x, x2: x, y1: 0, y2: H - 16, class: "gridline"}, svg);
+    svgEl("text", {x, y: H - 3, "text-anchor": "middle"}, svg).textContent = (i * 25) + "%";
+  }
+  rows.forEach((r, i) => {
+    const y = i * (rowH + gap), total = keys.reduce((s, k) => s + (r.parts[k] || 0), 0) || 1;
+    svgEl("text", {x: labelW - 8, y: y + rowH / 2 + 4, "text-anchor": "end", class: "lbl"}, svg).textContent = r.label;
+    let x = labelW;
+    const segs = keys.map((k, j) => ({k, j, v: r.parts[k] || 0})).filter((s) => s.v > 0);
+    segs.forEach((s, n) => {
+      const w = plotW * s.v / total, last = n === segs.length - 1;
+      const wd = Math.max(w - (last ? 0 : 2), 1);   // khe 2px giữa các đoạn
+      const mark = svgEl(last ? "path" : "rect", last
+        ? {d: hbarPath(x, y, wd, rowH), fill: cssVar(colors[s.j]), class: "mark"}
+        : {x, y, width: wd, height: rowH, fill: cssVar(colors[s.j]), class: "mark"}, svg);
+      bindTip(mark, `<b>${esc(r.label)} · ${esc(s.k)}</b><br>${fmt(s.v)} biến thể (${fmt(100 * s.v / total, 1)}%)`);
+      x += w;
+    });
+  });
+}
+
+function columns(host, bins, {xLabel = (b) => b.label} = {}) {
+  host.innerHTML = "";
+  if (!bins.length) { host.innerHTML = '<p class="muted">Không có dữ liệu.</p>'; return; }
+  const W = hostW(host), H = 230, L = 40, B = 34, T = 8, plotW = W - L - 8, plotH = H - B - T;
+  const svg = svgEl("svg", {viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img"}, host);
+  const max = niceMax(Math.max(...bins.map((b) => b.value)));
+  for (let i = 0; i <= 4; i++) {
+    const y = T + plotH - plotH * i / 4;
+    svgEl("line", {x1: L, x2: W - 8, y1: y, y2: y, class: i ? "gridline" : "axis"}, svg);
+    svgEl("text", {x: L - 6, y: y + 4, "text-anchor": "end"}, svg).textContent = fmt(max * i / 4);
+  }
+  const bw = plotW / bins.length;
+  bins.forEach((b, i) => {
+    const h = plotH * b.value / max, x = L + i * bw;
+    const hit = svgEl("rect", {x, y: T, width: bw, height: plotH, class: "hit"}, svg);
+    svgEl("path", {d: vbarPath(x + 1, T + plotH - h, Math.max(bw - 2, 1), h), fill: cssVar("--series-1"), class: "mark"}, svg);
+    bindTip(hit, `<b>${esc(b.range)}</b><br>${fmt(b.value)} biến thể PASS`);
+  });
+  const ticks = Math.min(6, bins.length);
+  for (let i = 0; i <= ticks; i++) {
+    const idx = Math.round(i * bins.length / ticks), x = L + idx * bw;
+    svgEl("text", {x, y: H - 16, "text-anchor": i === 0 ? "start" : i === ticks ? "end" : "middle"}, svg).textContent = xLabel(idx);
+  }
+  svgEl("text", {x: L + plotW / 2, y: H - 2, "text-anchor": "middle"}, svg).textContent = "Vị trí trên nhiễm sắc thể";
+}
+
+// ---------- trang bìa, điều hướng, đánh số mục ----------
+$("#title").textContent = D.title;
+document.title = D.title;
+const hasBench = D.samples.some((s) => s.benchmark && s.benchmark.length);
+$("#subtitle").textContent = D.dataset ? `${D.dataset.sample} · ${D.dataset.region}`
+  : `${D.samples.length} mẫu kiểm thử · ${D.samples.map((s) => s.id).join(", ")}`;
+if (D.team) $("#team").innerHTML = `<b>${esc(D.team.split(":")[0])}${D.team.includes(":") ? ":" : ""}</b>${esc(D.team.includes(":") ? D.team.slice(D.team.indexOf(":") + 1) : "")}`;
+$("#flow").innerHTML = '<div class="fh">Từ read thô đến bằng chứng</div>' +
+  ["Reads · FASTQ", "Mapping · BAM", "Biến thể · VCF", hasBench ? "Đối chuẩn · GIAB" : "Chú giải · SnpEff"]
+    .map((t, i, a) => `<div class="st${i === a.length - 1 ? " hl" : ""}">${t}</div>`).join('<div class="ar">↓</div>') +
+  '<div class="ft">Đọc mảnh → ghép → tìm khác biệt → kiểm chứng</div>';
+$("#question").innerHTML = hasBench
+  ? "Pipeline gọi biến thể có <b>đúng</b> không? Mẫu NA12878 đã có bộ chuẩn vàng GIAB, nên mọi biến thể gọi được đều chấm được là đúng (TP), thừa (FP) hay sót (FN)."
+  : "Pipeline có chạy trọn từ FASTQ đến VCF chú giải, cho kết quả giống hệt khi chạy lại không? Bộ kiểm thử nhỏ dùng để kiểm chứng kỹ thuật, chưa có bộ chuẩn vàng.";
+const sections = [["tong-quan","Tổng quan"],["qc","QC"],["bien-the","Biến thể"],["chu-giai","Chú giải"],
+  ["benchmark","Benchmark"],["tra-cuu","Tra cứu & IGV"],["hieu-nang","Thời gian"],["phien-ban","Phiên bản"]]
+  .filter(([id]) => id !== "benchmark" || hasBench);
+$("#nav").innerHTML = sections.map(([id, t]) => `<a href="#${id}" data-s="${id}">${t}</a>`).join("");
+sections.forEach(([id], i) => {
+  const sec = document.getElementById(id), h = sec.querySelector("h2");
+  const cr = document.createElement("div");
+  cr.className = "crumb"; cr.textContent = "Dashboard > " + sec.dataset.crumb;
+  sec.insertBefore(cr, sec.firstChild);
+  if (h) h.insertAdjacentHTML("afterbegin", `<span class="no">${i + 1}</span>`);
+});
+// Ô đang xem được tô teal, như thanh 5 bước trên slide
+const navLinks = [...document.querySelectorAll("#nav a")];
+function spy() {
+  let cur = sections[0][0];
+  for (const [id] of sections) {
+    const el = document.getElementById(id);
+    if (el.offsetParent && el.getBoundingClientRect().top < 90) cur = id;   // bỏ qua mục đang ẩn
+  }
+  navLinks.forEach((a) => a.classList.toggle("on", a.dataset.s === cur));
+}
+addEventListener("scroll", spy, {passive: true});
+
+(function kpis() {
+  const S = D.samples, one = S.length === 1;
+  const sum = (f) => S.reduce((a, s) => a + (f(s) || 0), 0);
+  const avg = (f) => sum(f) / S.length;
+  const pairs = sum((s) => s.fastp && s.fastp.raw_reads / 2);
+  const k = [
+    {v: fmt(S.length), l: "Mẫu", s: S.map((s) => s.id).join(", ")},
+    {v: fmt(pairs), l: "Cặp đọc thô", s: one && S[0].fastp ? `${fmt(S[0].fastp.read_len)} nt/đọc sau lọc` : "tổng các mẫu"},
+    {v: pct(avg((s) => s.flagstat && s.flagstat.mapped_pct), 2), l: "Tỉ lệ ánh xạ", s: one ? "" : "trung bình"},
+    {v: fmt(avg((s) => s.depth), 1) + "×", l: "Độ sâu trung bình", s: S[0].depth_basis},
+    {v: fmt(sum((s) => s.vcf_pass && s.vcf_pass.records)), l: "Biến thể PASS", s: one ? `Ts/Tv ${fmt(S[0].vcf_pass && S[0].vcf_pass.tstv, 2)}` : "tổng các mẫu"},
+  ];
+  if (hasBench) {
+    const b = S[0].benchmark.filter((r) => r.stage === "pass");
+    for (const t of ["SNP", "INDEL"]) {
+      const r = b.find((x) => x.type === t);
+      if (r) k.push({v: fmt(r.f1 * 100, 2) + "%", l: `F1 ${t} (sau lọc)`, s: `P ${fmt(r.precision * 100, 2)}% · R ${fmt(r.recall * 100, 2)}%`});
+    }
+  }
+  $("#kpis").innerHTML = k.map((x) => `<div class="kpi"><div class="v">${x.v}</div><div class="l">${x.l}</div>${x.s ? `<div class="s">${esc(x.s)}</div>` : ""}</div>`).join("");
+  if (D.dataset) {
+    const d = D.dataset;
+    const rows = [["Mẫu", d.sample], ["Nguồn đọc", d.source_reads], ["Vùng", d.region], ["Cửa sổ đánh giá", d.evaluation_window],
+      ["Số cặp đọc", fmt(d.read_pairs)], ["Tham chiếu", d.reference], ["Chú giải", d.annotation], ["Bộ chuẩn vàng", d.truth_set],
+      ["Biến thể chuẩn trong vùng", fmt(d.truth_records_in_region)], ["Vùng tin cậy cao", d.highconf_bp_in_window ? fmt(d.highconf_bp_in_window) + " bp" : null]];
+    $("#dataset").innerHTML = rows.filter((r) => r[1]).map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join("");
+    $("#dataset-card").style.display = "";
+  }
+})();
+
+// ---------- QC table ----------
+$("#qc-table").innerHTML = `<thead><tr><th>Mẫu</th><th class="num">Đọc thô</th><th class="num">Q30 thô</th><th class="num">GC</th>
+  <th class="num">Giữ lại sau lọc</th><th class="num">Q30 sau lọc</th><th class="num">Ánh xạ</th><th class="num">Cặp đúng</th>
+  <th class="num">Trùng lặp</th><th class="num">Độ sâu</th><th class="num">MAPQ TB</th><th class="num">Insert size</th></tr></thead><tbody>` +
+  D.samples.map((s) => { const f = s.fastp || {}, g = s.flagstat || {}; return `<tr><td>${esc(s.id)}</td>
+  <td class="num">${fmt(f.raw_reads)}</td><td class="num">${pct(f.raw_q30)}</td><td class="num">${pct(f.gc)}</td>
+  <td class="num">${pct(f.retained)}</td><td class="num">${pct(f.trim_q30)}</td><td class="num">${pct(g.mapped_pct)}</td>
+  <td class="num">${pct(g.paired_pct)}</td><td class="num">${pct(s.dup_pct)}</td><td class="num">${fmt(s.depth, 1)}×</td>
+  <td class="num">${fmt(s.mapq, 1)}</td><td class="num">${fmt(s.insert_size, 0)}</td></tr>`; }).join("") + "</tbody>";
+
+// ---------- variant counts ----------
+$("#var-table").innerHTML = `<thead><tr><th>Mẫu</th><th>Mức</th><th class="num">Bản ghi</th><th class="num">SNP</th>
+  <th class="num">Indel</th><th class="num">Ts/Tv</th></tr></thead><tbody>` +
+  D.samples.flatMap((s) => [["Tất cả", s.vcf_all], ["PASS", s.vcf_pass]].map(([lab, v], i) => v ? `<tr>
+  <td>${i ? "" : esc(s.id)}</td><td>${lab}</td><td class="num">${fmt(v.records)}</td><td class="num">${fmt(v.snps)}</td>
+  <td class="num">${fmt(v.indels)}</td><td class="num">${fmt(v.tstv, 2)}</td></tr>` : "")).join("") + "</tbody>";
+
+// ---------- benchmark ----------
+if (hasBench) {
+  $("#benchmark").style.display = "";
+  const d = D.dataset || {};
+  $("#bench-lede").innerHTML = `rtg vcfeval so khớp theo haplotype với ${esc(d.truth_set || "bộ chuẩn vàng")}, chỉ trong vùng tin cậy cao` +
+    (d.evaluation_window ? ` của ${esc(d.evaluation_window)}` : "") + `. <b>Precision</b> = TP / (TP + FP); <b>Recall</b> = TP / (TP + FN).`;
+  const meter = (v) => `<span class="meter"><span style="width:${(v * 100).toFixed(1)}%"></span></span>`;
+  $("#bench-table").innerHTML = `<thead><tr><th>Mẫu</th><th>Mức</th><th>Loại</th><th class="num">Chuẩn</th><th class="num">TP</th>
+    <th class="num">FP</th><th class="num">FN</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">F1</th></tr></thead><tbody>` +
+    D.samples.flatMap((s) => s.benchmark.map((r) => `<tr><td>${esc(r.sample)}</td><td>${r.stage === "pass" ? "Sau lọc (PASS)" : "Trước lọc"}</td>
+    <td>${esc(r.type)}</td><td class="num">${fmt(r.truth_total)}</td><td class="num">${fmt(r.tp_baseline)}</td><td class="num">${fmt(r.fp)}</td>
+    <td class="num">${fmt(r.fn)}</td><td class="num">${fmt(r.precision * 100, 2)}%${meter(r.precision)}</td>
+    <td class="num">${fmt(r.recall * 100, 2)}%${meter(r.recall)}</td><td class="num"><b>${fmt(r.f1 * 100, 2)}%</b></td></tr>`)).join("") + "</tbody>";
+  // Đánh đổi của lọc cứng: so mức "Trước lọc" và "PASS" cho SNP
+  const B = D.samples[0].benchmark, a = B.find((r) => r.stage === "all" && r.type === "SNP"), p = B.find((r) => r.stage === "pass" && r.type === "SNP");
+  if (a && p) {
+    const dFp = a.fp - p.fp, dTp = a.tp_baseline - p.tp_baseline;
+    $("#bench-note").innerHTML = `Lọc cứng SNP loại được ${fmt(dFp)} dương tính giả nhưng bỏ mất ${fmt(dTp)} biến thể đúng: F1 ${fmt(a.f1 * 100, 2)}% → ${fmt(p.f1 * 100, 2)}%.` +
+      `<span class="sub">Precision tăng ${fmt(a.precision * 100, 2)}% → ${fmt(p.precision * 100, 2)}%, Recall giảm ${fmt(a.recall * 100, 2)}% → ${fmt(p.recall * 100, 2)}%. Ngưỡng lọc là một lựa chọn đánh đổi, không phải “sự thật sinh học”.</span>`;
+    $("#bench-note").style.display = "";
+  }
+}
+
+// ---------- charts (redrawn on theme change) ----------
+let curSample = D.samples[0].id;
+function drawCharts() {
+  const impColors = ["--imp-1", "--imp-2", "--imp-3", "--imp-4"];
+  stackedH($("#impacts"), D.samples.map((s) => ({label: s.id, parts: s.impacts})), ["HIGH", "MODERATE", "LOW", "MODIFIER"], impColors, $("#imp-legend"));
+  const s = D.samples.find((x) => x.id === curSample);
+  $("#eff-sample").textContent = D.samples.length > 1 ? `· ${curSample}` : "";
+  $("#dens-sample").textContent = D.samples.length > 1 ? `· ${curSample}` : "";
+  barH($("#effects"), Object.entries(s.effects).slice(0, 10).map(([k, v]) => ({label: k.replace(/_/g, " "), value: v})),
+    {labelW: 230});
+  // mật độ
+  const vs = (D.variants[curSample] || []);
+  let lo, hi;
+  if (D.region) { lo = D.region.start; hi = D.region.end; }
+  else if (vs.length) { lo = Math.min(...vs.map((v) => v[VC.POS])); hi = Math.max(...vs.map((v) => v[VC.POS])) + 1; }
+  const n = 50, bins = [];
+  if (vs.length) {
+    const step = Math.max(1, Math.ceil((hi - lo + 1) / n));
+    for (let i = 0; i < n; i++) bins.push({value: 0, range: `${nf.format(lo + i * step)}–${nf.format(lo + (i + 1) * step - 1)}`});
+    for (const v of vs) { const i = Math.min(n - 1, Math.floor((v[VC.POS] - lo) / step)); if (i >= 0) bins[i].value++; }
+    const lab = (idx) => { const p = lo + idx * step; return p >= 1e6 ? fmt(p / 1e6, 1) + " Mb" : p >= 1e3 ? fmt(p / 1e3, 0) + " kb" : fmt(p); };
+    columns($("#density"), bins, {xLabel: lab});
+  } else columns($("#density"), []);
+  const dur = (sec) => sec >= 3600 ? `${Math.floor(sec / 3600)}h ${Math.round(sec % 3600 / 60)}m` : sec >= 60 ? `${Math.floor(sec / 60)}m ${Math.round(sec % 60)}s` : `${fmt(sec, 1)}s`;
+  barH($("#runtime"), D.trace.map((t) => ({label: t.process, value: t.seconds, tasks: t.tasks})),
+    {valueFmt: dur, labelW: 220, tipFmt: (d) => `<b>${esc(d.label)}</b><br>${dur(d.value)} · ${d.tasks} tác vụ`});
+}
+
+// ---------- versions / links ----------
+$("#ver-table").innerHTML = "<thead><tr><th>Công cụ</th><th>Phiên bản</th></tr></thead><tbody>" +
+  Object.entries(D.versions || {}).sort().map(([k, v]) => `<tr><td>${esc(k)}</td><td class="mono">${esc(v)}</td></tr>`).join("") + "</tbody>";
+$("#links").innerHTML = D.links.map((l) => `<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("");
+const P = D.provenance || {};
+$("#prov").innerHTML = [["Pipeline", P.pipeline && `${P.pipeline} v${P.pipeline_version}`], ["Nextflow", P.nextflow_version],
+  ["Tên lượt chạy", P.run_name], ["Thời điểm chạy (UTC)", P.generated_utc && P.generated_utc.slice(0, 19).replace("T", " ")]]
+  .filter((r) => r[1]).map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join("");
+$("#foot").innerHTML = (D.team ? `<div class="team">${esc(D.team)}</div>` : "") + `Sinh bởi web/build_dashboard.py · ${esc(D.generated)}`;
+
+// ---------- variant table ----------
+const fS = $("#f-sample"), fT = $("#f-type"), fI = $("#f-impact"), fG = $("#f-giab"), fQ = $("#f-q");
+fS.innerHTML = D.samples.map((s) => `<option>${esc(s.id)}</option>`).join("");
+if (hasBench) $("#f-giab-wrap").style.display = "";
+const cols = [
+  ["Vị trí", VC.POS, "num"], ["REF › ALT", null], ["Loại", VC.TYPE], ["QUAL", VC.QUAL, "num"], ["GT", VC.GT], ["DP", VC.DP, "num"],
+  ["Gen", VC.GENE], ["Hiệu ứng", VC.EFF], ["Tác động", VC.IMP], ["HGVS.p", VC.HP],
+].concat(hasBench ? [["GIAB", VC.GIAB]] : []);
+let sortCol = VC.POS, sortDir = 1, page = 0, rowsCur = [], selKey = null;
+const PAGE = 50;
+const impRank = {HIGH: 0, MODERATE: 1, LOW: 2, MODIFIER: 3, "": 4};
+function giabBadge(g, inBench) {
+  if (g === "TP") return '<span class="badge tp"><span class="dot"></span>TP</span>';
+  if (g === "FP") return '<span class="badge fp"><span class="dot"></span>FP</span>';
+  if (g === "FN") return '<span class="badge fn"><span class="dot"></span>FN</span>';
+  return inBench ? '<span class="muted" title="Ngoài vùng tin cậy cao">ngoài vùng</span>' : "";
+}
+function filterRows() {
+  const s = fS.value, t = fT.value, imp = fI.value, g = fG.value, q = fQ.value.trim().toUpperCase();
+  let rows;
+  if (g === "FN") rows = ((D.fn || {})[s] || []).map((k) => [k[0], k[1], k[2], k[3], k[4], null, "", null, "", "", "", "", "", "FN"]);
+  else rows = (D.variants[s] || []).filter((v) => !g || (g === "NA" ? !v[VC.GIAB] : v[VC.GIAB] === g));
+  rows = rows.filter((v) => (!t || v[VC.TYPE] === t) && (!imp || v[VC.IMP] === imp) &&
+    (!q || String(v[VC.GENE]).toUpperCase().includes(q) || String(v[VC.POS]).includes(q.replace(/[.,\s]/g, ""))));
+  const c = sortCol;
+  rows.sort((a, b) => {
+    let x = a[c], y = b[c];
+    if (c === VC.IMP) { x = impRank[x] ?? 5; y = impRank[y] ?? 5; }
+    if (x == null || y == null) return ((x == null) - (y == null)) || a[VC.POS] - b[VC.POS];   // ô trống luôn xếp cuối
+    return (x < y ? -1 : x > y ? 1 : a[VC.POS] - b[VC.POS]) * sortDir;
+  });
+  rowsCur = rows; page = 0; renderTable();
+}
+function renderTable() {
+  const total = rowsCur.length, pages = Math.max(1, Math.ceil(total / PAGE));
+  page = Math.min(page, pages - 1);
+  const slice = rowsCur.slice(page * PAGE, page * PAGE + PAGE);
+  const head = "<thead><tr>" + cols.map(([n, c, cls]) => `<th class="${c != null ? "sortable " : ""}${cls || ""}" data-c="${c ?? ""}">${n}${c === sortCol ? (sortDir > 0 ? " ▲" : " ▼") : ""}</th>`).join("") + "</tr></thead>";
+  const body = slice.map((v) => {
+    const key = `${v[0]}:${v[1]}:${v[2]}:${v[3]}`;
+    const ra = `${v[VC.REF]} › ${v[VC.ALT]}`;
+    return `<tr data-k="${esc(key)}" data-pos="${v[VC.POS]}" data-chr="${esc(v[VC.CHROM])}" class="${key === selKey ? "sel" : ""}">
+      <td class="num mono">${esc(v[VC.CHROM])}:${nf.format(v[VC.POS])}</td>
+      <td class="mono trunc" title="${esc(ra)}">${esc(ra.length > 24 ? ra.slice(0, 23) + "…" : ra)}</td>
+      <td>${v[VC.TYPE] === "SPANDEL" ? "*" : esc(v[VC.TYPE])}</td><td class="num">${fmt(v[VC.QUAL], 1)}</td>
+      <td class="mono">${esc(v[VC.GT])}</td><td class="num">${fmt(v[VC.DP])}</td>
+      <td>${esc(v[VC.GENE])}</td><td class="trunc" title="${esc(v[VC.EFF])}">${esc(v[VC.EFF]).replace(/_/g, " ")}</td>
+      <td>${esc(v[VC.IMP])}</td><td class="mono trunc" title="${esc(v[VC.HP])}">${esc(v[VC.HP])}</td>
+      ${hasBench ? `<td>${giabBadge(v[VC.GIAB], true)}</td>` : ""}</tr>`;
+  }).join("");
+  $("#vt").innerHTML = head + "<tbody>" + (body || `<tr><td colspan="${cols.length}" class="muted">Không có biến thể khớp bộ lọc.</td></tr>`) + "</tbody>";
+  $("#f-count").textContent = `${nf.format(total)} biến thể`;
+  $("#pg-info").textContent = `Trang ${page + 1}/${pages}`;
+  $("#pg-prev").disabled = page === 0; $("#pg-next").disabled = page >= pages - 1;
+}
+$("#vt").addEventListener("click", (e) => {
+  const th = e.target.closest("th.sortable");
+  if (th) { const c = +th.dataset.c; sortDir = c === sortCol ? -sortDir : 1; sortCol = c; filterRows(); return; }
+  const tr = e.target.closest("tr[data-k]");
+  if (!tr) return;
+  selKey = tr.dataset.k;
+  document.querySelectorAll("#vt tr.sel").forEach((r) => r.classList.remove("sel"));
+  tr.classList.add("sel");
+  igvGoto(tr.dataset.chr, +tr.dataset.pos);
+});
+$("#pg-prev").onclick = () => { page--; renderTable(); };
+$("#pg-next").onclick = () => { page++; renderTable(); };
+[fT, fI, fG].forEach((el) => el.addEventListener("change", filterRows));
+fQ.addEventListener("input", () => { clearTimeout(fQ._t); fQ._t = setTimeout(filterRows, 150); });
+fS.addEventListener("change", () => { curSample = fS.value; filterRows(); drawCharts(); igvSample(); });
+
+// ---------- IGV ----------
+const IGV_SRC = "https://cdn.jsdelivr.net/npm/igv@3.8.10/dist/igv.min.js";
+let browser = null, igvLoading = null;
+const G = D.igv || {};
+if (G.truth) $("#truth-hint").textContent = " và bộ chuẩn GIAB";
+function igvNotice(html) { $("#igv-box").innerHTML = `<div class="notice">${html}</div>`; }
+function defaultLocus() {
+  if (D.region) {
+    const mid = Math.round((D.region.start + D.region.end) / 2);
+    return `${D.region.chrom}:${mid - 1500}-${mid + 1500}`;
+  }
+  const v = (D.variants[curSample] || [])[0];
+  return v ? `${v[0]}:${Math.max(1, v[1] - 1500)}-${v[1] + 1500}` : undefined;
+}
+function sampleTracks() {
+  const t = (G.tracks || []).find((x) => x.sample === curSample) || {};
+  const out = [];
+  if (t.vcf) out.push({id: "s-vcf", name: `${curSample} · VCF chú giải`, type: "variant", format: "vcf", url: t.vcf, indexURL: t.vcf + ".tbi", displayMode: "EXPANDED", order: 2});
+  if (t.bam) out.push({id: "s-bam", name: `${curSample} · BAM`, type: "alignment", format: "bam", url: t.bam, indexURL: t.bam + ".bai", height: 320, order: 4});
+  return out;
+}
+function ensureIgv() {
+  if (browser) return Promise.resolve(browser);
+  if (igvLoading) return igvLoading;
+  if (location.protocol === "file:") {
+    igvNotice("Đây là <b>bản xem sẵn để tập thuyết trình</b>: không kèm BAM/VCF nên trình duyệt gen IGV bị tắt. Ảnh IGV của ca <code>chr20:10.153.762</code> có ở <code>docs/images/dashboard_igv.png</code>. Bản đầy đủ: chạy pipeline rồi <code>python web/serve.py --outdir results_giab</code>.");
+    return Promise.reject(new Error("file protocol"));
+  }
+  if (!G.fasta) { igvNotice("Không tìm thấy reference/reference.fasta(.fai) trong thư mục kết quả."); return Promise.reject(new Error("no ref")); }
+  igvNotice("Đang tải IGV…");
+  igvLoading = new Promise((res, rej) => {
+    const sc = document.createElement("script");
+    sc.src = IGV_SRC; sc.onload = res; sc.onerror = () => rej(new Error("cdn"));
+    document.head.appendChild(sc);
+  }).then(() => {
+    $("#igv-box").innerHTML = "";
+    const tracks = [];
+    if (G.genes) tracks.push({name: "Gen", type: "annotation", format: "bed", url: G.genes, displayMode: "EXPANDED", height: 120, order: 1});
+    if (G.truth) tracks.push({name: "GIAB HG001 (chuẩn vàng)", type: "variant", format: "vcf", url: G.truth, indexURL: G.truth + ".tbi", order: 3});
+    return igv.createBrowser($("#igv-box"), {
+      reference: {id: "ref", name: "Tham chiếu", fastaURL: G.fasta, indexURL: G.fai},
+      locus: defaultLocus(), tracks: tracks.concat(sampleTracks()),
+    });
+  }).then((b) => { browser = b; return b; })
+    .catch((e) => { if (e.message === "cdn") igvNotice("Không tải được igv.js từ CDN (cần Internet)."); igvLoading = null; throw e; });
+  return igvLoading;
+}
+function igvGoto(chr, pos) {
+  ensureIgv().then((b) => b.search(`${chr}:${Math.max(1, pos - 60)}-${pos + 60}`)).catch(() => {});
+  $("#igv-box").scrollIntoView({behavior: "smooth", block: "nearest"});
+}
+function igvSample() {
+  if (!browser) return;
+  for (const id of ["s-vcf", "s-bam"]) for (const t of browser.findTracks("id", id)) browser.removeTrack(t);
+  for (const cfg of sampleTracks()) browser.loadTrack(cfg);
+}
+new IntersectionObserver((ents, obs) => {
+  if (ents.some((e) => e.isIntersecting)) { obs.disconnect(); ensureIgv().catch(() => {}); }
+}, {rootMargin: "200px"}).observe($("#igv-box"));
+
+drawCharts();
+filterRows();
+spy();
+let rsz; addEventListener("resize", () => { clearTimeout(rsz); rsz = setTimeout(drawCharts, 150); });
+</script>
+</body>
+</html>

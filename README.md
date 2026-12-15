@@ -29,6 +29,7 @@ FETCH_REFERENCE / FETCH_FASTQ (SHA-256)
 - [conf/](conf/) — Cấu hình tài nguyên (`base.config`), BioContainers ghim phiên bản (`containers.config`), và cấu hình kiểm thử 3 mẫu (`test.config`).
 - [docker/Dockerfile](docker/Dockerfile) — Container all-in-one (Nextflow + công cụ Bioconda ghim phiên bản) giúp chạy đồng nhất trên Windows/macOS/Linux.
 - [web/](web/) — Dashboard web tĩnh từ thư mục kết quả (`build_dashboard.py`) và máy chủ cục bộ có HTTP Range cho trình duyệt gen IGV (`serve.py`).
+- [examples/demo_dashboard/](examples/demo_dashboard/) — **Dashboard xem sẵn**, nhấp đúp là mở, không cần chạy pipeline (không có IGV).
 - [tests/](tests/) — Kiểm thử tự động đầu ra (`verify_outputs.py`) và kiểm chứng tái lập 2 lần chạy độc lập (`run_reproducibility_check.sh`).
 - [docs/PROJECT_FRAMEWORK_TEAM3.md](docs/PROJECT_FRAMEWORK_TEAM3.md) — Định hướng, khung làm việc & phân công nhóm 3 thành viên.
 - [docs/REPRODUCIBILITY_GUIDE.md](docs/REPRODUCIBILITY_GUIDE.md) — Quy trình kiểm thử và đảm bảo tính tái lập.

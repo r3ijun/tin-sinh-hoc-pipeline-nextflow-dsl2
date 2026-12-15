@@ -454,7 +454,8 @@ Người phụ trách phần nào trả lời câu hỏi thuộc phần đó; ha
 - [ ] Mỗi người đọc phần báo cáo được dẫn chiếu trong phần của mình, và ít nhất đọc lướt §5.4–5.6 (tr. 9–10), vì câu hỏi hay rơi vào đó.
 - [ ] Tập nói một lượt có bấm giờ: mỗi phần không quá 4 phút 15 giây.
 - [ ] Tập hai câu chuyển (cuối slide 6 và cuối slide 11) để chuyển người nói không bị ngắt quãng.
-- [ ] Nếu demo dashboard:
+- [ ] Tập phần dashboard (slide 14) bằng bản xem sẵn: nhấp đúp `examples/demo_dashboard/na12878/dashboard/index.html`, không cần chạy pipeline. Bản này không có IGV; hôm thuyết trình dùng máy của Huy có bản đầy đủ.
+- [ ] Nếu demo dashboard trên máy của Huy:
   - chạy `serve.py` từ trước;
   - mở sẵn tab trình duyệt;
   - kiểm tra có Internet để IGV tải được.
