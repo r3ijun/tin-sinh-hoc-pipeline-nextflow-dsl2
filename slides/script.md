@@ -1,7 +1,7 @@
 # Kịch bản thuyết trình: Đồ án cuối kì (Nhóm 09)
 
-**Slide:** `DO_AN_CUOI_KI_slides.pdf`, gồm 17 slide tỉ lệ 16:9. File PDF có 18 trang vì slide Checkpoint hiện đáp án ở bước thứ hai. Muốn biên dịch lại, nhấp đúp `render.exe`.
-**Báo cáo:** `report/BAO_CAO_CUOI_KI.pdf`. Dẫn chiếu trong file này có dạng **§mục, tr. số trang**, theo số trang in ở chân trang của báo cáo (trang bìa không đánh số). Nếu sửa báo cáo, cần kiểm tra lại số trang.
+**Slide:** `docs/DO_AN_CUOI_KI_slides.pdf`, gồm 17 slide tỉ lệ 16:9. File PDF có 18 trang vì slide Checkpoint hiện đáp án ở bước thứ hai. Muốn biên dịch lại, nhấp đúp `render.exe`.
+**Báo cáo:** `docs/BAO_CAO_CUOI_KI.pdf`. Dẫn chiếu trong file này có dạng **§mục, tr. số trang**, theo số trang in ở chân trang của báo cáo (trang bìa không đánh số). Nếu sửa báo cáo, cần kiểm tra lại số trang.
 
 **Thời lượng:** khoảng 12 phút (mỗi người khoảng 4 phút), cộng 3 phút hỏi đáp.
 

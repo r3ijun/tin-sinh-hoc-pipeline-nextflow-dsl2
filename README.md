@@ -34,6 +34,7 @@ FETCH_REFERENCE / FETCH_FASTQ (SHA-256)
 - [docs/PROJECT_FRAMEWORK_TEAM3.md](docs/PROJECT_FRAMEWORK_TEAM3.md) — Định hướng, khung làm việc & phân công nhóm 3 thành viên.
 - [docs/REPRODUCIBILITY_GUIDE.md](docs/REPRODUCIBILITY_GUIDE.md) — Quy trình kiểm thử và đảm bảo tính tái lập.
 - [report/BAO_CAO_CUOI_KI.md](report/BAO_CAO_CUOI_KI.md) & [report/BAO_CAO_CUOI_KI.tex](report/BAO_CAO_CUOI_KI.tex) — Báo cáo cuối kì (Markdown & LaTeX).
+- [docs/BAO_CAO_CUOI_KI.pdf](docs/BAO_CAO_CUOI_KI.pdf) & [docs/DO_AN_CUOI_KI_slides.pdf](docs/DO_AN_CUOI_KI_slides.pdf) — **Bản PDF đã biên dịch** của báo cáo và slide (biên dịch lại khi sửa `.tex`).
 - [slides/DO_AN_CUOI_KI_slides.tex](slides/DO_AN_CUOI_KI_slides.tex) & [slides/script.md](slides/script.md) — Slide thuyết trình Beamer (theme slide bài giảng) và kịch bản nói. Biên dịch bằng XeLaTeX.
 
 ## Chạy nhanh (Quick Start)
