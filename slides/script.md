@@ -197,7 +197,7 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
 ## Slide 9 · NA12878: dữ liệu thật chất lượng cao (40 giây)
 
 **Ý chính**
-- Năm ô số:
+- Bảng chất lượng bên trái, năm dòng:
   - 595.646 cặp đọc;
   - Q30 đạt 97,5%;
   - 99,98% read ánh xạ được;

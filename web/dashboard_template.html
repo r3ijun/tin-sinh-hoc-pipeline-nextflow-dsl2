@@ -6,7 +6,8 @@
 <title>__TITLE__</title>
 <style>
 /* Theme bám theo slide bài giảng MAT3390: dải teal trên/dưới, tiêu đề teal, ô điều hướng
-   dạng thanh 5 bước, hộp ghi chú vàng, thẻ nền teal nhạt. */
+   dạng thanh 5 bước, một hộp ghi chú vàng. Bố cục thoáng như bản slide giữa kì được khen:
+   mỗi mục một ý, ít khung, chữ to, một con số chính thay cho hàng ô KPI. */
 .viz-root {
   color-scheme: light;
   --surface-0: #ffffff; --surface-1: #ffffff; --surface-2: #eef5f4;
@@ -16,7 +17,6 @@
   --red: #cc534a; --red-bg: #fbeae8; --blue: #3a70b6; --blue-bg: #eaf1fb;
   --note-bg: #fff4da; --note-line: #e3b651;
   --series-1: #0e7c74;
-  --imp-1: #073f3a; --imp-2: #0e7c74; --imp-3: #3daa9e; --imp-4: #a9dcd5;
   --good: #1e9e57; --good-text: #12703c; --critical: #cc534a; --critical-text: #b0392f;
   --shadow: 0 1px 2px rgba(14,124,116,.06);
 }
@@ -30,7 +30,6 @@
     --red: #e9867e; --red-bg: #3a1f1d; --blue: #8fb6ea; --blue-bg: #1a2638;
     --note-bg: #352b16; --note-line: #b8902f;
     --series-1: #3fb5a8;
-    --imp-1: #cfefea; --imp-2: #7ccfc4; --imp-3: #2a9d90; --imp-4: #125e57;
     --good: #3ccf7a; --good-text: #6fe0a0; --critical: #e9867e; --critical-text: #f2a49d;
     --shadow: none;
   }
@@ -44,14 +43,13 @@
   --red: #e9867e; --red-bg: #3a1f1d; --blue: #8fb6ea; --blue-bg: #1a2638;
   --note-bg: #352b16; --note-line: #b8902f;
   --series-1: #3fb5a8;
-  --imp-1: #cfefea; --imp-2: #7ccfc4; --imp-3: #2a9d90; --imp-4: #125e57;
   --good: #3ccf7a; --good-text: #6fe0a0; --critical: #e9867e; --critical-text: #f2a49d;
   --shadow: none;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body.viz-root { background: var(--surface-0); color: var(--text-primary);
-  font: 14px/1.5 Arial, "Helvetica Neue", Helvetica, system-ui, sans-serif;
+  font: 15px/1.6 Arial, "Helvetica Neue", Helvetica, system-ui, sans-serif;
   border-top: 6px solid var(--teal); border-bottom: 6px solid var(--teal); min-height: 100vh; }
 a { color: var(--text-link); }
 code { font-family: Consolas, ui-monospace, monospace; font-size: .92em; }
@@ -91,24 +89,26 @@ button:hover { background: var(--surface-2); }
 button:disabled { opacity: .45; cursor: default; }
 #theme { border-color: var(--teal-soft); color: var(--teal); }
 main { max-width: 1240px; margin: 0 auto; padding: 18px 24px 8px; }
-section { margin-bottom: 34px; scroll-margin-top: 60px; }
-.crumb { font-size: 11.5px; font-weight: 700; color: var(--teal); padding-bottom: 4px; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
-section > h2 { color: var(--teal); font-size: 22px; margin: 0 0 4px; display: flex; align-items: center; gap: 10px; }
+section { margin-bottom: 72px; scroll-margin-top: 60px; }
+.crumb { font-size: 12px; font-weight: 700; color: var(--teal); margin-bottom: 8px; }
+section > h2 { color: var(--teal); font-size: 24px; margin: 0 0 8px; display: flex; align-items: center; gap: 10px; }
 section > h2 .no { background: var(--teal); color: var(--on-teal); font-size: 13px; min-width: 24px; height: 24px;
   display: inline-flex; align-items: center; justify-content: center; }
-.lede { color: var(--text-primary); margin: 0 0 12px; max-width: 920px; }
-.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 16px; box-shadow: var(--shadow); }
+.lede { color: var(--text-primary); margin: 0 0 20px; max-width: 780px; }
+.card { padding: 0; }
 .card.soft { background: var(--teal-bg); border-color: var(--teal-soft); }
-.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }
-.card h3 { font-size: 14.5px; margin: 0 0 10px; font-weight: 700; color: var(--teal); }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 48px; }
+.card h3 { font-size: 16px; margin: 0 0 12px; font-weight: 700; color: var(--teal); }
 .note { background: var(--note-bg); border: 1px solid var(--note-line); border-radius: 8px; padding: 9px 14px;
   font-weight: 700; font-size: 13.5px; text-align: center; margin-top: 14px; }
 .note .sub { display: block; font-weight: 400; font-size: 12.5px; color: var(--text-secondary); margin-top: 2px; }
-.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
-.kpi { background: var(--teal-bg); border: 1px solid var(--teal-soft); border-radius: 10px; padding: 12px 14px; }
-.kpi .v { font-size: 26px; font-weight: 700; color: var(--teal); font-variant-numeric: tabular-nums; line-height: 1.2; }
-.kpi .l { font-weight: 700; font-size: 12.5px; }
-.kpi .s { color: var(--text-secondary); font-size: 12px; margin-top: 2px; }
+.headline { display: flex; flex-wrap: wrap; gap: 8px 56px; margin: 8px 0 16px; }
+.headline .v { font-size: 52px; font-weight: 700; color: var(--teal); line-height: 1.05; font-variant-numeric: tabular-nums; }
+.headline .l { font-size: 15px; font-weight: 700; margin-top: 4px; }
+.headline .s { font-size: 13.5px; color: var(--text-secondary); }
+.facts { max-width: 780px; margin: 0 0 18px; }
+details.more summary { cursor: pointer; color: var(--teal); font-weight: 700; font-size: 14px; }
+details.more[open] summary { margin-bottom: 10px; }
 .meta { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; font-size: 13px; }
 .meta dt { color: var(--teal); font-weight: 700; }
 .meta dd { margin: 0; }
@@ -134,8 +134,6 @@ th.sortable:hover { background: var(--teal-dark); }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
 .filters label { font-size: 12.5px; font-weight: 700; color: var(--teal); display: flex; gap: 6px; align-items: center; }
 .pager { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 8px; color: var(--text-secondary); font-size: 13px; }
-.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--text-secondary); margin: 4px 0 8px; }
-.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
 .chart svg { display: block; overflow: visible; }
 .chart text { fill: var(--text-secondary); font-size: 11.5px; font-variant-numeric: tabular-nums; }
 .chart text.lbl { fill: var(--text-primary); }
@@ -184,8 +182,9 @@ footer .team { color: var(--text-primary); }
   <section id="tong-quan" data-crumb="Câu hỏi">
     <h2>Tổng quan</h2>
     <p class="lede" id="question"></p>
-    <div class="kpis" id="kpis"></div>
-    <div class="card" id="dataset-card" style="margin-top:14px;display:none"><h3>Bộ dữ liệu</h3><dl class="meta" id="dataset"></dl></div>
+    <div class="headline" id="headline"></div>
+    <p class="facts" id="facts"></p>
+    <details class="more" id="dataset-card" style="display:none"><summary>Chi tiết bộ dữ liệu</summary><dl class="meta" id="dataset"></dl></details>
   </section>
 
   <section id="qc" data-crumb="Dữ liệu > QC đọc và gióng hàng">
@@ -206,9 +205,9 @@ footer .team { color: var(--text-primary); }
 
   <section id="chu-giai" data-crumb="Diễn giải > Chú giải">
     <h2>Chú giải chức năng (SnpEff)</h2>
-    <p class="lede">Mỗi biến thể PASS được tính theo chú giải nặng nhất (ANN đầu tiên).</p>
+    <p class="lede">Mỗi biến thể PASS được tính theo chú giải nặng nhất (ANN đầu tiên). Phần lớn nằm ngoài vùng mã hóa nên thuộc mức MODIFIER.</p>
     <div class="grid2">
-      <div class="card"><h3>Mức độ tác động</h3><div class="legend" id="imp-legend"></div><div class="chart" id="impacts"></div></div>
+      <div class="card tbl-wrap"><h3>Mức độ tác động</h3><table id="imp-table"></table></div>
       <div class="card"><h3>Loại hiệu ứng thường gặp <span class="muted" id="eff-sample"></span></h3><div class="chart" id="effects"></div></div>
     </div>
   </section>
@@ -235,7 +234,7 @@ footer .team { color: var(--text-primary); }
       <div class="tbl-wrap" style="max-height:440px;overflow:auto"><table class="vt" id="vt"></table></div>
       <div class="pager"><button id="pg-prev">‹ Trước</button><span id="pg-info"></span><button id="pg-next">Sau ›</button></div>
     </div>
-    <div class="card" style="margin-top:14px"><div id="igv-box"></div></div>
+    <div class="card" style="margin-top:24px"><div id="igv-box"></div></div>
   </section>
 
   <section id="hieu-nang" data-crumb="Tái lập > Hiệu năng">
@@ -340,34 +339,6 @@ function barH(host, items, {valueFmt = (v) => fmt(v), tipFmt, color = "--series-
   });
 }
 
-function stackedH(host, rows, keys, colors, legendHost) {
-  host.innerHTML = "";
-  legendHost.innerHTML = keys.map((k, i) => `<span><i style="background:${cssVar(colors[i])}"></i>${esc(k)}</span>`).join("");
-  const W = hostW(host), rowH = 24, gap = 10, labelW = 110, H = rows.length * (rowH + gap) + 18;
-  const svg = svgEl("svg", {viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img"}, host);
-  const plotW = W - labelW - 10;
-  for (let i = 0; i <= 4; i++) {
-    const x = labelW + plotW * i / 4;
-    svgEl("line", {x1: x, x2: x, y1: 0, y2: H - 16, class: "gridline"}, svg);
-    svgEl("text", {x, y: H - 3, "text-anchor": "middle"}, svg).textContent = (i * 25) + "%";
-  }
-  rows.forEach((r, i) => {
-    const y = i * (rowH + gap), total = keys.reduce((s, k) => s + (r.parts[k] || 0), 0) || 1;
-    svgEl("text", {x: labelW - 8, y: y + rowH / 2 + 4, "text-anchor": "end", class: "lbl"}, svg).textContent = r.label;
-    let x = labelW;
-    const segs = keys.map((k, j) => ({k, j, v: r.parts[k] || 0})).filter((s) => s.v > 0);
-    segs.forEach((s, n) => {
-      const w = plotW * s.v / total, last = n === segs.length - 1;
-      const wd = Math.max(w - (last ? 0 : 2), 1);   // khe 2px giữa các đoạn
-      const mark = svgEl(last ? "path" : "rect", last
-        ? {d: hbarPath(x, y, wd, rowH), fill: cssVar(colors[s.j]), class: "mark"}
-        : {x, y, width: wd, height: rowH, fill: cssVar(colors[s.j]), class: "mark"}, svg);
-      bindTip(mark, `<b>${esc(r.label)} · ${esc(s.k)}</b><br>${fmt(s.v)} biến thể (${fmt(100 * s.v / total, 1)}%)`);
-      x += w;
-    });
-  });
-}
-
 function columns(host, bins, {xLabel = (b) => b.label} = {}) {
   host.innerHTML = "";
   if (!bins.length) { host.innerHTML = '<p class="muted">Không có dữ liệu.</p>'; return; }
@@ -431,26 +402,31 @@ function spy() {
 }
 addEventListener("scroll", spy, {passive: true});
 
-(function kpis() {
+(function overview() {
   const S = D.samples, one = S.length === 1;
   const sum = (f) => S.reduce((a, s) => a + (f(s) || 0), 0);
-  const avg = (f) => sum(f) / S.length;
   const pairs = sum((s) => s.fastp && s.fastp.raw_reads / 2);
-  const k = [
-    {v: fmt(S.length), l: "Mẫu", s: S.map((s) => s.id).join(", ")},
-    {v: fmt(pairs), l: "Cặp đọc thô", s: one && S[0].fastp ? `${fmt(S[0].fastp.read_len)} nt/đọc sau lọc` : "tổng các mẫu"},
-    {v: pct(avg((s) => s.flagstat && s.flagstat.mapped_pct), 2), l: "Tỉ lệ ánh xạ", s: one ? "" : "trung bình"},
-    {v: fmt(avg((s) => s.depth), 1) + "×", l: "Độ sâu trung bình", s: S[0].depth_basis},
-    {v: fmt(sum((s) => s.vcf_pass && s.vcf_pass.records)), l: "Biến thể PASS", s: one ? `Ts/Tv ${fmt(S[0].vcf_pass && S[0].vcf_pass.tstv, 2)}` : "tổng các mẫu"},
-  ];
+  // Nhiều mẫu: ghi khoảng thấp nhất–cao nhất, vì trung bình của các mẫu chênh nhau xa dễ gây hiểu nhầm
+  const span = (f, show) => { const v = S.map(f).filter((x) => x != null);
+    if (!v.length) return "—"; const lo = Math.min(...v), hi = Math.max(...v);
+    return one || lo === hi ? show(lo) : `${show(lo)} – ${show(hi)}`; };
+  const reads = `${fmt(pairs)} cặp đọc`;
+  const map = `ánh xạ ${span((s) => s.flagstat && s.flagstat.mapped_pct, (v) => pct(v, 2))}`;
+  const depth = `độ sâu ${span((s) => s.depth, (v) => fmt(v, 1) + "×")}`, npass = sum((s) => s.vcf_pass && s.vcf_pass.records);
+  const big = [];
   if (hasBench) {
     const b = S[0].benchmark.filter((r) => r.stage === "pass");
     for (const t of ["SNP", "INDEL"]) {
       const r = b.find((x) => x.type === t);
-      if (r) k.push({v: fmt(r.f1 * 100, 2) + "%", l: `F1 ${t} (sau lọc)`, s: `P ${fmt(r.precision * 100, 2)}% · R ${fmt(r.recall * 100, 2)}%`});
+      if (r) big.push({v: fmt(r.f1 * 100, 2) + "%", l: `F1 ${t === "INDEL" ? "Indel" : "SNP"} sau lọc`, s: `Precision ${fmt(r.precision * 100, 2)}% · Recall ${fmt(r.recall * 100, 2)}%`});
     }
+  } else {
+    big.push({v: fmt(npass), l: "biến thể PASS", s: S.map((s) => `${s.id}: ${fmt(s.vcf_pass && s.vcf_pass.records)}`).join(" · ")});
   }
-  $("#kpis").innerHTML = k.map((x) => `<div class="kpi"><div class="v">${x.v}</div><div class="l">${x.l}</div>${x.s ? `<div class="s">${esc(x.s)}</div>` : ""}</div>`).join("");
+  $("#headline").innerHTML = big.map((x) => `<div><div class="v">${x.v}</div><div class="l">${esc(x.l)}</div><div class="s">${esc(x.s)}</div></div>`).join("");
+  $("#facts").textContent = (one ? `Mẫu ${S[0].id}: ` : `${fmt(S.length)} mẫu (${S.map((s) => s.id).join(", ")}): `) +
+    [reads, map, depth, hasBench ? `${fmt(npass)} biến thể PASS` : null,
+     one && S[0].vcf_pass && S[0].vcf_pass.tstv ? `Ts/Tv ${fmt(S[0].vcf_pass.tstv, 2)}` : null].filter(Boolean).join(" · ") + ".";
   if (D.dataset) {
     const d = D.dataset;
     const rows = [["Mẫu", d.sample], ["Nguồn đọc", d.source_reads], ["Vùng", d.region], ["Cửa sổ đánh giá", d.evaluation_window],
@@ -478,6 +454,14 @@ $("#var-table").innerHTML = `<thead><tr><th>Mẫu</th><th>Mức</th><th class="n
   <td>${i ? "" : esc(s.id)}</td><td>${lab}</td><td class="num">${fmt(v.records)}</td><td class="num">${fmt(v.snps)}</td>
   <td class="num">${fmt(v.indels)}</td><td class="num">${fmt(v.tstv, 2)}</td></tr>` : "")).join("") + "</tbody>";
 
+// ---------- impact counts ----------
+(function impTable() {
+  const K = ["HIGH", "MODERATE", "LOW", "MODIFIER"];
+  $("#imp-table").innerHTML = `<thead><tr><th>Mẫu</th>${K.map((k) => `<th class="num">${k}</th>`).join("")}</tr></thead><tbody>` +
+    D.samples.map((s) => { const im = s.impacts || {}, tot = K.reduce((a, k) => a + (im[k] || 0), 0);
+      return `<tr><td>${esc(s.id)}</td>${K.map((k) => `<td class="num">${fmt(im[k] || 0)}${k === "MODIFIER" && tot ? ` <span class="muted">(${fmt((im[k] || 0) / tot * 100, 1)}%)</span>` : ""}</td>`).join("")}</tr>`; }).join("") + "</tbody>";
+})();
+
 // ---------- benchmark ----------
 if (hasBench) {
   $("#benchmark").style.display = "";
@@ -504,8 +488,6 @@ if (hasBench) {
 // ---------- charts (redrawn on theme change) ----------
 let curSample = D.samples[0].id;
 function drawCharts() {
-  const impColors = ["--imp-1", "--imp-2", "--imp-3", "--imp-4"];
-  stackedH($("#impacts"), D.samples.map((s) => ({label: s.id, parts: s.impacts})), ["HIGH", "MODERATE", "LOW", "MODIFIER"], impColors, $("#imp-legend"));
   const s = D.samples.find((x) => x.id === curSample);
   $("#eff-sample").textContent = D.samples.length > 1 ? `· ${curSample}` : "";
   $("#dens-sample").textContent = D.samples.length > 1 ? `· ${curSample}` : "";
