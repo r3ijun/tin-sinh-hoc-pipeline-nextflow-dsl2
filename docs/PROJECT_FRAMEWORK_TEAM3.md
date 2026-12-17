@@ -37,7 +37,7 @@ flowchart TD
     B1 --> C3["SNPEFF_BUILD (Custom GRCh38_chr22 DB)"]
 
     B2 --> D1["FASTQC_RAW"]
-    B2 --> D2["FASTP (Adapter Trim & Q20 Filter)"]
+    B2 --> D2["FASTP (Adapter Trim & Q15 Filter)"]
     D2 --> D3["FASTQC_TRIMMED"]
 
     D2 --> E1["BWA_MEM (Align + @RG + samtools sort/index)"]
@@ -68,6 +68,8 @@ flowchart TD
 ---
 
 ## 3. Phân công Nhiệm vụ cho Nhóm 3 Thành viên
+
+> **Ghi chú (12/2026):** bảng dưới đây là kế hoạch phân công ban đầu. Phân công chính thức của Nhóm 08 (Nguyễn Khắc Huy, Nguyễn Hữu An, Lê Thái Hùng Anh) nằm ở Bảng 2 của báo cáo [`docs/BAO_CAO_CUOI_KI.pdf`](BAO_CAO_CUOI_KI.pdf), khớp với phần mỗi người trình bày.
 
 | Thành viên | Vai trò chính | Module / Tệp phụ trách | Sản phẩm bàn giao (Deliverables) |
 | :--- | :--- | :--- | :--- |

@@ -47,6 +47,10 @@ Nội dung báo cáo gồm năm chương:
 
 Bên cạnh các con số đạt được, báo cáo nêu rõ những chỗ pipeline còn sai và giải thích nguyên nhân, vì chính những chỗ đó cho thấy kết luận của đề tài dừng ở đâu.
 
+\begingroup\linespread{1.08}\selectfont
+
+\endgroup
+
 ## Danh mục từ viết tắt
 
 | Viết tắt | Tiếng Anh | Ý nghĩa |
@@ -151,7 +155,7 @@ $$
 
 trong đó $p$ là xác suất base bị đọc sai. Như vậy $Q = 20$ ứng với xác suất sai $1/100$ và $Q = 30$ ứng với $1/1000$. Chỉ số **Q30** là tỉ lệ base có $Q \geq 30$, thường dùng để đánh giá nhanh chất lượng một lần chạy.
 
-**SAM/BAM** [16] lưu kết quả gióng hàng: mỗi đoạn đọc có vị trí trên tham chiếu, chuỗi CIGAR mô tả khớp, chèn, mất và cắt mềm, cùng điểm **MAPQ** (xác suất vị trí ánh xạ bị sai, cũng theo thang Phred). **CRAM** là dạng nén theo tham chiếu: chỉ lưu những chỗ khác tham chiếu nên nhỏ hơn BAM nhiều, nhưng muốn giải nén phải có đúng tệp tham chiếu. Tệp chỉ mục (`.bai`, `.crai`) cho phép đọc thẳng một vùng mà không cần đọc cả tệp.
+**SAM/BAM** [18] lưu kết quả gióng hàng: mỗi đoạn đọc có vị trí trên tham chiếu, chuỗi CIGAR mô tả khớp, chèn, mất và cắt mềm, cùng điểm **MAPQ** (xác suất vị trí ánh xạ bị sai, cũng theo thang Phred). **CRAM** là dạng nén theo tham chiếu: chỉ lưu những chỗ khác tham chiếu nên nhỏ hơn BAM nhiều, nhưng muốn giải nén phải có đúng tệp tham chiếu. Tệp chỉ mục (`.bai`, `.crai`) cho phép đọc thẳng một vùng mà không cần đọc cả tệp.
 
 **VCF** [7] lưu biến thể: mỗi dòng gồm vị trí, alen tham chiếu (REF), alen thay thế (ALT), điểm chất lượng QUAL, cột FILTER (`PASS` hoặc tên các tiêu chí lọc không đạt), các trường thông tin như độ sâu DP và kiểu gen GT của mẫu. Với sinh vật lưỡng bội như người, kiểu gen `0/0` là đồng hợp giống tham chiếu, `0/1` là dị hợp, `1/1` là đồng hợp alen thay thế và `1/2` là dị hợp mang hai alen thay thế khác nhau.
 
@@ -169,7 +173,7 @@ Trước khi gióng hàng cần loại bỏ những phần dữ liệu không đ
 
 Khi loài đã có hệ gen tham chiếu chất lượng cao, cách hiệu quả là **gióng hàng** (*mapping*) từng đoạn đọc vào tham chiếu, thay vì lắp ráp *de novo* toàn bộ hệ gen. Gióng hàng hàng trăm triệu đoạn đọc vào hệ gen 3,1 tỉ base bằng quy hoạch động thuần túy là không khả thi, nên các công cụ hiện đại dùng chiến lược *hạt giống và mở rộng* (*seed-and-extend*).
 
-`BWA-MEM` [18] xây chỉ mục FM-index dựa trên biến đổi Burrows–Wheeler của tham chiếu [17]. Chỉ mục này cho phép tìm mọi vị trí xuất hiện của một chuỗi con trong thời gian tỉ lệ với độ dài chuỗi con, không phụ thuộc kích thước hệ gen. Thuật toán gồm ba bước:
+`BWA-MEM` [16] xây chỉ mục FM-index dựa trên biến đổi Burrows–Wheeler của tham chiếu [17]. Chỉ mục này cho phép tìm mọi vị trí xuất hiện của một chuỗi con trong thời gian tỉ lệ với độ dài chuỗi con, không phụ thuộc kích thước hệ gen. Thuật toán gồm ba bước:
 
 1. **Tìm hạt giống**: tìm các đoạn khớp chính xác dài tối đa (SMEM) giữa đoạn đọc và tham chiếu.
 2. **Xâu chuỗi**: gom các hạt giống nằm gần nhau và cùng thứ tự thành chuỗi, mỗi chuỗi là một vị trí ứng viên.
@@ -248,21 +252,21 @@ Hình 1 là đồ thị có hướng không chu trình (DAG) của pipeline. Nh�
 
 ```text
 FETCH_REFERENCE ─┬─> BWA_INDEX ──────────┐
-├─> REFERENCE_PREP ─────┤ (tham chiếu, chạy song song)
-└─> SNPEFF_BUILD ───────┤
+                 ├─> REFERENCE_PREP ─────┤ (tham chiếu, chạy song song)
+                 └─> SNPEFF_BUILD ───────┤
 FETCH_FASTQ ─> FastQC & fastp ─> BWA-MEM + samtools ─> MarkDuplicates & samtools stats
-─> GATK HaplotypeCaller ─> bcftools norm & Filter ─> SNPEFF_ANN ─> SOFTWARE_VERSIONS & MULTIQC
-└─> (tùy chọn, -profile giab) BENCHMARK_VCFEVAL
+   ─> GATK HaplotypeCaller ─> bcftools norm & Filter ─> SNPEFF_ANN ─> SOFTWARE_VERSIONS & MULTIQC
+                                └─> (tùy chọn, -profile giab) BENCHMARK_VCFEVAL
 ```
 
-*Hình 1: Kiến trúc luồng xử lý của `bioinfo-germline-nf v1.0.0`. Nét liền: dữ liệu chính (FASTA/FASTQ/BAM/VCF); nét đứt: tệp thống kê đưa vào MultiQC. Bước 6c (viền đứt) chỉ chạy khi có bộ chuẩn vàng (`-profile giab`)*
+*Hình 1: Kiến trúc luồng xử lý của `bioinfo-germline-nf v1.0.0`. Nét liền: dữ liệu chính (FASTA/FASTQ/BAM/VCF); nét đứt: tệp thống kê (fastp, FastQC, MarkDuplicates, samtools, `bcftools stats`, vcfeval) đưa vào MultiQC. Bước 6c (viền đứt, tùy chọn) chấm cả VCF trước lọc và VCF `PASS`, chỉ chạy khi có bộ chuẩn vàng (`-profile giab`)*
 
 ### 3.2. Các mô-đun và quyết định kỹ thuật
 
 - **Tải dữ liệu có kiểm tra**: `FETCH_REFERENCE` và `FETCH_FASTQ` tính SHA-256 của mọi tệp đầu vào; mã băm được ghi vào hồ sơ nguồn gốc của lần chạy.
-- **Kiểm soát chất lượng hai chặng**: `FastQC` trước và sau, `fastp` tự phát hiện adapter ở chế độ paired-end, cắt đuôi theo cửa sổ trượt, ngưỡng `–qualified_quality_phred 15` và độ dài tối thiểu 30 nt. Ngưỡng Q15 được chọn thay vì Q20 vì hai mẫu kiểm thử có chất lượng nền quanh Q17 (Mục 4.2.2).
+- **Kiểm soát chất lượng hai chặng**: `FastQC` trước và sau, `fastp` tự phát hiện adapter ở chế độ paired-end, cắt đuôi theo cửa sổ trượt, ngưỡng `--qualified_quality_phred 15` và độ dài tối thiểu 30 nt. Ngưỡng Q15 được chọn thay vì Q20 vì hai mẫu kiểm thử có chất lượng nền quanh Q17 (Mục 4.2.2).
 - **Gióng hàng tất định**: `BWA-MEM` ước lượng thống kê insert size theo từng lô đoạn đọc, mà kích thước lô mặc định phụ thuộc số luồng. Tham số `-K 100000000` cố định số base mỗi lô nên kết quả không đổi khi chạy 4 hay 16 luồng. Mỗi BAM được gán đủ thẻ Read Group `@RG` mà GATK bắt buộc, rồi sắp xếp và lập chỉ mục bằng `samtools` [8].
-- **Gọi biến thể và lọc cứng theo GATK Best Practices**: `HaplotypeCaller` với `–sample-ploidy 2`; `bcftools norm -m -any` tách đa alen và căn trái *trước* khi lọc, để mỗi dòng là một biến thể; lọc SNP và Indel riêng với các ngưỡng ở Mục 2.5.
+- **Gọi biến thể và lọc cứng theo GATK Best Practices**: `HaplotypeCaller` với `--sample-ploidy 2`; `bcftools norm -m -any` tách đa alen và căn trái *trước* khi lọc, để mỗi dòng là một biến thể; lọc SNP và Indel riêng với các ngưỡng ở Mục 2.5.
 - **Chú giải**: `SnpEff` chạy chế độ `build` để tạo cơ sở dữ liệu ngay trong pipeline từ FASTA và GTF (Ensembl cho bộ kiểm thử, GENCODE v44 [14] cho NA12878), không phụ thuộc cơ sở dữ liệu tải sẵn.
 - **Truy xuất nguồn gốc**: mỗi mô-đun xuất `versions.yml`; pipeline hợp nhất phiên bản phần mềm và mã băm đầu vào thành `pipeline_provenance.json` và nhúng vào báo cáo `MultiQC` [11].
 
@@ -270,7 +274,7 @@ FETCH_FASTQ ─> FastQC & fastp ─> BWA-MEM + samtools ─> MarkDuplicates & sa
 
 Bước `BENCHMARK_VCFEVAL` dùng `rtg vcfeval` với tham chiếu ở định dạng SDF và tệp BED vùng tin cậy cao của GIAB. Đánh giá chạy hai lần: trên VCF đã chuẩn hóa *trước lọc* và trên VCF `PASS`, để đo riêng tác động của lọc cứng. Bước này chỉ bật trong cấu hình `giab`, nên cấu hình `test` và tích hợp liên tục không đổi.
 
-Dữ liệu cho cấu hình `giab` được chuẩn bị bằng kịch bản `prepare_giab_chr20.sh` trong thư mục `scripts/`. Thay vì tải cả tệp CRAM của NA12878 nặng hàng chục GB, kịch bản dùng chỉ mục `.crai` để `samtools` đọc từ xa đúng vùng cần thiết, kiểm tra MD5 của tham chiếu khớp trường `M5` trong header CRAM, rồi chuyển về FASTQ paired-end. Nhờ vậy pipeline chạy lại từ đoạn đọc thô như với một mẫu mới. Kịch bản cũng tải bộ chuẩn GIAB, tệp chú giải GENCODE và ghi SHA-256 của mọi tệp vào `dataset_info.json`. Vùng lấy mặc định là `chr20:10.000.001–15.000.000` và đổi được qua biến môi trường `GIAB_START`, `GIAB_END`.
+Dữ liệu cho cấu hình `giab` được chuẩn bị bằng kịch bản `prepare_giab_chr20.sh` trong thư mục `scripts/`. Thay vì tải cả tệp CRAM của NA12878 nặng hàng chục GB, kịch bản dùng chỉ mục `.crai` để `samtools` đọc từ xa đúng vùng cần thiết, kiểm tra MD5 của tham chiếu khớp trường `M5` trong header CRAM, rồi chuyển về FASTQ paired-end. Nhờ vậy pipeline chạy lại từ đoạn đọc thô như với một mẫu mới. Kịch bản cũng tải bộ chuẩn GIAB, tệp chú giải GENCODE và ghi SHA-256 của mọi tệp vào `dataset_info.json`. Vùng lấy mặc định là `chr20:10.000.001-15.000.000` và đổi được qua biến môi trường `GIAB_START`, `GIAB_END`.
 
 ### 3.4. Kiểm thử, tái lập và tích hợp liên tục
 
@@ -306,9 +310,9 @@ nextflow run main.nf -profile giab,docker --outdir results_giab
 
 # Dashboard web
 python web/build_dashboard.py --outdir results_giab \
---dataset-info data/giab/dataset_info.json \
---intervals data/giab/calling_region.bed \
---truth-vcf data/giab/truth_HG001_region.vcf.gz
+    --dataset-info data/giab/dataset_info.json \
+    --intervals data/giab/calling_region.bed \
+    --truth-vcf data/giab/truth_HG001_region.vcf.gz
 python web/serve.py --outdir results_giab
 ```
 
@@ -366,7 +370,7 @@ Bộ dữ liệu dòng mầm người từ `nf-core/test-datasets` (nhánh `modu
 | Chỉ số biến thể | `SAMPLE_01` | `SAMPLE_02` | `SAMPLE_03` |
 |---|---|---|---|
 | Biến thể thô (`HaplotypeCaller`) | 71 | 59 | 504 |
-| Bản ghi sau chuẩn hóa (`bcftools norm`)^a^ | 71 | 62 | 530 |
+| Bản ghi sau chuẩn hóa (`bcftools norm`)<sup>a</sup> | 71 | 62 | 530 |
 | SNP / Indel trước lọc | 67 / 4 | 60 / 1 | 468 / 53 |
 | **Biến thể đạt `PASS` (tỉ lệ giữ lại)** | **15 (21,1%)** | **13 (21,0%)** | **365 (68,9%)** |
 | SNP / Indel đạt `PASS` | 15 / 0 | 12 / 1 | 328 / 33 |
@@ -374,7 +378,7 @@ Bộ dữ liệu dòng mầm người từ `nf-core/test-datasets` (nhánh `modu
 | SnpEff `HIGH` /`MODERATE` | 0 / 0 | 1 / 0 | 3 / 13 |
 | SnpEff `LOW` /`MODIFIER` | 0 / 15 | 0 / 12 | 6 / 339 |
 
-^a^ SNP + Indel có thể nhỏ hơn tổng bản ghi (ví dụ `SAMPLE_03`: 468 + 53 = 521 < 530). Phần chênh là các bản ghi alen `*` (*spanning deletion*) sinh ra khi `bcftools norm -m -any` tách vị trí đa alen nằm trong một mất đoạn; `bcftools stats` không xếp chúng vào SNP hay Indel.
+<sup>a</sup> SNP + Indel có thể nhỏ hơn tổng bản ghi (ví dụ `SAMPLE_03`: 468 + 53 = 521 < 530). Phần chênh là các bản ghi alen `*` (*spanning deletion*) sinh ra khi `bcftools norm -m -any` tách vị trí đa alen nằm trong một mất đoạn; `bcftools stats` không xếp chúng vào SNP hay Indel.
 
 **Bảng 7: Biến thể `PASS` có tác động `HIGH`/`MODERATE` trên gen `CCT8L2` (`ENST00000359963.4`)**
 
@@ -412,11 +416,11 @@ Bảng 8 tóm tắt bộ dữ liệu thật, được chuẩn bị bằng kịch
 |---|---|
 | Mẫu | NA12878 = GIAB HG001 (nữ, Utah, CEPH) |
 | Đoạn đọc | 1000 Genomes high-coverage, NYGC [2]; `ERR3239334`, Illumina NovaSeq 2×150 nt, khoảng 30× toàn hệ gen |
-| Vùng | `chr20:10.000.001–15.000.000` (5 Mb); 595.646 cặp đoạn đọc |
+| Vùng | `chr20:10.000.001-15.000.000` (5 Mb); 595.646 cặp đoạn đọc |
 | Tham chiếu | UCSC hg38 `chr20`; MD5 khớp trường `M5` trong header CRAM |
 | Chú giải | GENCODE v44 basic, lọc `chr20` [14] |
 | Bộ chuẩn vàng | GIAB HG001 NISTv4.2.1 GRCh38 [23]: 7.318 biến thể trong vùng; 4,86 Mb tin cậy cao trong cửa sổ đánh giá |
-| Cửa sổ đánh giá | `chr20:10.002.001–14.998.000` (bỏ 2 kb mỗi đầu, nơi đoạn đọc bị cắt cụt khi trích vùng) |
+| Cửa sổ đánh giá | `chr20:10.002.001-14.998.000` (bỏ 2 kb mỗi đầu, nơi đoạn đọc bị cắt cụt khi trích vùng) |
 
 #### 4.3.2. Chất lượng đoạn đọc và gióng hàng
 
@@ -436,6 +440,8 @@ Trước lọc có 8.254 bản ghi (6.503 SNP, 1.714 Indel, 37 alen `*`), Ts/Tv 
 | Trước lọc | Indel | 981 | 973 | 5 | 8 | 99,52% | 99,18% | 99,35% |
 | **Sau lọc (`PASS`)** | **SNP** | 6.077 | 6.014 | 3 | 63 | **99,95%** | 98,96% | **99,45%** |
 | **Sau lọc (`PASS`)** | **Indel** | 981 | 973 | 5 | 8 | 99,52% | 99,18% | **99,35%** |
+
+Cột TP là $TP_{\text{truth}}$ (số biến thể của bộ chuẩn được gọi đúng), dùng cho Recall. Precision tính theo $TP_{\text{call}}$ là số dòng tương ứng trong VCF của pipeline (Mục 2.7): SNP 6.055 trước lọc và 6.018 sau lọc, Indel 1.032. Indel có $TP_{\text{call}}$ lớn hơn $TP_{\text{truth}}$ vì một biến thể có thể ứng với nhiều dòng ở phía pipeline (chẳng hạn khi `bcftools norm -m -any` tách vị trí đa alen); ví dụ 1.032 / (1.032 + 5) = 99,52%.
 
 Với độ phủ khoảng 35×, pipeline gọi đúng hơn 99% biến thể trong vùng tin cậy cao. Mức này tương đương các kết quả thường được báo cáo cho pipeline GATK trên NA12878 ở độ phủ tương tự. Bước đối chuẩn cũng được tự kiểm tra: khi lấy chính VCF `PASS` của `SAMPLE_03` làm “chuẩn” cho nó, kết quả ra đúng P = R = F1 = 100%, chứng tỏ bước chấm không tự sinh ra sai lệch.
 
@@ -466,7 +472,7 @@ Cộng cả các tổ hợp, riêng ngưỡng `SOR > 3` (lệch mạch) loại 2
   - `chr20:13.998.954`: pipeline gọi `1/1`, GIAB ghi `0/1`;
   - `chr20:10.153.762` và `11.434.232`: hai vị trí đa alen `1/2`, pipeline chỉ gọi được một alen.
 
-- **6/8 nằm trong vùng lặp ngắn hoặc độ phức tạp thấp**: chuỗi poly-A dài 18 nt (`11.434.232`, `13.998.954`), poly-T (`14.990.497`), lặp `(AAAG)$_n$` (`10.153.762`), và cụm giàu C (`10.333.489` cùng `10.333.494`, hai biến thể cách nhau 5 bp, QUAL thấp). Đây đúng là kiểu lỗi trượt polymerase khi sao chép chuỗi lặp và gióng hàng sai vị trí Indel, đã nêu ở phần “Nguồn sai số” của Bài 12.
+- **6/8 nằm trong vùng lặp ngắn hoặc độ phức tạp thấp**: chuỗi poly-A dài 18 nt (`11.434.232`, `13.998.954`), poly-T (`14.990.497`), lặp `(AAAG)`<sub>n</sub> (`10.153.762`), và cụm giàu C (`10.333.489` cùng `10.333.494`, hai biến thể cách nhau 5 bp, QUAL thấp). Đây đúng là kiểu lỗi trượt polymerase khi sao chép chuỗi lặp và gióng hàng sai vị trí Indel, đã nêu ở phần “Nguồn sai số” của Bài 12.
 
 **63 SNP bị bỏ sót sau lọc** gồm 26 SNP mà `HaplotypeCaller` không gọi ra và 37 SNP bị lọc cứng loại. Như vậy hơn một nửa số bỏ sót đến từ bộ lọc, không phải từ bước gọi biến thể.
 
@@ -478,15 +484,15 @@ Trên NA12878 với 8 CPU, toàn bộ pipeline chạy trong **2 phút 54 giây**
 
 Hình 2 là dashboard của lần chạy NA12878: trang đầu với chỉ số tổng quan và mục đối chuẩn GIAB. Hình 3 minh họa thao tác soát lỗi: lọc bảng tra cứu theo nhãn FP rồi nhấp vào một dòng để mở vị trí đó trong IGV.
 
-![Dashboard](../docs/images/dashboard_giab.png)
+![Hình 2](../docs/images/dashboard_giab.png)
 
-![Dashboard](../docs/images/dashboard_benchmark.png)
+![Hình 2](../docs/images/dashboard_benchmark.png)
 
 *Hình 2: Dashboard: trang đầu và chỉ số tổng quan (trên); bảng đối chuẩn GIAB và hộp đánh đổi của lọc cứng (dưới)*
 
-![Lọc 8 dương tính giả rồi mở `chr20](../docs/images/dashboard_igv.png)
+![Hình 3](../docs/images/dashboard_igv.png)
 
-*Hình 3: Lọc 8 dương tính giả rồi mở `chr20:10.153.762` trong IGV: đoạn đọc BAM có mất đoạn tại vùng lặp `(AAAG)$_n$`; GIAB ghi hai alen (`1/2`) trong khi VCF của pipeline chỉ có một*
+*Hình 3: Lọc 8 dương tính giả rồi mở `chr20:10.153.762` trong IGV: đoạn đọc BAM có mất đoạn tại vùng lặp `(AAAG)`<sub>n</sub>; GIAB ghi hai alen (`1/2`) trong khi VCF của pipeline chỉ có một*
 
 ## Chương 5. Kết luận
 
@@ -527,12 +533,12 @@ Phân tích lỗi chỉ ra một điểm cụ thể để cải tiến là ngư�
 10. Di Tommaso, Paolo; Chatzou, Maria; Floden, Evan W; Barja, Pablo Prieto; Palumbo, Emilio; Notredame, Cedric (2017). Nextflow enables reproducible computational workflows. *Nature Biotechnology, 35(4), 316–319*.
 11. Ewels, Philip; Magnusson, Måns; Lundin, Sverker; Käller, Max (2016). MultiQC: summarize analysis results for multiple tools and samples in a single report. *Bioinformatics, 32(19), 3047–3048*.
 12. Ewels, Philip A; Peltzer, Alexander; Fillinger, Sven; Patel, Harshil; Alneberg, Johannes; Wilm, Andreas; Garcia, Maxime Ulysse; Di Tommaso, Paolo; Nahnsen, Sven (2020). The nf-core framework for community-curated bioinformatics pipelines. *Nature Biotechnology, 38(3), 276–278*.
-13. Ewing, Brent; Green, Phil (1998). Base-calling of automated sequencer traces using phred. II. Error probabilities. *Genome Research, 8(3), 186–194*.
+13. Ewing, Brent; Green, Phil (1998). Base-calling of automated sequencer traces using Phred. II. Error probabilities. *Genome Research, 8(3), 186–194*.
 14. Frankish, Adam; Carbonell-Sala, Silvia; Diekhans, Mark; others (2023). GENCODE: reference annotation for the human and mouse genomes in 2023. *Nucleic Acids Research, 51(D1), D942–D949*.
 15. Krusche, Peter; Trigg, Len; Boutros, Paul C.; Mason, Christopher E.; De La Vega, Francisco M.; Moore, Benjamin L.; others (2019). Best practices for benchmarking germline small-variant calls in human genomes. *Nature Biotechnology, 37, 555–560*.
-16. Li, Heng; Handsaker, Bob; Wysoker, Alec; Fennell, Tim; Ruan, Jue; Homer, Nils; Marth, Gabor; Abecasis, Goncalo; Durbin, Richard; 1000 Genome Project Data Processing Subgroup (2009). The Sequence Alignment/Map format and SAMtools. *Bioinformatics, 25(16), 2078–2079*.
+16. Li, Heng (2013). Aligning sequence reads, clone sequences and assembly contigs with BWA-MEM. *arXiv preprint arXiv:1303.3997*.
 17. Li, Heng; Durbin, Richard (2009). Fast and accurate short read alignment with Burrows-Wheeler transform. *Bioinformatics, 25(14), 1754–1760*.
-18. Li, Heng (2013). Aligning sequence reads, clone sequences and assembly contigs with BWA-MEM. *arXiv preprint arXiv:1303.3997*.
+18. Li, Heng; Handsaker, Bob; Wysoker, Alec; Fennell, Tim; Ruan, Jue; Homer, Nils; Marth, Gabor; Abecasis, Goncalo; Durbin, Richard; 1000 Genome Project Data Processing Subgroup (2009). The Sequence Alignment/Map format and SAMtools. *Bioinformatics, 25(16), 2078–2079*.
 19. Poplin, Ryan; Ruano-Rubio, Valentin; DePristo, Mark A; Fennell, Tim J; Carneiro, Mauricio O; Van der Auwera, Geraldine A; Kling, David E; Gauthier, Laura D; Levy-Moonshine, Ami; Roazen, David; others (2018). Scaling accurate genetic variant discovery to tens of thousands of samples. *bioRxiv, 201178*.
 20. Robinson, James T.; Thorvaldsdottir, Helga; Turner, Douglass; Mesirov, Jill P. (2023). igv.js: an embeddable JavaScript implementation of the Integrative Genomics Viewer (IGV). *Bioinformatics, 39(1), btac830*.
 21. Tan, Adrian; Abecasis, Gonçalo R.; Kang, Hyun Min (2015). Unified representation of genetic variants. *Bioinformatics, 31(13), 2202–2204*.

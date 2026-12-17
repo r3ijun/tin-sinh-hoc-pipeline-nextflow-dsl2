@@ -1,6 +1,6 @@
 # bioinfo-germline-nf — Pipeline Gọi Biến Thể Dòng Mầm & Chú Giải (Nextflow DSL2)
 
-> **Đồ án cuối kì học phần Nhập môn Tin sinh học — Nhóm 3 thành viên**
+> **Đồ án cuối kì học phần Nhập môn Tin sinh học — Nhóm 08 (Nguyễn Khắc Huy · Nguyễn Hữu An · Lê Thái Hùng Anh)**
 
 Pipeline hoàn chỉnh theo chuẩn **Nextflow DSL2** thực hiện tự động toàn bộ quy trình từ tải dữ liệu thô (`FASTQ` + `Reference FASTA/GTF`) đến kiểm soát chất lượng, gióng hàng, thống kê BAM, gọi biến thể dòng mầm, chuẩn hóa/lọc VCF, chú giải chức năng và tổng hợp báo cáo tương tác.
 
@@ -9,7 +9,7 @@ Pipeline hoàn chỉnh theo chuẩn **Nextflow DSL2** thực hiện tự động
 ```text
 FETCH_REFERENCE / FETCH_FASTQ (SHA-256)
   ├── FastQC (Raw) ───────────────────────────────────────────────┐
-  └── fastp (Adapter Trim & Q20) ──► FastQC (Trimmed) ────────────┤
+  └── fastp (Adapter Trim & Q15) ──► FastQC (Trimmed) ────────────┤
         └── BWA-MEM (-K 100000000, @RG) + samtools sort/index     │
               └── GATK MarkDuplicates ────────────────────────────┼──► MultiQC
                     ├── samtools (flagstat/stats/idxstats/cov) ───┤     + Software
@@ -25,7 +25,7 @@ FETCH_REFERENCE / FETCH_FASTQ (SHA-256)
 
 - [main.nf](main.nf) — Điểm khởi chạy chính Nextflow DSL2.
 - [workflows/germline_variant_calling.nf](workflows/germline_variant_calling.nf) — Luồng điều phối 7 giai đoạn.
-- [modules/local/](modules/local/) — 16 module độc lập (mỗi module xuất `versions.yml`).
+- [modules/local/](modules/local/) — 18 module độc lập (mỗi module xuất `versions.yml`).
 - [conf/](conf/) — Cấu hình tài nguyên (`base.config`), BioContainers ghim phiên bản (`containers.config`), và cấu hình kiểm thử 3 mẫu (`test.config`).
 - [docker/Dockerfile](docker/Dockerfile) — Container all-in-one (Nextflow + công cụ Bioconda ghim phiên bản) giúp chạy đồng nhất trên Windows/macOS/Linux.
 - [web/](web/) — Dashboard web tĩnh từ thư mục kết quả (`build_dashboard.py`) và máy chủ cục bộ có HTTP Range cho trình duyệt gen IGV (`serve.py`).
@@ -61,7 +61,7 @@ Mẫu **NA12878 (GIAB HG001)**, WGS Illumina NovaSeq ~30× của 1000 Genomes (N
 
 ```bash
 # Bước 1 (một lần): trích vùng từ CRAM công khai trên EBI, tải tham chiếu chr20, GENCODE v44, truth GIAB
-docker run --rm -v "$PWD:/workspace" -w /workspace germline-nf-runner:1.0.0 bash scripts/prepare_giab_chr20.sh
+docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/workspace" -w /workspace germline-nf-runner:1.0.0 bash scripts/prepare_giab_chr20.sh
 # Bước 2: chạy pipeline + benchmark
 docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/workspace" -w /workspace germline-nf-runner:1.0.0 \
     nextflow run main.nf -profile giab,local --outdir results_giab

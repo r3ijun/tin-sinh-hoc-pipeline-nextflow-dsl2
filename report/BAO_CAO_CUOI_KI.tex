@@ -1,5 +1,6 @@
 % !TEX program = xelatex
-% Biên dịch: nhấp đúp render.exe (XeLaTeX) hoặc pdfLaTeX trên Overleaf (preamble tự chọn theo trình biên dịch).
+% Biên dịch: xelatex BAO_CAO_CUOI_KI && bibtex BAO_CAO_CUOI_KI && xelatex BAO_CAO_CUOI_KI && xelatex BAO_CAO_CUOI_KI
+% (hoặc pdfLaTeX trên Overleaf: preamble tự chọn theo trình biên dịch).
 \documentclass[12pt,a4paper]{extarticle}
 
 % =========================================================
@@ -92,6 +93,7 @@
 \setlength{\cftsecnumwidth}{3em}
 \setlength{\cftsubsecnumwidth}{3.5em}
 \renewcommand{\cftdotsep}{1}
+\setlength{\cftbeforesecskip}{0.55em}
 
 \renewcommand{\listfigurename}{Danh sách các hình}
 \renewcommand{\cftloftitlefont}{\hfill\Huge\bfseries}
@@ -280,7 +282,9 @@ Bên cạnh các con số đạt được, báo cáo nêu rõ những chỗ pipe
 
 \newpage
 \thispagestyle{plain}
+\begingroup\linespread{1.08}\selectfont
 \tableofcontents
+\endgroup
 
 \newpage
 \thispagestyle{plain}
@@ -563,13 +567,13 @@ Hình~\ref{fig:dag} là đồ thị có hướng không chu trình (DAG) của p
 \begin{tikzpicture}[
     node distance=0.55cm and 0.9cm,
     stage/.style={rectangle, rounded corners=2pt, draw=black!70, fill=blue!4, text width=4.2cm, align=center, font=\scriptsize, minimum height=0.72cm},
-    refnode/.style={rectangle, rounded corners=2pt, draw=black!70, fill=black!5, text width=4.0cm, align=center, font=\scriptsize, minimum height=0.72cm},
-    benchnode/.style={rectangle, rounded corners=2pt, draw=black!70, dashed, text width=3.3cm, align=center, font=\scriptsize, minimum height=0.72cm},
+    refnode/.style={rectangle, rounded corners=2pt, draw=black!70, fill=black!5, text width=4.3cm, align=center, font=\scriptsize, minimum height=0.72cm},
+    benchnode/.style={rectangle, rounded corners=2pt, draw=black!70, dashed, text width=3.4cm, align=center, font=\scriptsize, minimum height=0.72cm},
     repnode/.style={rectangle, rounded corners=2pt, draw=black!70, fill=black!5, text width=5.2cm, align=center, font=\scriptsize, minimum height=0.8cm},
     arr/.style={-{Stealth[length=2.2mm]}, thick, draw=black!60}
 ]
     \node[refnode] (fref) {\textbf{1a. FETCH\_REFERENCE}\\FASTA + GTF + SHA-256};
-    \node[stage, right=1.8cm of fref] (ffq) {\textbf{1b. FETCH\_FASTQ}\\Mẫu paired-end + SHA-256};
+    \node[stage, right=1.35cm of fref] (ffq) {\textbf{1b. FETCH\_FASTQ}\\Mẫu paired-end + SHA-256};
     \node[refnode, below=0.55cm of fref] (bidx) {\textbf{3a. BWA\_INDEX}\\Chỉ mục BWA};
     \node[refnode, below=0.55cm of bidx] (rprep) {\textbf{3b. REFERENCE\_PREP}\\\texttt{faidx} + \texttt{GATK Dict}};
     \node[refnode, below=0.55cm of rprep] (sbuild) {\textbf{6a. SNPEFF\_BUILD}\\CSDL từ FASTA + GTF};
@@ -579,7 +583,7 @@ Hình~\ref{fig:dag} là đồ thị có hướng không chu trình (DAG) của p
     \node[stage, below=0.55cm of mdup] (hc) {\textbf{4. GATK HaplotypeCaller}\\Biến thể dòng mầm (\texttt{ploidy=2})};
     \node[stage, below=0.55cm of hc] (filt) {\textbf{5. bcftools norm \& Filter}\\Lọc cứng SNP/Indel + \texttt{PASS}};
     \node[stage, below=0.55cm of filt] (ann) {\textbf{6b. SNPEFF\_ANN}\\Chú giải \texttt{ANN} + HTML/CSV};
-    \node[benchnode, right=1.4cm of filt] (bench) {\textbf{6c. BENCHMARK\_VCFEVAL}\\(tùy chọn) so với GIAB};
+    \node[benchnode, right=0.8cm of filt] (bench) {\textbf{6c.~BENCHMARK}\\\texttt{rtg vcfeval} so với GIAB};
     \node[repnode, anchor=north] (mqc) at ($(ann.south -| fref.south)!0.5!(ann.south) + (0,-0.9)$) {\textbf{7. SOFTWARE\_VERSIONS \& MULTIQC}\\\texttt{multiqc\_report.html} + \texttt{provenance.json}};
 
     \draw[arr] (fref) -- (bidx);
@@ -595,13 +599,18 @@ Hình~\ref{fig:dag} là đồ thị có hướng không chu trình (DAG) của p
     \draw[arr] (rprep.east) -- ++(0.35,0) |- (filt.west);
     \draw[arr] (filt) -- (ann);
     \draw[arr] (sbuild.east) -- ++(0.25,0) |- (ann.west);
-    \draw[arr] (filt.east) -- node[above, font=\tiny] {all + PASS} (bench.west);
+    \draw[arr] (filt.east) -- (bench.west);
     \draw[arr] (ann.south) -- ++(0,-0.4) -| (mqc.north);
-    \draw[arr, dashed] (fastp.east) -- ++(0.55,0) |- (mqc.east);
-    \draw[arr, dashed] (mdup.east) -- ++(0.35,0) |- (mqc.east);
-    \draw[arr, dashed] (bench.south) |- ([yshift=-1.5mm]mqc.east);
+    % đường gom (bus) các tệp thống kê về MultiQC, đặt bên phải ô 6c để không cắt mũi tên 5 -> 6c
+    \coordinate (bus) at ($(bench.east)+(0.4,0)$);
+    \path ([xshift=-6mm]filt.south east) ++(0,-0.3) coordinate (fs);
+    \draw[dashed, thick, draw=black!60] (fastp.east) -- (fastp.east -| bus);
+    \draw[dashed, thick, draw=black!60] (mdup.east) -- (mdup.east -| bus);
+    \draw[dashed, thick, draw=black!60] ([xshift=-6mm]filt.south east) -- (fs) -- (fs -| bus);
+    \draw[dashed, thick, draw=black!60] (bench.east) -- (bench.east -| bus);
+    \draw[arr, dashed] (fastp.east -| bus) |- (mqc.east);
 \end{tikzpicture}
-\caption{Kiến trúc luồng xử lý của \texttt{bioinfo-germline-nf v1.0.0}. Nét liền: dữ liệu chính (FASTA/FASTQ/BAM/VCF); nét đứt: tệp thống kê đưa vào MultiQC. Bước 6c (viền đứt) chỉ chạy khi có bộ chuẩn vàng (\texttt{-profile giab})}
+\caption{Kiến trúc luồng xử lý của \texttt{bioinfo-germline-nf v1.0.0}. Nét liền: dữ liệu chính (FASTA/FASTQ/BAM/VCF); nét đứt: tệp thống kê (fastp, FastQC, MarkDuplicates, samtools, \texttt{bcftools stats}, vcfeval) đưa vào MultiQC. Bước 6c (viền đứt, tùy chọn) chấm cả VCF trước lọc và VCF \texttt{PASS}, chỉ chạy khi có bộ chuẩn vàng (\texttt{-profile giab})}
 \label{fig:dag}
 \end{figure}
 
@@ -622,7 +631,7 @@ Hình~\ref{fig:dag} là đồ thị có hướng không chu trình (DAG) của p
 
 Bước \texttt{BENCHMARK\_VCFEVAL} dùng \texttt{rtg vcfeval} với tham chiếu ở định dạng SDF và tệp BED vùng tin cậy cao của GIAB. Đánh giá chạy hai lần: trên VCF đã chuẩn hóa \emph{trước lọc} và trên VCF \texttt{PASS}, để đo riêng tác động của lọc cứng. Bước này chỉ bật trong cấu hình \texttt{giab}, nên cấu hình \texttt{test} và tích hợp liên tục không đổi.
 
-Dữ liệu cho cấu hình \texttt{giab} được chuẩn bị bằng kịch bản \texttt{prepare\_giab\_chr20.sh} trong thư mục \texttt{scripts/}. Thay vì tải cả tệp CRAM của NA12878 nặng hàng chục GB, kịch bản dùng chỉ mục \texttt{.crai} để \texttt{samtools} đọc từ xa đúng vùng cần thiết, kiểm tra MD5 của tham chiếu khớp trường \texttt{M5} trong header CRAM, rồi chuyển về FASTQ paired-end. Nhờ vậy pipeline chạy lại từ đoạn đọc thô như với một mẫu mới. Kịch bản cũng tải bộ chuẩn GIAB, tệp chú giải GENCODE và ghi SHA-256 của mọi tệp vào \texttt{dataset\_info.json}. Vùng lấy mặc định là \texttt{chr20:10.000.001--15.000.000} và đổi được qua biến môi trường \texttt{GIAB\_START}, \texttt{GIAB\_END}.
+Dữ liệu cho cấu hình \texttt{giab} được chuẩn bị bằng kịch bản \texttt{prepare\_giab\_chr20.sh} trong thư mục \texttt{scripts/}. Thay vì tải cả tệp CRAM của NA12878 nặng hàng chục GB, kịch bản dùng chỉ mục \texttt{.crai} để \texttt{samtools} đọc từ xa đúng vùng cần thiết, kiểm tra MD5 của tham chiếu khớp trường \texttt{M5} trong header CRAM, rồi chuyển về FASTQ paired-end. Nhờ vậy pipeline chạy lại từ đoạn đọc thô như với một mẫu mới. Kịch bản cũng tải bộ chuẩn GIAB, tệp chú giải GENCODE và ghi SHA-256 của mọi tệp vào \texttt{dataset\_info.json}. Vùng lấy mặc định là \texttt{chr20:10.000.001-15.000.000} và đổi được qua biến môi trường \texttt{GIAB\_START}, \texttt{GIAB\_END}.
 
 \subsection{Kiểm thử, tái lập và tích hợp liên tục}
 \label{sec:tests-method}
@@ -822,11 +831,11 @@ Bảng~\ref{tab:giab-data} tóm tắt bộ dữ liệu thật, được chuẩn 
 \midrule
 Mẫu & NA12878 = GIAB HG001 (nữ, Utah, CEPH) \\
 Đoạn đọc & 1000 Genomes high-coverage, NYGC \cite{byrska2022highcov}; \texttt{ERR3239334}, Illumina NovaSeq 2$\times$150 nt, khoảng 30$\times$ toàn hệ gen \\
-Vùng & \texttt{chr20:10.000.001--15.000.000} (5 Mb); 595.646 cặp đoạn đọc \\
+Vùng & \texttt{chr20:10.000.001-15.000.000} (5 Mb); 595.646 cặp đoạn đọc \\
 Tham chiếu & UCSC hg38 \texttt{chr20}; MD5 khớp trường \texttt{M5} trong header CRAM \\
 Chú giải & GENCODE v44 basic, lọc \texttt{chr20} \cite{frankish2023gencode} \\
 Bộ chuẩn vàng & GIAB HG001 NISTv4.2.1 GRCh38 \cite{zook2019giab}: 7.318 biến thể trong vùng; 4,86 Mb tin cậy cao trong cửa sổ đánh giá \\
-Cửa sổ đánh giá & \texttt{chr20:10.002.001--14.998.000} (bỏ 2 kb mỗi đầu, nơi đoạn đọc bị cắt cụt khi trích vùng) \\
+Cửa sổ đánh giá & \texttt{chr20:10.002.001-14.998.000} (bỏ 2 kb mỗi đầu, nơi đoạn đọc bị cắt cụt khi trích vùng) \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -858,6 +867,11 @@ Trước lọc & Indel & 981 & 973 & 5 & 8 & 99,52\% & 99,18\% & 99,35\% \\
 \textbf{Sau lọc (\texttt{PASS})} & \textbf{Indel} & 981 & 973 & 5 & 8 & 99,52\% & 99,18\% & \textbf{99,35\%} \\
 \bottomrule
 \end{tabular}
+
+\vspace{1mm}
+\begin{minipage}{0.92\textwidth}\footnotesize
+Cột TP là $TP_{\text{truth}}$ (số biến thể của bộ chuẩn được gọi đúng), dùng cho Recall. Precision tính theo $TP_{\text{call}}$ là số dòng tương ứng trong VCF của pipeline (Mục~\ref{sec:bench-theory}): SNP 6.055 trước lọc và 6.018 sau lọc, Indel 1.032. Indel có $TP_{\text{call}}$ lớn hơn $TP_{\text{truth}}$ vì một biến thể có thể ứng với nhiều dòng ở phía pipeline (chẳng hạn khi \texttt{bcftools norm -m -any} tách vị trí đa alen); ví dụ 1.032 / (1.032 + 5) = 99,52\%.
+\end{minipage}
 \end{table}
 
 Với độ phủ khoảng 35$\times$, pipeline gọi đúng hơn 99\% biến thể trong vùng tin cậy cao. Mức này tương đương các kết quả thường được báo cáo cho pipeline GATK trên NA12878 ở độ phủ tương tự. Bước đối chuẩn cũng được tự kiểm tra: khi lấy chính VCF \texttt{PASS} của \texttt{SAMPLE\_03} làm ``chuẩn'' cho nó, kết quả ra đúng P = R = F1 = 100\%, chứng tỏ bước chấm không tự sinh ra sai lệch.

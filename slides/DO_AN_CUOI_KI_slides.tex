@@ -1,6 +1,6 @@
 % Đồ án cuối kì - Pipeline gọi biến thể dòng mầm bằng Nextflow DSL2
 % Nhóm 08 · MAT3390 Nhập môn Tin sinh học
-% Biên dịch bằng XeLaTeX (nhấp đúp render.exe trong cùng thư mục).
+% Biên dịch: xelatex DO_AN_CUOI_KI_slides.tex (chạy 2 lần).
 \documentclass[aspectratio=169,9pt,t]{beamer}
 
 % Không dùng theme có sẵn: bố cục dựng tay theo slide bài giảng hàng tuần của cô
@@ -289,7 +289,11 @@
     \draw[ar,redx] (s5) -- (b);
     \draw[ar] (s6) -- (m);
     \node[st,below=7mm of s2,fill=bluebg,draw=bluex,text width=36mm,minimum width=37mm] (r) {{\ttfamily\color{bluex}REF · chạy song song}\\\textbf{\scriptsize FASTA, chỉ mục BWA, dict, CSDL SnpEff}};
-    \draw[ar,bluex] (r.east) -| (s4.south);
+    % REF dùng ở 03 (chỉ mục BWA), 04 và 05 (FASTA, dict), 06 (CSDL SnpEff): một đường gom giữa hai hàng
+    \coordinate (bus) at ($(r.north)+(0,3.5mm)$);
+    \foreach \n in {s3,s4,s5,s6} \coordinate (x\n) at ([xshift=-5mm]\n.south);
+    \draw[bluex,thick] (r.north) -- (bus) -- (bus -| xs6);
+    \foreach \n in {s3,s4,s5,s6} \draw[ar,bluex] (bus -| x\n) -- (x\n);
   \end{tikzpicture}
 
   \vspace{4mm}
@@ -509,7 +513,7 @@
       {\tiny\color{muted}Hai nhóm FP chồng lấn: 3 ca vừa sai kiểu gen vừa ở vùng lặp.}
     \column{0.59\textwidth}
       \centering
-      \img[width=\linewidth,trim=130 30 150 330,clip]{dashboard_igv.png}\\[0.5mm]
+      \img[width=\linewidth,trim=88 30 150 330,clip]{dashboard_igv.png}\\[0.5mm]
       {\tiny\color{muted}\texttt{chr20:10.153.762}: read có mất đoạn trong vùng \texttt{(AAAG)$_n$}; GIAB ghi \texttt{1/2}, pipeline chỉ gọi một alen.}
   \end{columns}
 \end{frame}
