@@ -127,9 +127,9 @@ Mã nguồn theo cấu trúc chuẩn Nextflow DSL2 (`main.nf`, `workflows/`, `mo
 
 | Thành viên | Vai trò chính | Mô-đun / thành phần | Sản phẩm bàn giao |
 |---|---|---|---|
-| Nguyễn Khắc Huy | Câu hỏi đề tài, dữ liệu, kiến trúc pipeline | `main.nf`, `workflows/`, `conf/*`, `FETCH_REFERENCE`, `FETCH_FASTQ`, `FASTQC`, `FASTP`, `BWA_INDEX`, `REFERENCE_PREP`, `BWA_MEM`, `GATK_MARKDUPLICATES`, `SAMTOOLS_STATS` | Khung DSL2, mã băm SHA-256, báo cáo QC, BAM đã đánh dấu trùng lặp, thống kê ánh xạ và độ phủ |
+| Lê Thái Hùng Anh | Câu hỏi đề tài, dữ liệu, kiến trúc pipeline | `main.nf`, `workflows/`, `conf/*`, `FETCH_REFERENCE`, `FETCH_FASTQ`, `FASTQC`, `FASTP`, `BWA_INDEX`, `REFERENCE_PREP`, `BWA_MEM`, `GATK_MARKDUPLICATES`, `SAMTOOLS_STATS` | Khung DSL2, mã băm SHA-256, báo cáo QC, BAM đã đánh dấu trùng lặp, thống kê ánh xạ và độ phủ |
 | Nguyễn Hữu An | Quyết định kỹ thuật, gọi biến thể, kiểm chứng tái lập, đối chuẩn GIAB | `GATK_HAPLOTYPECALLER`, `BCFTOOLS_NORM`, `BENCHMARK_VCFEVAL`, cấu hình `giab` và `prepare_giab_chr20.sh`, `docker/`, `tests/*`, CI | VCF thô và chuẩn hóa, kiểm chứng tái lập, tích hợp liên tục, bảng đối chuẩn GIAB |
-| Lê Thái Hùng Anh | Lọc cứng, chú giải, phân tích lỗi, dashboard | `GATK_VARIANTFILTRATION`, `BCFTOOLS_POSTFILTER`, `SNPEFF_BUILD`, `SNPEFF_ANN`, `MULTIQC`, `web/` | VCF `PASS`, Ts/Tv, VCF chú giải, phân tích dương tính giả, báo cáo MultiQC, dashboard |
+| Nguyễn Khắc Huy | Lọc cứng, chú giải, phân tích lỗi, dashboard | `GATK_VARIANTFILTRATION`, `BCFTOOLS_POSTFILTER`, `SNPEFF_BUILD`, `SNPEFF_ANN`, `MULTIQC`, `web/` | VCF `PASS`, Ts/Tv, VCF chú giải, phân tích dương tính giả, báo cáo MultiQC, dashboard |
 
 Báo cáo và slide do cả nhóm cùng soạn. Phần thuyết trình được chia đều thành ba phần nói nối tiếp nhau, mỗi người trình bày đúng mảng mình phụ trách (Bảng 3); kịch bản chi tiết từng slide nằm trong tệp `slides/script.md` của kho mã nguồn.
 
@@ -137,9 +137,9 @@ Báo cáo và slide do cả nhóm cùng soạn. Phần thuyết trình được 
 
 | Người trình bày | MSV | Slide | Nội dung |
 |---|---|---|---|
-| Nguyễn Khắc Huy | 23001525 | 1–6 | Câu hỏi, sáu câu hỏi kiểm soát, hai bộ dữ liệu, kiến trúc pipeline |
+| Lê Thái Hùng Anh | 23001494 | 1–6 | Câu hỏi, sáu câu hỏi kiểm soát, hai bộ dữ liệu, kiến trúc pipeline |
 | Nguyễn Hữu An | 23001493 | 7–11 | Quyết định kỹ thuật, kiểm chứng tầng kỹ thuật, NA12878 và đối chuẩn GIAB |
-| Lê Thái Hùng Anh | 23001494 | 12–17 | Lọc cứng, phân tích lỗi, dashboard, giới hạn, câu hỏi kiểm tra, tổng kết |
+| Nguyễn Khắc Huy | 23001525 | 12–17 | Lọc cứng, phân tích lỗi, dashboard, giới hạn, câu hỏi kiểm tra, tổng kết |
 
 ## Chương 2. Cơ sở lý thuyết
 

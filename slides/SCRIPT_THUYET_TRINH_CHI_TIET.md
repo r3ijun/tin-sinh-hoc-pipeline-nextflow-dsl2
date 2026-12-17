@@ -11,9 +11,9 @@
 
 | Phần | Người trình bày | MSV | Slide (Trang PDF) | Mốc đồng hồ | Trọng tâm |
 |---|---|---|---|---|---|
-| **Phần 1** | **Nguyễn Khắc Huy** | `23001525` | Slide 1–6 (p. 1–6) | `00:00 – 04:00` | Đặt vấn đề, 6 câu hỏi, 2 bộ dữ liệu, kiến trúc Nextflow |
+| **Phần 1** | **Lê Thái Hùng Anh** | `23001494` | Slide 1–6 (p. 1–6) | `00:00 – 04:00` | Đặt vấn đề, 6 câu hỏi, 2 bộ dữ liệu, kiến trúc Nextflow |
 | **Phần 2** | **Nguyễn Hữu An** | `23001493` | Slide 7–11 (p. 7–12) | `04:00 – 08:00` | 4 quyết định kỹ thuật, Tầng 1, NA12878, GIAB & bảng kết quả |
-| **Phần 3** | **Lê Thái Hùng Anh** | `23001494` | Slide 12–17 (p. 13–19) | `08:00 – 12:00` | Đánh đổi lọc cứng, soi 8 FP trên IGV, Dashboard, giới hạn & tổng kết |
+| **Phần 3** | **Nguyễn Khắc Huy** | `23001525` | Slide 12–17 (p. 13–19) | `08:00 – 12:00` | Đánh đổi lọc cứng, soi 8 FP trên IGV, Dashboard, giới hạn & tổng kết |
 
 ### Quy ước ký hiệu sân khấu trong kịch bản
 - `[CHUYỂN SLIDE]` — Bấm sang slide tiếp theo.
@@ -26,7 +26,7 @@
 
 ---
 
-# PHẦN 1 · NGUYỄN KHẮC HUY (Slide 1–6 · `00:00 – 04:00`)
+# PHẦN 1 · LÊ THÁI HÙNG ANH (Slide 1–6 · `00:00 – 04:00`)
 
 ---
 
@@ -35,7 +35,7 @@
 **Mục tiêu:** Chào hỏi ngắn gọn, giới thiệu 3 thành viên và đặt ngay điểm nhấn "ô màu vàng: Đối chuẩn GIAB".
 
 > **Lời nói:**  
-> "Em chào cô và các bạn. Nhóm 08 — gồm em là Khắc Huy, bạn Hữu An và bạn Hùng Anh — xin trình bày đồ án: **Pipeline gọi biến thể dòng mầm bằng Nextflow DSL2**.  
+> "Em chào cô và các bạn. Nhóm 08 — gồm em là Hùng Anh, bạn Hữu An và bạn Khắc Huy — xin trình bày đồ án: **Pipeline gọi biến thể dòng mầm bằng Nextflow DSL2**.  
 > `[CHỈ KHUNG PHẢI]` Sơ đồ bên phải là toàn bộ câu chuyện hôm nay: từ đọc mảnh FASTQ, ghép tham chiếu, đến tìm biến thể VCF như Bài 12. Điểm nhấn nhóm làm sâu hơn là `[CHỈ Ô VÀNG]` **ô cuối cùng: đối chuẩn GIAB** để kiểm chứng xem kết quả có thực sự đúng không."
 
 `[CHUYỂN SLIDE]`
@@ -47,7 +47,7 @@
 **Mục tiêu:** Cho lớp bản đồ 5 chặng rõ ràng để dễ theo dõi.
 
 > **Lời nói:**  
-> "Bài gồm 5 phần. Em trình bày phần đặt câu hỏi, dữ liệu và kiến trúc pipeline. Bạn An trình bày quyết định kỹ thuật, kiểm chứng tái lập và đối chuẩn dữ liệu thật. Bạn Hùng Anh sẽ phân tích lỗi trên IGV, giới thiệu dashboard và tổng kết."
+> "Bài gồm 5 phần. Em trình bày phần đặt câu hỏi, dữ liệu và kiến trúc pipeline. Bạn An trình bày quyết định kỹ thuật, kiểm chứng tái lập và đối chuẩn dữ liệu thật. Bạn Khắc Huy sẽ phân tích lỗi trên IGV, giới thiệu dashboard và tổng kết."
 
 `[CHUYỂN SLIDE]`
 
@@ -176,20 +176,20 @@
 
 ## Slide 11 · Tầng 2: hơn 99% biến thể được gọi đúng (`07:10 – 08:00` · 50 giây · PDF p. 12)
 
-**Mục tiêu:** Báo cáo ngắn gọn kết quả F1 > 99% cho cả SNP và Indel, rồi **tung câu hỏi nút thắt** về chuyện F1 giảm sau khi lọc để chuyển mượt sang Hùng Anh.
+**Mục tiêu:** Báo cáo ngắn gọn kết quả F1 > 99% cho cả SNP và Indel, rồi **tung câu hỏi nút thắt** về chuyện F1 giảm sau khi lọc để chuyển mượt sang Khắc Huy.
 
 > **Lời nói:**  
 > "Và đây là bảng điểm **Tầng 2** trên NA12878.  
 > `[CHỈ TỔNG QUAN BẢNG]` Cả hai loại biến thể đều vượt mốc **F1 trên 99%**: sau lọc, **SNP đạt F1 99,45%** (Precision **99,95%**), còn **Indel đạt F1 99,35%** với chỉ 5 FP và 8 FN.  
 > `[CHỈ 2 DÒNG SNP]` Nhưng nhìn kỹ hai dòng SNP có một điểm rất đáng chú ý: sau khi áp dụng bộ lọc cứng GATK ở quyết định số 3, FP giảm mạnh từ 16 xuống **3**, nhưng FN tăng vọt từ 26 lên **63**, làm **F1 giảm từ 99,65% xuống 99,45%**.  
 >   
-> `[CHỈ HỘP VÀNG]` **Câu chuyển sang Hùng Anh:** Phải chăng bộ lọc đang làm hại nhiều hơn làm lợi? Và 8 dương tính giả còn lại là gì? Em xin mời bạn **Hùng Anh** giải đáp ạ."
+> `[CHỈ HỘP VÀNG]` **Câu chuyển sang Khắc Huy:** Phải chăng bộ lọc đang làm hại nhiều hơn làm lợi? Và 8 dương tính giả còn lại là gì? Em xin mời bạn **Khắc Huy** giải đáp ạ."
 
 `[CHUYỂN SLIDE — ĐỔI NGƯỜI NÓI: AN → HÙNG ANH (Mốc chuẩn: 08:00)]`
 
 ---
 
-# PHẦN 3 · LÊ THÁI HÙNG ANH (Slide 12–17 · `08:00 – 12:00`)
+# PHẦN 3 · NGUYỄN KHẮC HUY (Slide 12–17 · `08:00 – 12:00`)
 
 ---
 
@@ -198,7 +198,7 @@
 **Mục tiêu:** Giải mã hiện tượng F1 giảm ở Slide 11 bằng biểu đồ thanh ngang; rút ra bài học cốt lõi về đánh đổi Precision ↔ Recall.
 
 > **Lời nói:**  
-> "Em chào cô và các bạn, em là Hùng Anh. Để xem bộ lọc cứng vừa rồi được gì, mất gì, nhóm tách từng nhãn lọc đối chiếu lại với GIAB.  
+> "Em chào cô và các bạn, em là Khắc Huy. Để xem bộ lọc cứng vừa rồi được gì, mất gì, nhóm tách từng nhãn lọc đối chiếu lại với GIAB.  
 > `[CHỈ BIỂU ĐỒ TRÁI]` Thanh đỏ là SNP **đúng** bị cắt oan; thanh xanh là **FP** được loại đúng. Tổng cộng bộ lọc chặn được **13 FP** nhưng đánh đổi bằng **37 SNP đúng**.  
 > `[CHỈ THANH HighSOR]` Riêng **`HighSOR`** (`SOR > 3`) cắt mất **25 SNP đúng** so với chỉ 8 FP — vì đây là ngưỡng mặc định chung của GATK, hơi quá chặt với dữ liệu **NovaSeq PCR-free** độ sâu cao.  
 > `[CHỈ HỘP VÀNG]` Bài học rút ra là: `[NHẤN]` **mọi ngưỡng lọc đều là đánh đổi giữa Precision và Recall** — và chỉ khi có tập chuẩn vàng, ta mới đo được cái giá của sự đánh đổi đó."
@@ -298,7 +298,7 @@
 
 > **Quy tắc trả lời:** Đúng người phụ trách đứng ra trả lời trước (ngắn gọn 20–30 giây), thành viên khác chỉ bổ sung khi cần.
 
-### A. Nhóm câu hỏi Kiến trúc & Dữ liệu — **Nguyễn Khắc Huy**
+### A. Nhóm câu hỏi Kiến trúc & Dữ liệu — **Lê Thái Hùng Anh**
 
 1. **Vì sao nhóm dùng Nextflow DSL2 thay vì viết một script Bash tuần tự?**  
    - **Trả lời:** Script Bash tuần tự rất khó mở rộng và dễ gãy giữa chừng: nếu lỗi ở bước HaplotypeCaller phải chạy lại từ đầu hoặc sửa tay. Nextflow DSL2 tách mỗi bước thành mô-đun chạy trong container độc lập, tự động chạy song song các mẫu và nhánh tham chiếu, hỗ trợ `-resume` chỉ chạy lại bước thay đổi, và chuyển dễ dàng giữa Docker, Singularity hay Conda bằng đúng một cờ `-profile`.
@@ -330,7 +330,7 @@
 
 ---
 
-### C. Nhóm câu hỏi Lọc cứng, Diễn giải Sinh học & Dashboard — **Lê Thái Hùng Anh**
+### C. Nhóm câu hỏi Lọc cứng, Diễn giải Sinh học & Dashboard — **Nguyễn Khắc Huy**
 
 9. **Thấy `SOR > 3` cắt mất 25 SNP đúng, tại sao nhóm không sửa ngay ngưỡng `SOR` lên 4 hoặc 5 cho F1 tăng lên?**  
    - **Trả lời:** Nhóm cố tình **không** tinh chỉnh lại ngưỡng trên chính mẫu NA12878 để tránh lỗi **học vẹt dữ liệu (overfitting)** vào tập kiểm tra. Thay vào đó, nhóm giữ nguyên bộ ngưỡng GATK Best Practices làm chuẩn đối chứng, đo trung thực đánh đổi Precision–Recall, và ghi nhận việc hiệu chỉnh ngưỡng phải thực hiện trên một tập độc lập khác (ví dụ HG002) rồi mới đánh giá lại trên NA12878.
@@ -351,4 +351,4 @@
 - [ ] Mở sẵn file trình chiếu `docs/DO_AN_CUOI_KI_slides.pdf` ở chế độ toàn màn hình (kiểm tra tổng cộng **19 trang PDF**).
 - [ ] Tập thử bấm 2 bước ẩn/hiện tại **Slide 10** (p. 10 → p. 11) và **Slide 16** (p. 17 → p. 18) để không bấm lỡ làm lộ đáp án trước khi hỏi lớp.
 - [ ] Nếu dự định demo Dashboard: chạy sẵn `python web/serve.py --outdir results_giab --port 8080` ở một tab trình duyệt, zoom sẵn 100% và kiểm tra click 1 dòng FP thấy track IGV hiện lên.
-- [ ] Thống nhất 2 tín hiệu đồng hồ: người ngồi dưới giơ tay nhẹ khi chạm mốc **`03:45`** (Huy sắp kết) và **`07:45`** (An sắp kết) để cả nhóm chốt gọn trong đúng **12 phút**.
+- [ ] Thống nhất 2 tín hiệu đồng hồ: người ngồi dưới giơ tay nhẹ khi chạm mốc **`03:45`** (Hùng Anh sắp kết) và **`07:45`** (An sắp kết) để cả nhóm chốt gọn trong đúng **12 phút**.

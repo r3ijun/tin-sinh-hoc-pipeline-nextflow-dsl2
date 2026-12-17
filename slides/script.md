@@ -7,9 +7,9 @@
 
 | Phần | Người nói | MSSV | Slide | Nội dung | Thời lượng |
 |---|---|---|---|---|---|
-| 1 | Nguyễn Khắc Huy | 23001525 | 1–6 | Câu hỏi, sáu câu hỏi kiểm soát, dữ liệu, kiến trúc | ~4 phút |
+| 1 | Lê Thái Hùng Anh | 23001494 | 1–6 | Câu hỏi, sáu câu hỏi kiểm soát, dữ liệu, kiến trúc | ~4 phút |
 | 2 | Nguyễn Hữu An | 23001493 | 7–11 | Quyết định kỹ thuật, kiểm chứng tầng 1, NA12878, đối chuẩn GIAB | ~4 phút |
-| 3 | Lê Thái Hùng Anh | 23001494 | 12–17 | Lọc cứng, phân tích lỗi, dashboard, giới hạn, checkpoint, tổng kết | ~4 phút |
+| 3 | Nguyễn Khắc Huy | 23001525 | 12–17 | Lọc cứng, phân tích lỗi, dashboard, giới hạn, checkpoint, tổng kết | ~4 phút |
 
 Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự người nói, sửa ba lệnh `\speaker{...}` trong file `.tex`, sửa dải "Phần 1/2/3" ở slide 2 và bảng 3 trong báo cáo (§1.6, Bảng 3, tr. 10).
 
@@ -20,7 +20,7 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
 
 ---
 
-# PHẦN 1 · Nguyễn Khắc Huy (slide 1–6, ~4 phút)
+# PHẦN 1 · Lê Thái Hùng Anh (slide 1–6, ~4 phút)
 
 ## Slide 1 · Trang bìa (15 giây)
 
@@ -34,7 +34,7 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
 - **Nextflow DSL2:** ngôn ngữ điều phối pipeline. Mỗi bước là một `process`; dữ liệu chảy giữa các bước qua `channel`; các bước được gom thành `workflow` và tái sử dụng được. Xem §2.8, tr. 15.
 
 **Script**
-> "Em chào cô và các bạn. Nhóm 08 gồm em, Khắc Huy, bạn Hữu An và bạn Hùng Anh, xin trình bày đồ án: *Pipeline gọi biến thể dòng mầm bằng Nextflow DSL2*. Khung bên phải là toàn bộ câu chuyện hôm nay: đọc mảnh, ghép, tìm khác biệt, như ở Bài 12. Ô cuối màu vàng là phần nhóm làm thêm: **kiểm chứng xem kết quả có đúng không**."
+> "Em chào cô và các bạn. Nhóm 08 gồm em, Hùng Anh, bạn Hữu An và bạn Khắc Huy, xin trình bày đồ án: *Pipeline gọi biến thể dòng mầm bằng Nextflow DSL2*. Khung bên phải là toàn bộ câu chuyện hôm nay: đọc mảnh, ghép, tìm khác biệt, như ở Bài 12. Ô cuối màu vàng là phần nhóm làm thêm: **kiểm chứng xem kết quả có đúng không**."
 
 ## Slide 2 · Nội dung chính (25 giây)
 
@@ -47,7 +47,7 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
 - Bốn mục tiêu của đồ án: xây pipeline; kiểm chứng kỹ thuật và tái lập; đo độ chính xác sinh học; trình bày kết quả. Xem §1.4, tr. 8.
 
 **Script**
-> "Bài trình bày có năm phần. Em nói phần câu hỏi, dữ liệu và kiến trúc. Bạn An nói phần kiểm chứng và đối chuẩn. Bạn Hùng Anh nói phần diễn giải, dashboard và tổng kết. Ở Bài 12, lớp mình đã đi qua quy trình *Reads, Mapping, Biến thể*. Nhóm dựng lại quy trình đó thành một phần mềm hoàn chỉnh, rồi hỏi tiếp một câu: **kết quả có đúng không?**"
+> "Bài trình bày có năm phần. Em nói phần câu hỏi, dữ liệu và kiến trúc. Bạn An nói phần kiểm chứng và đối chuẩn. Bạn Khắc Huy nói phần diễn giải, dashboard và tổng kết. Ở Bài 12, lớp mình đã đi qua quy trình *Reads, Mapping, Biến thể*. Nhóm dựng lại quy trình đó thành một phần mềm hoàn chỉnh, rồi hỏi tiếp một câu: **kết quả có đúng không?**"
 
 ## Slide 3 · Pipeline chạy xong. Biến thể có đúng không? (40 giây)
 
@@ -252,7 +252,7 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
 >
 > *(Chờ lớp trả lời khoảng 10 giây, rồi bấm để hiện đáp án.)*
 >
-> "A là TP. B là FP vì đáp án không có. C là FN vì pipeline bỏ sót. Còn D đáng chú ý nhất: vị trí đó có biến thể thật, nhưng pipeline gọi sai kiểu gen nên bị tính cả FP lẫn FN. Lát nữa bạn Hùng Anh sẽ cho thấy một nửa số lỗi của pipeline thuộc đúng kiểu D này."
+> "A là TP. B là FP vì đáp án không có. C là FN vì pipeline bỏ sót. Còn D đáng chú ý nhất: vị trí đó có biến thể thật, nhưng pipeline gọi sai kiểu gen nên bị tính cả FP lẫn FN. Lát nữa bạn Khắc Huy sẽ cho thấy một nửa số lỗi của pipeline thuộc đúng kiểu D này."
 
 ## Slide 11 · Tầng 2: hơn 99% biến thể được gọi đúng (50 giây + câu chuyển)
 
@@ -274,11 +274,11 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
 **Script**
 > "Và đây là kết quả tầng hai. Sau khi lọc, F1 đạt **99,45%** với SNP và **99,35%** với Indel. Precision của SNP là 99,95%: trong hơn sáu nghìn SNP gọi ra chỉ có 3 cái sai. Recall là 98,96%, tức còn sót 63 SNP. Nhưng các bạn để ý hộp vàng: F1 của SNP **trước khi lọc** là 99,65%, cao hơn **sau khi lọc**. Tức là bước lọc, vốn để làm sạch kết quả, lại làm điểm tổng thể đi xuống."
 >
-> **Câu chuyển:** "Vậy bộ lọc đã làm gì? Bạn Hùng Anh sẽ phân tích tiếp phần này."
+> **Câu chuyển:** "Vậy bộ lọc đã làm gì? Bạn Khắc Huy sẽ phân tích tiếp phần này."
 
 ---
 
-# PHẦN 3 · Lê Thái Hùng Anh (slide 12–17, ~4 phút)
+# PHẦN 3 · Nguyễn Khắc Huy (slide 12–17, ~4 phút)
 
 ## Slide 12 · Lọc cứng: được gì, mất gì? (60 giây)
 
@@ -417,7 +417,7 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
 
 Người phụ trách phần nào trả lời câu hỏi thuộc phần đó; hai người còn lại bổ sung nếu cần.
 
-**Huy (phần 1: dữ liệu, kiến trúc)**
+**Hùng Anh (phần 1: dữ liệu, kiến trúc)**
 - *Vì sao dùng Nextflow mà không viết script bash?*
   - Nextflow tự chạy song song các mẫu và có `-resume` (chỉ chạy lại bước có thay đổi).
   - Mỗi bước tách thành mô-đun trong container, nên dễ thay công cụ và dễ chạy trên máy khác hoặc trên cụm.
@@ -441,7 +441,7 @@ Người phụ trách phần nào trả lời câu hỏi thuộc phần đó; ha
   - Lỗi ngẫu nhiên kéo Ts/Tv về khoảng 0,5; hệ gen người toàn bộ khoảng 2,0–2,1.
   - Ts/Tv bằng 2,05 nghĩa là tập SNP ít nhiễu. Đây chỉ là dấu hiệu gián tiếp, nên nhóm vẫn chấm điểm với GIAB.
 
-**Hùng Anh (phần 3: diễn giải, dashboard)**
+**Huy (phần 3: diễn giải, dashboard)**
 - *Vì sao không dùng VQSR?*
   - VQSR cần nhiều biến thể (nhiều mẫu hoặc toàn hệ gen) để học mô hình; với 1 mẫu và 5 Mb, lọc cứng là lựa chọn GATK khuyến nghị.
 - *Nới ngưỡng SOR thì có phải "chỉnh cho đẹp số" không?*
@@ -458,7 +458,7 @@ Người phụ trách phần nào trả lời câu hỏi thuộc phần đó; ha
 - [ ] Mỗi người đọc phần báo cáo được dẫn chiếu trong phần của mình, và ít nhất đọc lướt §4.3.4–4.3.6 (tr. 24–25), vì câu hỏi hay rơi vào đó.
 - [ ] Tập nói một lượt có bấm giờ: mỗi phần không quá 4 phút 15 giây.
 - [ ] Tập hai câu chuyển (cuối slide 6 và cuối slide 11) để chuyển người nói không bị ngắt quãng.
-- [ ] Tập phần dashboard (slide 14) bằng bản xem sẵn: nhấp đúp `examples/demo_dashboard/na12878/dashboard/index.html`, không cần chạy pipeline. Bản này không có IGV; hôm thuyết trình dùng máy của Huy có bản đầy đủ.
+- [ ] Ai muốn xem trước phần dashboard (slide 14) thì dùng bản xem sẵn: nhấp đúp `examples/demo_dashboard/na12878/dashboard/index.html`, không cần chạy pipeline. Bản này không có IGV; hôm thuyết trình dùng máy của Huy có bản đầy đủ.
 - [ ] Nếu demo dashboard trên máy của Huy:
   - chạy `serve.py` từ trước;
   - mở sẵn tab trình duyệt;
