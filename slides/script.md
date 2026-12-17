@@ -1,6 +1,6 @@
 # Kịch bản thuyết trình: Đồ án cuối kì (Nhóm 08)
 
-**Slide:** `docs/DO_AN_CUOI_KI_slides.pdf`, gồm 17 slide tỉ lệ 16:9. File PDF có 18 trang vì slide Checkpoint hiện đáp án ở bước thứ hai. Muốn biên dịch lại: `xelatex DO_AN_CUOI_KI_slides.tex` (chạy 2 lần) trong thư mục `slides/`.
+**Slide:** `docs/DO_AN_CUOI_KI_slides.pdf`, gồm 17 slide tỉ lệ 16:9. File PDF có 19 trang vì hai slide hiện đáp án ở bước bấm thứ hai: slide 10 (hoạt động "Đoán xem") và slide 16 (Checkpoint). Muốn biên dịch lại: `xelatex DO_AN_CUOI_KI_slides.tex` (chạy 2 lần) trong thư mục `slides/`.
 **Báo cáo:** `docs/BAO_CAO_CUOI_KI.pdf`. Dẫn chiếu trong file này có dạng **§mục, tr. số trang**, theo số trang in ở chân trang của báo cáo (trang bìa không đánh số). Nếu sửa báo cáo, cần kiểm tra lại số trang.
 
 **Thời lượng:** khoảng 12 phút (mỗi người khoảng 4 phút), cộng 3 phút hỏi đáp.
@@ -40,8 +40,7 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
 
 **Ý chính**
 - Năm phần: câu hỏi và dữ liệu → kiến trúc → kiểm chứng kỹ thuật → dữ liệu thật và GIAB → dashboard và tổng kết.
-- Ba người nói nối tiếp theo dải "Phần 1/2/3".
-- Hộp vàng nối với Bài 12.
+- Dòng dưới cùng ghi ba phần và người nói.
 
 **Kiến thức cần ôn**
 - Quy trình "Reads → Mapping → Biến thể" của Bài 12 là bộ khung của pipeline. Đồ án biến nó thành phần mềm chạy bằng một lệnh. Xem §1.4 (Mục tiêu), tr. 8.
@@ -152,7 +151,7 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
 2. **Chuẩn hóa trước khi lọc** (`bcftools norm -m -any`): tách đa alen, căn trái Indel.
 3. **Lọc cứng theo GATK:** ngưỡng riêng cho SNP và cho Indel.
 4. **Truy xuất nguồn gốc:** mỗi mô-đun ghi `versions.yml`; pipeline gộp lại thành `provenance.json`.
-- Hộp vàng: "Hãy nhớ quyết định số 3."
+- Hộp vàng: quyết định số 3 sẽ quay lại ở phần kết quả.
 
 **Kiến thức cần ôn**
 - Danh sách quyết định: §3.2, tr. 16–17.
@@ -177,7 +176,7 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
 - **96/96** tiêu chí kiểm thử tự động đạt.
 - **SHA-256 trùng 100%** giữa hai lần chạy sạch. Kết quả cũng trùng khi chạy trên máy Windows của thành viên khác.
 - **CI xanh** ở mỗi Pull Request.
-- Bảng: hai mẫu chỉ ánh xạ được 1,9%; hộp đỏ giải thích lý do.
+- Bảng: hai mẫu chỉ ánh xạ được 1,9%; dòng chú thích dưới bảng giải thích lý do.
 
 **Kiến thức cần ôn**
 - Kiểm thử, tái lập, CI và mã băm từng mẫu: §3.4, tr. 18 và §4.2.4, tr. 22.
@@ -235,7 +234,8 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
 - **Precision** trả lời "gọi ra có đúng không"; **Recall** trả lời "có bỏ sót không"; **F1** là trung bình điều hòa của hai số này.
 - `rtg vcfeval` so theo **haplotype**: cùng một Indel viết hai cách vẫn tính là khớp.
 - Chỉ chấm trong **vùng tin cậy cao**.
-- Bước chấm đã được **tự kiểm tra**: lấy chính VCF làm đáp án thì ra 100%.
+- **Hoạt động "Đoán xem"** (bảng bên phải): hỏi lớp 4 vị trí là đúng, thừa hay sót, rồi bấm để hiện đáp án: A là TP, B là FP, C là FN, D là FP + FN (có biến thể thật nhưng sai kiểu gen).
+- Bước tự kiểm tra (lấy chính VCF làm đáp án ra 100%) không có trên slide; nói thêm nếu còn thời gian.
 
 **Kiến thức cần ôn**
 - Phương pháp và công thức: §2.7, tr. 14. Điểm tinh tế:
@@ -248,7 +248,11 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
 - **Tự kiểm tra:** chạy vcfeval với VCF PASS của SAMPLE_03 làm cả "đáp án" lẫn "kết quả" thì ra P = R = F1 = 100%, chứng tỏ bước chấm không tự sinh lỗi. Xem §4.3.4, tr. 24.
 
 **Script**
-> "Đây là cách nhóm chấm điểm. Vòng xanh dương là đáp án của GIAB, vòng xanh lá là những gì pipeline gọi ra. Phần giao là TP, gọi đúng. Phần chỉ có trong pipeline là FP, gọi thừa. Phần chỉ có trong đáp án là FN, bỏ sót. Precision trả lời câu *gọi ra có đúng không*, Recall trả lời câu *có bỏ sót không*, còn F1 gộp hai số đó lại. Công cụ chấm là `rtg vcfeval`, theo chuẩn GA4GH. Nó so theo **haplotype**: cùng một Indel trong vùng lặp có thể viết ở hai vị trí khác nhau, nếu so từng dòng thì bị tính sai, còn vcfeval dựng lại trình tự nên vẫn tính là khớp. Nhóm chỉ chấm trong vùng mà GIAB tin cậy cao. Trước khi tin con số, nhóm cũng tự kiểm tra bước chấm: lấy chính một VCF làm đáp án cho nó thì kết quả ra đúng 100%."
+> "Đây là cách nhóm chấm điểm. Vòng xanh dương là đáp án của GIAB, vòng xanh lá là những gì pipeline gọi ra. Phần giao là TP, gọi đúng. Phần chỉ có trong pipeline là FP, gọi thừa. Phần chỉ có trong đáp án là FN, bỏ sót. Precision trả lời câu *gọi ra có đúng không*, Recall trả lời câu *có bỏ sót không*, còn F1 gộp hai số đó lại. Công cụ chấm là `rtg vcfeval`, theo chuẩn GA4GH. Nó so theo **haplotype**: cùng một Indel trong vùng lặp có thể viết ở hai vị trí khác nhau, nếu so từng dòng thì bị tính sai, còn vcfeval dựng lại trình tự nên vẫn tính là khớp. Nhóm chỉ chấm trong vùng mà GIAB tin cậy cao. Giờ mời cả lớp thử chấm bốn vị trí bên phải: vị trí nào là đúng, thừa hay sót?"
+>
+> *(Chờ lớp trả lời khoảng 10 giây, rồi bấm để hiện đáp án.)*
+>
+> "A là TP. B là FP vì đáp án không có. C là FN vì pipeline bỏ sót. Còn D đáng chú ý nhất: vị trí đó có biến thể thật, nhưng pipeline gọi sai kiểu gen nên bị tính cả FP lẫn FN. Lát nữa bạn Hùng Anh sẽ cho thấy một nửa số lỗi của pipeline thuộc đúng kiểu D này."
 
 ## Slide 11 · Tầng 2: hơn 99% biến thể được gọi đúng (50 giây + câu chuyển)
 
@@ -280,7 +284,7 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
 
 **Ý chính**
 - Mỗi nhãn lọc có hai thanh: **đỏ** là số TP bị mất, **teal** là số FP được loại.
-- Thủ phạm chính là **`SOR > 3`**: loại 25 SNP đúng nhưng chỉ bỏ được 8 SNP sai.
+- Ngưỡng gây hại nhiều nhất là **`SOR > 3`**: loại 25 SNP đúng nhưng chỉ bỏ được 8 SNP sai.
 - Lý do: ngưỡng GATK là "mặc định an toàn" cho mọi loại dữ liệu, nên quá chặt với NovaSeq PCR-free độ phủ cao.
 - **Thông điệp:** ngưỡng lọc là lựa chọn đánh đổi Precision ↔ Recall; có bộ chuẩn vàng mới **đo** được cái giá của lựa chọn đó.
 
@@ -339,7 +343,7 @@ Chân mỗi slide ghi tên người đang trình bày. Muốn đổi thứ tự 
 ## Slide 14 · Dashboard web: từ con số về bằng chứng (40 giây, hoặc demo 1 phút)
 
 **Ý chính**
-- Giao diện theo theme slide bài giảng: dải teal, thanh các bước, breadcrumb, hộp ghi chú vàng, có chế độ tối.
+- Giao diện theo slide bài giảng của môn, có chế độ tối.
 - Có 8 mục.
 - Thao tác chính: **lọc FP → bấm một dòng → IGV** hiện read BAM, VCF và đáp án cạnh nhau.
 
