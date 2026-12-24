@@ -6,20 +6,7 @@ Pipeline hoàn chỉnh theo chuẩn **Nextflow DSL2** thực hiện tự động
 
 ## Tổng quan Luồng xử lý
 
-```text
-FETCH_REFERENCE / FETCH_FASTQ (SHA-256)
-  ├── FastQC (Raw) ───────────────────────────────────────────────┐
-  └── fastp (Adapter Trim & Q15) ──► FastQC (Trimmed) ────────────┤
-        └── BWA-MEM (-K 100000000, @RG) + samtools sort/index     │
-              └── GATK MarkDuplicates ────────────────────────────┼──► MultiQC
-                    ├── samtools (flagstat/stats/idxstats/cov) ───┤     + Software
-                    └── GATK HaplotypeCaller (ploidy=2)           │     Versions
-                          └── bcftools norm (-m -any -f ref)      │
-                                └── GATK VariantFiltration        │
-                                      └── bcftools PASS + stats ──┤
-                                            └── SnpEff Annotation ┘
-                              (tùy chọn) rtg vcfeval vs GIAB ─────────────┘
-```
+![Tổng quan luồng xử lý bioinfo-germline-nf](docs/pipeline_diagram.png)
 
 ## Cấu trúc Dự án
 
